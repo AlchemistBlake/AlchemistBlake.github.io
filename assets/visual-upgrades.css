@@ -1,0 +1,107 @@
+/* SPDX-License-Identifier: MIT */
+/* visual-upgrades.css — Natural Document Flow, Accessibility, Sub-App Navigation, & Executive Print Stylesheet */
+/* Drop-in companion to assets/style.css for alchemistblake.github.io (⁹⁶Alchemist⁷) */
+
+/* 1. Natural Document Flow: eliminate sticky/fixed UI chrome clutter */
+.nav {
+  position: relative;
+  top: auto;
+  z-index: 2;
+}
+.card--split .split-side {
+  position: relative;
+  top: auto;
+}
+
+/* 2. High-Contrast WCAG 2.2 AA Focus Management */
+a:focus-visible,
+button:focus-visible,
+summary:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--gold, #e7c27d);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+/* 3. Unified Sub-App Return & Sibling Demo Switcher Bar (for /music/ and /play/*) */
+.subapp-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 18px;
+  padding: 12px clamp(16px, 4vw, 36px);
+  background: #0b0a12;
+  border-bottom: 1px solid #2a2540;
+  font: 500 0.86rem/1.4 "Inter", system-ui, -apple-system, sans-serif;
+  color: #ece8f6;
+}
+.subapp-bar a {
+  color: #a49dbb;
+  text-decoration: none;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  transition: color 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+}
+.subapp-bar a:hover {
+  color: #ece8f6;
+  border-color: #a78bfa66;
+  background: #a78bfa18;
+}
+.subapp-bar__home {
+  color: #e7c27d !important;
+  border-color: #e7c27d55 !important;
+  font-weight: 600;
+}
+.subapp-bar__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* 4. Diegetic ⁹⁶Alchemist⁷ Provenance Badge */
+.sig-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid #e7c27d44;
+  background: linear-gradient(90deg, #e7c27d12, #a78bfa12);
+  font: 500 0.74rem/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: 0.06em;
+  color: #e7c27d;
+}
+
+/* 5. Back-to-Top Natural Flow Anchor */
+.back-top {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 28px;
+  font-size: 0.82rem;
+  color: var(--muted, #a49dbb);
+  text-decoration: none;
+}
+.back-top:hover {
+  color: var(--gold, #e7c27d);
+}
+
+/* 6. Subtle Obsidian Scrollbar */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: #0b0a12; }
+::-webkit-scrollbar-thumb { background: #2a2540; border-radius: 999px; border: 2px solid #0b0a12; }
+::-webkit-scrollbar-thumb:hover { background: #a78bfa88; }
+
+/* 7. Executive Brief Print Stylesheet (1-Tap Browser Print -> Clean PDF) */
+@media print {
+  * { background: transparent !important; color: #111 !important; box-shadow: none !important; text-shadow: none !important; }
+  body { font-size: 10.5pt; line-height: 1.45; }
+  .nav, .hero__bg, .aura, .ambient, .sparks, .cta, .filters, .back-top, video { display: none !important; }
+  .hero, .section { padding: 12pt 0 !important; max-width: 100% !important; }
+  .hero h1 { font-size: 24pt !important; -webkit-text-fill-color: #111 !important; }
+  .card, .caps li, .skillgroup { border: 1px solid #ccc !important; break-inside: avoid; page-break-inside: avoid; }
+  a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 8.5pt; color: #444 !important; }
+}

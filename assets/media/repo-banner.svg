@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" width="1200" height="300" role="img" aria-label="Blake Wayne Allcorn — 96Alchemist7 — AI Systems Architect and Researcher">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b0a12"/>
+      <stop offset="55%" stop-color="#141024"/>
+      <stop offset="100%" stop-color="#0b0a12"/>
+    </linearGradient>
+    <radialGradient id="auraViolet" cx="82%" cy="18%" r="48%">
+      <stop offset="0%" stop-color="#a78bfa" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#a78bfa" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="auraGold" cx="14%" cy="88%" r="42%">
+      <stop offset="0%" stop-color="#e7c27d" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#e7c27d" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="titleGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="52%" stop-color="#d9ccff"/>
+      <stop offset="100%" stop-color="#e7c27d"/>
+    </linearGradient>
+    <linearGradient id="edgeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#a78bfa" stop-opacity="0.65"/>
+      <stop offset="50%" stop-color="#38bdf8" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#e7c27d" stop-opacity="0.65"/>
+    </linearGradient>
+    <pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse">
+      <path d="M 28 0 L 0 0 0 28" fill="none" stroke="#ffffff" stroke-opacity="0.045" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <rect width="1200" height="300" rx="16" fill="url(#bg)"/>
+  <rect width="1200" height="300" rx="16" fill="url(#grid)"/>
+  <rect width="1200" height="300" rx="16" fill="url(#auraViolet)"/>
+  <rect width="1200" height="300" rx="16" fill="url(#auraGold)"/>
+  <rect x="1" y="1" width="1198" height="298" rx="15" fill="none" stroke="#2a2540" stroke-width="1.5"/>
+
+  <!-- Deterministic Node Graph Topology (Right Field) -->
+  <g stroke="url(#edgeGrad)" stroke-width="1.4" fill="none" opacity="0.85">
+    <line x1="840" y1="78" x2="945" y2="132"/>
+    <line x1="945" y1="132" x2="1070" y2="86"/>
+    <line x1="945" y1="132" x2="1035" y2="208"/>
+    <line x1="840" y1="78" x2="882" y2="196"/>
+    <line x1="882" y1="196" x2="1035" y2="208"/>
+    <line x1="1070" y1="86" x2="1132" y2="164"/>
+    <line x1="1035" y1="208" x2="1132" y2="164"/>
+    <line x1="882" y1="196" x2="945" y2="132"/>
+  </g>
+  <g>
+    <circle cx="840" cy="78" r="5.5" fill="#a78bfa"/>
+    <circle cx="945" cy="132" r="8" fill="#e7c27d"/>
+    <circle cx="945" cy="132" r="15" fill="none" stroke="#e7c27d" stroke-opacity="0.38" stroke-width="1.2"/>
+    <circle cx="1070" cy="86" r="5.5" fill="#38bdf8"/>
+    <circle cx="882" cy="196" r="5" fill="#a78bfa"/>
+    <circle cx="1035" cy="208" r="6" fill="#38bdf8"/>
+    <circle cx="1132" cy="164" r="5" fill="#e7c27d"/>
+  </g>
+
+  <!-- Eyebrow & Sovereign Tag -->
+  <text x="64" y="76" fill="#e7c27d" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" letter-spacing="3.2">⁹⁶ALCHEMIST⁷  //  NEURO-SYMBOLIC &amp; DETERMINISTIC SYSTEMS</text>
+
+  <!-- Primary Display Title -->
+  <text x="64" y="148" fill="url(#titleGrad)" font-family="Georgia, 'Times New Roman', serif" font-size="60" font-weight="600" letter-spacing="0.5">Blake Wayne Allcorn</text>
+
+  <!-- Role Subtitle -->
+  <text x="64" y="192" fill="#ece8f6" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="20" font-weight="500">AI Systems Architect  ·  Multi-Agent Orchestration  ·  Simulation Engines</text>
+
+  <!-- Accent Rule -->
+  <rect x="64" y="216" width="160" height="2" rx="1" fill="#e7c27d" opacity="0.85"/>
+
+  <!-- Bottom Metadata Bar -->
+  <text x="64" y="252" fill="#a49dbb" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12.5" letter-spacing="0.8">alchemistblake.github.io   |   Zero-Build HTML5 · WebGL2 · Web Audio DSP   |   BWA_15.2003075_SOV_96.7HZ</text>
+</svg>

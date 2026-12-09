@@ -1,0 +1,10 @@
+{
+  "name": "Blake Allcorn · AI Systems Architect",
+  "short_name": "96Alchemist7",
+  "description": "Portfolio and live browser demos by Blake Wayne Allcorn — Neuro-symbolic AI, Multi-Agent Systems, and Simulation Engines.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0b0a12",
+  "theme_color": "#0b0a12"
+}
