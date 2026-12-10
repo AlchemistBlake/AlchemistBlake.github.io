@@ -22,7 +22,7 @@ Production repository for **[alchemistblake.github.io](https://alchemistblake.gi
 | Surface | Live Endpoint | Architecture & Capabilities |
 | :--- | :--- | :--- |
 | **Main Portfolio** | [alchemistblake.github.io](https://alchemistblake.github.io/) | Role-filtered project matrix, architecture SVGs, technical deep-dives, services, and contact |
-| **AS-CVE v3.2.0** | [/as-cve/](https://alchemistblake.github.io/as-cve/) | Allcorn Systems Coded Video Engine — WebGL2 shaders, Web Audio DSP, and 60 FPS video export |
+| **AS-CVE v4.2.3** | [/as-cve/](https://alchemistblake.github.io/as-cve/) | Allcorn Systems Coded Video Engine — WebGL2 shaders, Web Audio DSP, and 60 FPS video export |
 | **96.7 Music → Omni Storyboard** | [/music/](https://alchemistblake.github.io/music/) | Browser-native audio analysis + beat-locked storyboard & prompt compiler (strict CSP, zero key storage) |
 | **Aethelgard: Chronicles of Lore** | [/play/aethelgard/](https://alchemistblake.github.io/play/aethelgard/) | Single-file turn-based RPG with seeded-RNG combat, v1→v3 local saves, and WebRTC PvP duels |
 | **Super Crab: Campaign** | [/play/super-crab/](https://alchemistblake.github.io/play/super-crab/) | Single-file twin-stick action campaign with WebRTC co-op, invite links, and shareable save codes |
@@ -41,7 +41,7 @@ AlchemistBlake.github.io/
 ├── LICENSE                     # MIT License (scoped strictly to UI shell & generic frontend utilities)
 ├── NOTICE.md                   # Proprietary IP & attribution boundaries for architectures, demos & media
 ├── robots.txt / sitemap.xml    # Search engine crawling & canonical route index
-├── as-cve/                     # AS-CVE v3.2.0: single-file HTML5 WebGL2 + Web Audio coded video engine
+├── as-cve/                     # AS-CVE v4.2.3: single-file HTML5 WebGL2 + Web Audio coded video engine
 ├── assets/
 │   ├── style.css               # Obsidian-violet-gold design system (prefers-reduced-motion aware)
 │   ├── visual-upgrades.css     # Natural document-flow overrides, print resume stylesheet, sub-app nav bar
