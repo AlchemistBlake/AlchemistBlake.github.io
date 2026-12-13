@@ -26,6 +26,7 @@ Production repository for **[alchemistblake.github.io](https://alchemistblake.gi
 | **96.7 Music → Omni Storyboard** | [/music/](https://alchemistblake.github.io/music/) | Browser-native audio analysis + beat-locked storyboard & prompt compiler (strict CSP, zero key storage) |
 | **Aethelgard: Chronicles of Lore** | [/play/aethelgard/](https://alchemistblake.github.io/play/aethelgard/) | Single-file turn-based RPG with seeded-RNG combat, v1→v3 local saves, and WebRTC PvP duels |
 | **Super Crab: Campaign** | [/play/super-crab/](https://alchemistblake.github.io/play/super-crab/) | Single-file twin-stick action campaign with WebRTC co-op, invite links, and shareable save codes |
+| **The Velvet Brokerage: Deal Room v2.0.0** | [/velvet-brokerage/](https://alchemistblake.github.io/velvet-brokerage/) | Single-file services and deal-room page with embedded narration tracks, a WebGL2 worker renderer, and an AudioWorklet telemetry processor |
 
 ---
 
@@ -49,10 +50,11 @@ AlchemistBlake.github.io/
 │   ├── diagrams/               # Custom SVG system topologies (Alchemic-OS, Mono Engine, Dual-Pipeline, Singularity-ET)
 │   └── media/                  # Hero loops, OG share cards, and vector repo banner
 ├── music/                      # 96.7 Music -> Omni Storyboard studio (Stage 1 DSP + Stage 4 assembly + validator)
-└── play/
-    ├── aethelgard/             # Single-file HTML5 RPG
-    ├── as-cve/                 # Redirect page to /as-cve/ (former AS-CVE v3.0.0 path)
-    └── super-crab/             # Single-file HTML5 twin-stick co-op campaign
+├── play/
+│   ├── aethelgard/             # Single-file HTML5 RPG
+│   ├── as-cve/                 # Redirect page to /as-cve/ (former AS-CVE v3.0.0 path)
+│   └── super-crab/             # Single-file HTML5 twin-stick co-op campaign
+└── velvet-brokerage/           # The Velvet Brokerage: Deal Room v2.0.0 (single-file services page)
 ```
 
 ## Local Preview (Zero Build Step)
