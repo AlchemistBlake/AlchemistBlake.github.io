@@ -1487,7 +1487,7 @@ yaml_blueprint:
       "action": "focus_node",
       "lens": "BOTH",
       "beat_label": "II · Audiovisual Studios",
-      "caption": "Loren: AS-CVE v3.2.0 60 FPS shader/audio workstation & 96.7 beat-locked Storyboard Compiler."
+      "caption": "Loren: AS-CVE v4.2.4 60 FPS shader/audio workstation & 96.7 beat-locked Storyboard Compiler."
     },
     {
       "slide": 1,
@@ -2817,12 +2817,12 @@ registerProcessor("sovereign-telemetry-proc", SovereignTelemetryProcessor);
               <span class="card-kicker">EXHIBIT 01 // AUDIOVISUAL SYNTHESIS SUITE</span>
               <span class="status-pill pill-pass">60 FPS LIVE</span>
             </div>
-            <h3 class="card-h">AS-CVE v3.2.0 — Coded Video &amp; Audio DSP Engine</h3>
+            <h3 class="card-h">AS-CVE v4.2.4 — Coded Video &amp; Audio DSP Engine</h3>
             <p class="card-p">Single-file WebGL2 visual synthesizer and Web Audio mastering workstation with 3-band tonal sculpting, live loudness telemetry, spatial room reverb, and 60 FPS video export.</p>
             <div class="proof-box" id="app1Proof"><strong>Commercial Value:</strong> Delivers branded interactive visualizers and zero-server media studios replacing $50K desktop/cloud pipelines.</div>
             <div class="tag-row"><span class="tag">Cinema Shaders</span><span class="tag">Audio Mastering</span><span class="tag">60 FPS Video</span><span class="tag">Zero Server</span></div>
           </div>
-          <div><a data-ext="https://alchemistblake.github.io/as-cve/" href="https://alchemistblake.github.io/as-cve/" class="btn btn--gold btn--sm">▶ Launch AS-CVE v3.2.0 ↗</a></div>
+          <div><a data-ext="https://alchemistblake.github.io/as-cve/" href="https://alchemistblake.github.io/as-cve/" class="btn btn--gold btn--sm">▶ Launch AS-CVE v4.2.4 ↗</a></div>
         </article>
 
         <article class="app-card" id="app-card-2">
@@ -3936,7 +3936,7 @@ registerProcessor("sovereign-telemetry-proc", SovereignTelemetryProcessor);
         const token = comp.mode + "." + rootB64 + "." + bodyB64;
 
         appState.cachedHashFragment = "#d1=" + token;
-        const base = "https://alchemistblake.github.io/deal-room/";
+        const base = "https://alchemistblake.github.io/velvet-brokerage/";
         appState.cachedQueryUrl = base + "?d1=" + token;
 
         const verboseLen = JSON.stringify({
@@ -4754,7 +4754,7 @@ registerProcessor("sovereign-telemetry-proc", SovereignTelemetryProcessor);
             }
             ctx.fillStyle = goldHi;
             ctx.font = "700 10px ui-monospace, monospace";
-            ctx.fillText("AS-CVE v3.2.0 · 60 FPS SHADER + DSP", lx + 12, ty + 18);
+            ctx.fillText("AS-CVE v4.2.4 · 60 FPS SHADER + DSP", lx + 12, ty + 18);
 
             ctx.fillText("96.7 MUSIC → BEAT-LOCKED STORYBOARD", rx + 12, ty + 18);
             const stripY = ty + 32, fw = (pw2 - 36) / 4;
@@ -6833,7 +6833,7 @@ registerProcessor("sovereign-telemetry-proc", SovereignTelemetryProcessor);
           "Vertical: " + v.name + " (" + appState.seats + " units)\n" +
           "3-Yr Incumbent SaaS Spend: " + fmtUsd(res.saas3) + " | 3-Yr Owned Suite: " + fmtUsd(res.micro3) + "\n" +
           "Net 3-Yr Capital Retained: +" + fmtUsd(res.pos3) + " | SHA-256 Seal: " + appState.merkleRootHex.slice(0, 24) + "...\n" +
-          "Private Replay Link: https://alchemistblake.github.io/deal-room/" + appState.cachedHashFragment;
+          "Private Replay Link: https://alchemistblake.github.io/velvet-brokerage/" + appState.cachedHashFragment;
         syncCopyText(summary, "Copied verified 3-year capital audit");
       });
 
@@ -6883,13 +6883,13 @@ registerProcessor("sovereign-telemetry-proc", SovereignTelemetryProcessor);
 
       document.getElementById("btnCopySealedUrl").addEventListener("click", function () {
         try { history.replaceState(null, "", appState.cachedHashFragment); } catch (e) {}
-        const full = "https://alchemistblake.github.io/deal-room/" + appState.cachedHashFragment;
+        const full = "https://alchemistblake.github.io/velvet-brokerage/" + appState.cachedHashFragment;
         syncCopyText(full, "Copied sealed #d1= link (" + appState.cachedHashFragment.length + " chars)");
       });
 
       document.getElementById("btnShareDeck").addEventListener("click", function () {
         try { history.replaceState(null, "", appState.cachedHashFragment); } catch (e) {}
-        const full = "https://alchemistblake.github.io/deal-room/" + appState.cachedHashFragment;
+        const full = "https://alchemistblake.github.io/velvet-brokerage/" + appState.cachedHashFragment;
         syncCopyText(full, "Copied sealed #d1= proposal link");
       });
 
