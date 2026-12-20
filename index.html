@@ -58,10 +58,29 @@
 /* shared camera: perspective + pivot written by the render loop (unitless px numbers) */
 /* clip, not hidden: a hidden-overflow hero is programmatically scrollable, so focus/scrollIntoView on a 3D-projected button could scroll the hero itself */
 .hero{overflow:clip}
-.hero.hx-live{perspective-origin:calc(var(--pox,0)*1px) calc(var(--poy,0)*1px)}
+/* Header & hero square alignment (desktop + mobile) */
+@media (min-width:960px){
+  header.nav{padding:14px max(clamp(16px,6vw,96px),calc((100% - 1200px)/2 + clamp(16px,6vw,96px)))}
+}
+@media (max-width:959px) and (min-width:681px){
+  header.nav{gap:12px}
+  header.nav nav{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px 14px}
+  header.nav nav a{margin-left:0}
+}
+@media (max-width:680px){
+  header.nav{flex-direction:column;align-items:flex-start;gap:8px;padding:12px clamp(16px,6vw,96px)}
+  header.nav .brand{line-height:1.2}
+  header.nav nav{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 6px;width:100%}
+  header.nav nav a{margin-left:0;font-size:.72rem;line-height:1.3}
+}
+@media (max-width:375px){
+  header.nav nav{gap:6px 4px}
+  header.nav nav a{font-size:.68rem}
+}
+.hero.hx-live{perspective:none;perspective-origin:50% 50%}
 .hx3d{position:relative}
-.hx-live .hx3d{transform-style:preserve-3d;transform-origin:calc(var(--tox,0)*1px) calc(var(--toy,0)*1px) 0;transform:matrix3d(var(--a0,1),var(--a1,0),var(--a2,0),0,var(--a3,0),var(--a4,1),var(--a5,0),0,var(--a6,0),var(--a7,0),var(--a8,1),0,0,0,0,1)}
-.hx-live .hx3d>*{transform-origin:50% 50%;backface-visibility:hidden}
+.hx-live .hx3d{transform-style:flat;transform:none}
+.hx-live .hx3d>*{transform:none}
 .hx3d>p,.hx3d>div:not(.hx3d__scrim),.hx3d>ul{position:relative}
 /* local scrim behind body copy: keeps WCAG AA over the brightest scene pixels */
 .hx3d>.hx3d__scrim{position:absolute;left:-60px;width:min(116%,860px);top:-18px;bottom:-70px;z-index:-1;pointer-events:none;background:rgba(7,6,13,.86);--st:150px;
@@ -807,7 +826,7 @@ void main(){ float d=length(gl_PointCoord-0.5)*2.0; float a=1.0-smoothstep(0.15,
     var eyeTop = heroDocT + wOffT - scrollY;
     if (phone) {
       /* phone: core in the reserved band between nav and eyebrow (padding reserved in CSS, so no layout shift) */
-      var cyv = heroDocT - scrollY + wOffT * 0.5 + 4, cxv = 0.5 * (h1L + h1W * 0.5) + 0.25 * cssW;
+      var cyv = heroDocT - scrollY + wOffT * 0.5 + 4, cxv = cssW * 0.5;
       SX = 2 * cxv / cssW - 1; SY = 1 - 2 * cyv / cssH;
       var kk = Math.min(0.2 * cssW, 0.42 * wOffT) / 1.08;
       DIST = (cssH / 2 / tanH) / kk * 1.15; P0 = 0.06; HD = 0; /* cam option 2: phone pull-back x1.15 */
@@ -836,34 +855,25 @@ void main(){ float d=length(gl_PointCoord-0.5)*2.0; float a=1.0-smoothstep(0.15,
       RINGY[i * 4] = i * 1.55; RINGY[i * 4 + 1] = -1; RINGY[i * 4 + 2] = 1; RINGY[i * 4 + 3] = 0;
       RINGC[i * 4] = 0; RINGC[i * 4 + 1] = 0;
     }
-    RING[20] = R - 0.03; RING[21] = R + 0.03; RING[22] = 0.011; RING[23] = 2;
-    RINGY[20] = PT[4] - (mobile ? 0.55 : -0.04); RINGY[21] = 0; RINGY[22] = 0;
-    RINGC[20] = cx; RINGC[21] = cz;
-    RING[24] = R + 0.3; RING[25] = R + 0.5; RING[26] = 0.03; RING[27] = 1;
-    RINGY[24] = PT[4] - 0.95; RINGY[25] = 0; RINGY[26] = 0;
-    RINGC[24] = cx; RINGC[25] = cz;
+    RING[20] = 0; RING[21] = 0; RING[22] = 0; RING[23] = 2;
+    RINGY[20] = 0; RINGY[21] = 0; RINGY[22] = 0;
+    RINGC[20] = 0; RINGC[21] = 0;
+    RING[24] = 0; RING[25] = 0; RING[26] = 0; RING[27] = 1;
+    RINGY[24] = 0; RINGY[25] = 0; RINGY[26] = 0;
+    RINGC[24] = 0; RINGC[25] = 0;
     for (i = 0; i < 7; i++) RINGY[i * 4 + 3] = 0;
     if (phone) {
-      /* phone: three strata rings hugging the core, one thin gold hoop around the name, no verdigris hoop */
+      /* phone: three strata rings hugging the centered core cleanly above the hero copy */
       var PM = [2, 1, 4];
       for (i = 0; i < 5; i++) {
         if (i < 3) { RINGY[i * 4] = i * 0.9; RINGY[i * 4 + 3] = RSPAN; RING[i * 4 + 3] = PM[i]; }
         else { RING[i * 4] = 0; RING[i * 4 + 1] = 0; }
       }
-      var hx = PT[3], hz = PT[5], hr = Math.sqrt((PT[0] - hx) * (PT[0] - hx) + (PT[2] - hz) * (PT[2] - hz)) + 0.3;
-      RING[20] = hr - 0.035; RING[21] = hr + 0.035; RING[22] = 0.013; RINGY[20] = PT[4] + 13 / k; /* hoop lifted ~13 css px: near arc crosses the lower part of the name in front, far arc passes behind the cap line, below the eyebrow */ RINGC[20] = hx; RINGC[21] = hz;
-      RING[24] = 0; RING[25] = 0;
-      for (i = 0; i < 4; i++) { RING[12 + i] = RING[20 + i]; RINGY[12 + i] = RINGY[20 + i]; RINGC[12 + i] = RINGC[20 + i]; }
-      RING[21] = 0; NR = 4;
-    } else NR = 7;
+      NR = 3;
+    } else NR = 5;
     BOX[0] = Math.min(PT[0] - 1.5, -3); BOX[1] = -3.2; BOX[2] = -3.5; BOX[3] = Math.max(2.5, 6.0) - BOX[0]; BOX[4] = 6.4; BOX[5] = 7.5;
-    hero.style.perspective = fcss.toFixed(1) + 'px';
-    var ox = (SX + 1) / 2 * cssW - heroDocL - wOffL, oy = (1 - SY) / 2 * cssH + scrollY - heroDocT - wOffT;
-    for (i = 0; i < KIDS.length; i++) {
-      el = KIDS[i];
-      var Z = depthOf(el), cxp = el.offsetLeft + el.offsetWidth / 2, cyp = el.offsetTop + el.offsetHeight / 2, s = (fcss - Z) / fcss;
-      el.style.transform = 'translate3d(' + (-(cxp - ox) * Z / fcss).toFixed(2) + 'px,' + (-(cyp - oy) * Z / fcss).toFixed(2) + 'px,' + Z.toFixed(2) + 'px) scale(' + s.toFixed(5) + ')';
-    }
+    hero.style.perspective = '';
+    for (i = 0; i < KIDS.length; i++) KIDS[i].style.transform = '';
     for (i = 0; i < 32; i++) LAST[i] = -1;
     dirty = true;
   }
