@@ -718,6 +718,10 @@ h1 { background: linear-gradient(180deg, #FFF1C2 0%, #E2BE62 45%, #A37F2E 100%);
   .town-tip { font-size: 10px; padding: 3px 7px; }
 }
 
+  /* Voice button: warm brass pulse while narration is being spoken (box-shadow only, no layout shift) */
+  #btn-voice.is-speaking { box-shadow: 0 0 0 1px rgba(241,210,138,.9), 0 0 12px rgba(212,175,55,.6); border-color: var(--brass-hi, #F1D28A); }
+  @media (prefers-reduced-motion: no-preference) { #btn-voice.is-speaking { animation: voiceSpeakingPulse 1.4s ease-in-out infinite; } }
+  @keyframes voiceSpeakingPulse { 0%, 100% { box-shadow: 0 0 0 1px rgba(241,210,138,.55), 0 0 6px rgba(212,175,55,.35); } 50% { box-shadow: 0 0 0 1px rgba(241,210,138,1), 0 0 14px rgba(212,175,55,.75); } }
 </style>
 </head>
 <body>
@@ -3017,22 +3021,91 @@ const V = {
   nz(o) { return Object.fromEntries(Object.entries(o || {}).filter(e => e[1])); }
 };
 
-// ---------- sound (Web Audio oscillators, no files) ----------
+// ---------- sound (Web Audio oscillators through the Velvet Brokerage 96.7 Hz mastering bus) + multi-character speech ----------
+// Velvet Brokerage (velvet-brokerage/index.html, wireAudioGraph) broadcast chain, retuned for game SFX:
+// 72 Hz rumble high-pass -> 96.7 Hz anchor -> 210 Hz warmth -> 2850 Hz presence -> 7500 Hz air -> safety limiter -> master.
+const MASTER_BUS = Object.freeze({
+  highpass:  { type: 'highpass',  frequency: 72.0,   Q: 0.707 },
+  anchor:    { type: 'peaking',   frequency: 96.7,   Q: 1.2,   gain: 2.0 },
+  warmth:    { type: 'peaking',   frequency: 210.0,  Q: 0.9,   gain: 1.2 },
+  presence:  { type: 'peaking',   frequency: 2850.0, Q: 1.1,   gain: 1.5 },
+  air:       { type: 'highshelf', frequency: 7500.0, gain: 1.0 },
+  limiter:   { threshold: -6, knee: 6, ratio: 12, attack: 0.003, release: 0.12 },
+  master: 1.0
+});
+
+// Per-speaker delivery. Pitch/rate stay inside a natural band (0.78..1.14); character comes mainly from voice choice.
+const VOICE_PROFILES = Object.freeze({
+  'The Chronicle':    { rate: 0.94, pitch: 0.90, tone: 'narrator', accent: 'GB' },
+  'Torben':           { rate: 0.92, pitch: 0.80, tone: 'male' },
+  'Isla':             { rate: 0.98, pitch: 1.04, tone: 'female' },
+  'Pip':              { rate: 1.04, pitch: 1.12, tone: 'light' },
+  'Vaelin':           { rate: 0.90, pitch: 0.86, tone: 'male', accent: 'GB' },
+  'Guild Quest Giver':{ rate: 0.97, pitch: 0.98, tone: 'male' },
+  'Gate Warden':      { rate: 0.93, pitch: 0.84, tone: 'male' },
+  'Armory Clerk':     { rate: 1.00, pitch: 0.96, tone: 'male' },
+  'Class Tutor':      { rate: 0.95, pitch: 1.00, tone: 'female', accent: 'GB' },
+  'Arena Herald':     { rate: 1.02, pitch: 0.94, tone: 'male' },
+  'Chronicle Scribe': { rate: 0.95, pitch: 1.02, tone: 'female' }
+});
+const NPC_SPEAKERS = Object.freeze({ torben: 'Torben', isla: 'Isla', pip: 'Pip' });
+const VOICE_FEMALE = /\b(female|woman|aria|sonia|libby|jenny|michelle|emma|ava|allison|susan|samantha|karen|moira|tessa|fiona|victoria|serena|kate|zira|hazel|catherine|linda|heather|joanna|salli|kimberly|nicole|amy|natasha|clara|nora|flo|shelley|grandma)\b/i;
+const VOICE_MALE = /\b(male|man|guy|ryan|david|daniel|george|thomas|james|arthur|mark|fred|alex|aaron|christopher|eric|roger|steffan|oliver|brian|andrew|william|liam|gordon|lee|rishi|grandpa|reed|rocko)\b/i;
+
 class SovereignAudioEngine {
-  constructor() { this.ctx = null; this.voice = false; }
+  constructor() {
+    this.ctx = null; this.voice = false; this.bus = null; this.busIn = null;
+    this.voices = []; this.voicesLoaded = false; this.queue = []; this.token = 0;
+    this.speaking = false; this.keepAlive = null; this.unlocked = false; this.current = null;
+    if ('speechSynthesis' in window) {
+      const refresh = () => this.refreshVoices();
+      try { window.speechSynthesis.addEventListener('voiceschanged', refresh); } catch (e) { try { window.speechSynthesis.onvoiceschanged = refresh; } catch (e2) {} }
+      refresh();
+    }
+    // First user gesture: unlock iOS audio session, resume the AudioContext, refresh the voice list lazily.
+    const unlock = () => this.unlock();
+    for (const ev of ['pointerdown', 'touchend', 'keydown']) window.addEventListener(ev, unlock, { capture: true, passive: true });
+    window.addEventListener('pagehide', () => this.silence());
+    window.addEventListener('beforeunload', () => this.silence());
+  }
   init() {
     try {
       if (!this.ctx) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return false; this.ctx = new A(); }
-      if (this.ctx.state === 'suspended') this.ctx.resume();
+      if (this.ctx.state === 'suspended' || this.ctx.state === 'interrupted') { const r = this.ctx.resume(); if (r && r.catch) r.catch(() => {}); }
+      this.buildMasterBus();
       return true;
     } catch (e) { return false; }
+  }
+  // Built once per AudioContext; every SFX voice connects to busIn instead of ctx.destination.
+  buildMasterBus() {
+    const c = this.ctx; if (!c || this.bus) return;
+    try {
+      const mk = (spec) => { const f = c.createBiquadFilter(); f.type = spec.type; f.frequency.value = spec.frequency; if (spec.Q != null) f.Q.value = spec.Q; if (spec.gain != null) f.gain.value = spec.gain; return f; };
+      const hp = mk(MASTER_BUS.highpass), anchor = mk(MASTER_BUS.anchor), warmth = mk(MASTER_BUS.warmth), presence = mk(MASTER_BUS.presence), air = mk(MASTER_BUS.air);
+      const limiter = c.createDynamicsCompressor(), L = MASTER_BUS.limiter;
+      limiter.threshold.value = L.threshold; limiter.knee.value = L.knee; limiter.ratio.value = L.ratio; limiter.attack.value = L.attack; limiter.release.value = L.release;
+      const master = c.createGain(); master.gain.value = MASTER_BUS.master;
+      hp.connect(anchor); anchor.connect(warmth); warmth.connect(presence); presence.connect(air); air.connect(limiter); limiter.connect(master); master.connect(c.destination);
+      this.bus = { highpass: hp, anchor, warmth, presence, air, limiter, master }; this.busIn = hp;
+    } catch (e) { this.bus = null; this.busIn = c.destination; }   // any graph failure falls back to the dry output
+  }
+  unlock() {
+    try { if (navigator.audioSession && navigator.audioSession.type !== 'play-and-record') navigator.audioSession.type = 'playback'; } catch (e) {}
+    if (this.ctx || this.voice) this.init();
+    this.refreshVoices();
+    if (this.unlocked) return;
+    this.unlocked = true;
+    // iOS Safari only allows speechSynthesis after a speak() issued inside a user gesture; a silent primer unlocks it.
+    if (this.voice && 'speechSynthesis' in window) {
+      try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; window.speechSynthesis.speak(u); } catch (e) {}
+    }
   }
   tone(type, f0, f1, dur, vol) {
     if (!this.init()) return;
     const t = this.ctx.currentTime, o = this.ctx.createOscillator(), g = this.ctx.createGain();
     o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur);
     g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-    o.connect(g); g.connect(this.ctx.destination); o.start(); o.stop(t + dur);
+    o.connect(g); g.connect(this.busIn || this.ctx.destination); o.start(); o.stop(t + dur);
   }
   playSwing() { this.tone('triangle', 360, 80, .16, .3); }
   playClash(c = false) { this.tone(c ? 'sawtooth' : 'square', c ? 150 : 110, 35, .25, c ? .5 : .35); }
@@ -3040,15 +3113,142 @@ class SovereignAudioEngine {
   playSpell() { this.tone('sine', 240, 820, .3, .3); }
   playHeal() { this.tone('sine', 420, 980, .4, .25); }
   playLevel() { this.tone('triangle', 330, 990, .5, .3); setTimeout(() => this.tone('triangle', 495, 1320, .5, .25), 160); }
-  speak(text) {
-    if (!this.voice || !('speechSynthesis' in window)) return;
-    window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text); u.pitch = 0.85; u.rate = 0.98;
-    const local = window.speechSynthesis.getVoices().find(v => v.localService && /^en/i.test(v.lang));
-    if (local) u.voice = local;   // prefer an on-device voice
-    window.speechSynthesis.speak(u);
+
+  // ----- voice roster -----
+  refreshVoices() {
+    if (!('speechSynthesis' in window)) return this.voices;
+    try { const v = window.speechSynthesis.getVoices() || []; if (v.length) { this.voices = v.slice(); this.voicesLoaded = true; } } catch (e) {}
+    return this.voices;
   }
-  silence() { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); }
+  // Deterministic quality score; ties break by roster order then name.
+  static scoreVoice(v) {
+    const name = String(v.name || '') + ' ' + String(v.voiceURI || '');
+    let s = 0;
+    if (/natural|neural/i.test(name)) s += 100;
+    if (/enhanced|premium/i.test(name)) s += 70;
+    if (/siri/i.test(name)) s += 60;
+    if (/\b(aria|guy|ryan|sonia|libby|jenny|emma|andrew|brian|ava|michelle|christopher|eric|roger|steffan)\b/i.test(name) && /microsoft/i.test(name)) s += 40;
+    if (/google/i.test(name)) s += 35;
+    if (v.localService) s += 6;               // on-device voices work offline
+    if (/espeak|compact|pico|robot|festival/i.test(name)) s -= 80;
+    const lang = String(v.lang || '').replace('_', '-');
+    if (/^en-(GB|US)$/i.test(lang)) s += 12; else if (/^en/i.test(lang)) s += 4;
+    if (v.default) s += 2;
+    return s;
+  }
+  static voiceGender(v) {
+    const name = String(v.name || '') + ' ' + String(v.voiceURI || '');
+    if (VOICE_FEMALE.test(name)) return 'female';
+    if (VOICE_MALE.test(name)) return 'male';
+    if (/google (us|uk) english$/i.test(String(v.name || '').trim())) return 'female';   // Google US/UK English (unlabelled) is female
+    return 'neutral';
+  }
+  profileFor(who) { return VOICE_PROFILES[who] || VOICE_PROFILES['The Chronicle']; }
+  pickVoice(profile) {
+    const all = this.refreshVoices();
+    if (!all.length) return null;
+    let pool = all.filter(v => /^en/i.test(String(v.lang || '')));
+    if (!pool.length) pool = all.slice();
+    const want = profile.tone === 'narrator' ? 'male' : profile.tone === 'light' ? 'female' : profile.tone;
+    const ranked = pool.map((v, i) => {
+      let s = SovereignAudioEngine.scoreVoice(v);
+      const g = SovereignAudioEngine.voiceGender(v);
+      if (g === want) s += 30; else if (g !== 'neutral') s -= 18;
+      if (profile.tone === 'narrator' && /\b(daniel|george|ryan|arthur|oliver|thomas|daniel)\b/i.test(String(v.name || ''))) s += 6;
+      const lang = String(v.lang || '').replace('_', '-');
+      if (profile.accent === 'GB' && /^en-GB$/i.test(lang)) s += 10;
+      return { v, s, i };
+    }).sort((a, b) => b.s - a.s || a.i - b.i || String(a.v.name).localeCompare(String(b.v.name)));
+    return ranked[0].v;
+  }
+
+  // ----- text preparation -----
+  static cleanText(text) {
+    return String(text == null ? '' : text)
+      .replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}]/gu, ' ')   // emoji / icons
+      .replace(/[·•▪◦★☆⚔✦✧※]/g, ' ')
+      .replace(/\s*[—–]\s*/g, ', ')
+      .replace(/\s*[→←⇒]\s*/g, ', ')
+      .replace(/[*_#\x60~|]+/g, '')
+      .replace(/[“”]/g, '"').replace(/[‘’]/g, "'")
+      .replace(/≤/g, ' at most ').replace(/≥/g, ' at least ')
+      .replace(/\s+/g, ' ').replace(/\s+([,.!?;:])/g, '$1').trim();
+  }
+  static chunkText(text, max = 180) {
+    const clean = SovereignAudioEngine.cleanText(text);
+    if (!clean) return [];
+    const sentences = clean.match(/[^.!?]+(?:[.!?]+["']?|$)/g) || [clean];
+    const pieces = [];
+    for (let s of sentences) {
+      s = s.trim(); if (!s) continue;
+      while (s.length > max) {                                  // over-long sentence: cut at the last clause/space before max
+        let cut = Math.max(s.lastIndexOf(', ', max), s.lastIndexOf('; ', max), s.lastIndexOf(': ', max));
+        if (cut < max * 0.4) cut = s.lastIndexOf(' ', max);
+        if (cut <= 0) cut = max;
+        pieces.push(s.slice(0, cut + 1).trim()); s = s.slice(cut + 1).trim();
+      }
+      if (s) pieces.push(s);
+    }
+    const out = [];
+    for (const p of pieces) {                                   // pack short sentences together up to max
+      const last = out[out.length - 1];
+      if (last && (last + ' ' + p).length <= max) out[out.length - 1] = last + ' ' + p; else out.push(p);
+    }
+    return out;
+  }
+
+  // ----- speaking -----
+  speak(text, who = 'The Chronicle') {
+    if (!this.voice || !('speechSynthesis' in window)) return;
+    this.cancelSpeech();
+    const chunks = SovereignAudioEngine.chunkText(text);
+    if (!chunks.length) return;
+    const profile = this.profileFor(who);
+    this.queue = chunks.map(t => ({ text: t, profile, who }));
+    this.speakNext(this.token);
+  }
+  speakNext(token) {
+    if (token !== this.token || !this.voice) return;
+    const item = this.queue.shift();
+    if (!item) { this.finishSpeech(); return; }
+    let u;
+    try { u = new SpeechSynthesisUtterance(item.text); } catch (e) { this.finishSpeech(); return; }
+    try {
+      u.rate = item.profile.rate; u.pitch = item.profile.pitch; u.volume = 1;
+      const v = this.pickVoice(item.profile);
+      if (v) { try { u.voice = v; } catch (e) {} if (v.lang) u.lang = v.lang; } else u.lang = 'en-GB';   // a rejected voice object falls back to the default voice
+      this.lastPick = { who: item.who, voice: v ? v.name : null, pitch: u.pitch, rate: u.rate };
+      u.onstart = () => { if (token === this.token) this.setSpeaking(true); };
+      u.onend = () => { if (token === this.token) this.speakNext(token); };
+      u.onerror = (ev) => { if (token !== this.token) return; const err = ev && ev.error; if (err === 'canceled' || err === 'interrupted') return; this.speakNext(token); };
+    } catch (e) { this.finishSpeech(); return; }
+    this.current = u;   // keep a reference: some browsers GC utterances and drop their events
+    try { window.speechSynthesis.speak(u); } catch (e) { this.finishSpeech(); return; }
+    this.setSpeaking(true);
+    this.startKeepAlive();
+  }
+  // Chrome desktop/Android can stall long speech; nudge pause/resume only while actually speaking.
+  startKeepAlive() {
+    if (this.keepAlive) return;
+    this.keepAlive = setInterval(() => {
+      const s = window.speechSynthesis;
+      if (!this.speaking || !s || !s.speaking) { if (!s || (!s.speaking && !s.pending)) this.stopKeepAlive(); return; }
+      try { s.pause(); s.resume(); } catch (e) {}
+    }, 9000);
+  }
+  stopKeepAlive() { if (this.keepAlive) { clearInterval(this.keepAlive); this.keepAlive = null; } }
+  setSpeaking(on) {
+    this.speaking = !!on;
+    const b = document.getElementById('btn-voice');
+    if (b) b.classList.toggle('is-speaking', this.speaking && this.voice);
+  }
+  finishSpeech() { this.current = null; this.stopKeepAlive(); this.setSpeaking(false); }
+  cancelSpeech() {
+    this.token++; this.queue = []; this.current = null;
+    if ('speechSynthesis' in window) { try { window.speechSynthesis.cancel(); } catch (e) {} }
+    this.stopKeepAlive(); this.setSpeaking(false);
+  }
+  silence() { this.cancelSpeech(); }
 }
 const AudioSys = new SovereignAudioEngine();
 
@@ -3653,7 +3853,7 @@ class GameEngine {
       $('toast-speaker').textContent = who; $('toast-text').textContent = text; $('toast').classList.add('open');
       clearTimeout(this.toastTimer); this.toastTimer = setTimeout(() => $('toast').classList.remove('open'), 9000);
     }
-    AudioSys.speak(text);
+    AudioSys.speak(text, who);
   }
   dismissToast() { $('toast').classList.remove('open'); AudioSys.silence(); }
 
@@ -4235,6 +4435,7 @@ class GameEngine {
 
   switchScreen(name) {
     if (this.gameState === 'COMBAT' && name !== 'COMBAT') { this.cancelTimers(); AudioSys.silence(); }
+    else if (name !== this.gameState) AudioSys.silence();   // major screen change stops queued speech
     if ((this.gameState === 'ARENA' || this.gameState === 'ARENA_BATTLE') && name !== 'ARENA' && name !== 'ARENA_BATTLE') this.arena.shutdown();
     this.gameState = name;
     ['skills-modal', 'shop-modal', 'confirm-modal', 'save-modal', 'ask-modal', 'bard-modal', 'guild-modal', 'advance-modal', 'primer-modal'].forEach(id => $(id).classList.remove('open'));
@@ -4762,7 +4963,7 @@ class GameEngine {
     $('btn-collect-spoils').addEventListener('click', () => this.switchScreen('WORLDMAP'));
     $('btn-victory-haven').addEventListener('click', () => this.switchScreen('HAVEN'));
     $('btn-defeat-haven').addEventListener('click', () => { this.switchScreen('HAVEN'); this.say(this.t('{name} wakes by the hearth. Every wound is tended. The blight is waiting.')); });
-    $('btn-voice').addEventListener('click', () => { this.setVoice(!AudioSys.voice); this.patchSavedSettings(); });
+    $('btn-voice').addEventListener('click', () => { AudioSys.unlock(); this.setVoice(!AudioSys.voice); this.patchSavedSettings(); });
     document.querySelectorAll('.modal').forEach(m => m.addEventListener('click', ev => { if (ev.target === m) { if (m.id === 'confirm-modal') this.confirmRetreat(false); else if (m.id === 'ask-modal') this.answerAsk(false); else m.classList.remove('open'); } }));
     document.addEventListener('keydown', ev => {
       if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
@@ -5639,7 +5840,7 @@ class GameEngine {
   E.townOpen = function(id) {
     const hs = TOWN_HOTSPOTS.find(h => h.id === id); if (!hs) return;
     const open = hs.open;
-    if (open.startsWith('npc:')) { this.say(NPC_LINES[open.slice(4)] || '…'); return; }
+    if (open.startsWith('npc:')) { const k = open.slice(4); this.say(NPC_LINES[k] || '…', NPC_SPEAKERS[k] || 'The Chronicle'); return; }
     const map = {
       forge: () => this.openShop('forge'),
       vault: () => this.openShop('vault'),
@@ -5875,6 +6076,7 @@ class GameEngine {
 
 window.addEventListener('DOMContentLoaded', () => {
   window.AethelgardEngine = new GameEngine();
+  window.AethelgardEngine.audioPick = () => AudioSys.lastPick ? AudioSys.lastPick.voice : null;   // read-only diagnostics for the last chosen voice
   window.AethelgardEngine.buildAlignGrid();
   window.AethelgardEngine.buildTown();
   window.AethelgardSave = { KEY: SAVE_KEY, VERSION: SAVE_VERSION, PREFIX: CODE_PREFIX, codec: SaveCodec, sanitize: sanitizeSave, store: SaveStore, migrations: MIGRATIONS };
