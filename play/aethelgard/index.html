@@ -722,6 +722,306 @@ h1 { background: linear-gradient(180deg, #FFF1C2 0%, #E2BE62 45%, #A37F2E 100%);
   #btn-voice.is-speaking { box-shadow: 0 0 0 1px rgba(241,210,138,.9), 0 0 12px rgba(212,175,55,.6); border-color: var(--brass-hi, #F1D28A); }
   @media (prefers-reduced-motion: no-preference) { #btn-voice.is-speaking { animation: voiceSpeakingPulse 1.4s ease-in-out infinite; } }
   @keyframes voiceSpeakingPulse { 0%, 100% { box-shadow: 0 0 0 1px rgba(241,210,138,.55), 0 0 6px rgba(212,175,55,.35); } 50% { box-shadow: 0 0 0 1px rgba(241,210,138,1), 0 0 14px rgba(212,175,55,.75); } }
+
+/* ===== Aethelgard Pass 6: Minimalist Map, Silhouette Inventory & Streamlined Victory Loot ===== */
+
+/* Mobile paint optimization: avoid fixed multi-layer SVG grain repaints during scroll */
+@media (max-width: 900px) {
+  body { background-attachment: scroll, scroll, scroll, scroll, scroll; }
+}
+
+/* --- 1. Minimalist Expedition Map --- */
+#screen-worldmap.active { display: flex; flex-direction: column; gap: 10px; }
+.wm-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.wm-head h1 { font-size: clamp(18px, 3vw, 24px); margin: 0; letter-spacing: 2px; }
+.wm-shell { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(300px, 0.95fr); gap: 12px; align-items: start; }
+.wm-map.map-container {
+  position: relative;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: #0A080F !important;
+  border: 1px solid rgba(201,162,74,.52);
+  border-radius: 6px;
+  box-shadow: 0 8px 24px rgba(0,0,0,.6);
+  contain: layout paint;
+}
+.wm-map.map-container::before, .wm-map.map-container::after { display: none !important; content: none !important; }
+#map-canvas { display: block; width: 100%; height: 100%; }
+.wm-map .map-node {
+  width: 36px; height: 36px; min-width: 36px; min-height: 36px;
+  font-size: 13px; font-weight: 700;
+  background: #171320;
+  border: 1.5px solid var(--brass);
+  color: var(--brass-hi);
+  box-shadow: 0 2px 6px rgba(0,0,0,.75);
+  transition: transform .14s ease, border-color .14s ease, background-color .14s ease;
+}
+.wm-map .map-node:hover { transform: translate(-50%, -50%) scale(1.08); }
+.wm-map .map-node[aria-pressed="true"] {
+  background: #9E2A20;
+  border-color: #FFE4A8;
+  color: #FFF;
+  box-shadow: 0 0 0 3px rgba(241,220,154,.35), 0 2px 10px rgba(0,0,0,.8);
+}
+.wm-map .map-node.locked { background: #0E0C14; border-color: #55606E; color: #7C8794; }
+.wm-map .map-node.locked::after { font-size: 11px; right: -5px; bottom: -5px; }
+.wm-map .map-node.boss-down { box-shadow: 0 0 0 2px rgba(212,175,55,.45), 0 2px 8px rgba(0,0,0,.75); }
+.wm-map .map-label { font-size: 10px; opacity: .92; top: auto; }
+
+/* Zone Accordion */
+.zone-accordion { display: flex; flex-direction: column; gap: 6px; }
+.zone-item {
+  background: linear-gradient(180deg, rgba(26,22,34,.96), rgba(14,12,18,.98));
+  border: 1px solid rgba(201,162,74,.32);
+  border-radius: 6px;
+  overflow: hidden;
+  transition: border-color .15s ease;
+}
+.zone-item.is-open { border-color: rgba(241,220,154,.72); box-shadow: 0 4px 16px rgba(0,0,0,.5); }
+.zone-item.is-locked { opacity: .72; border-color: rgba(120,130,145,.32); }
+.zone-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  min-height: 46px;
+  background: transparent;
+  border: 0;
+  color: var(--bone);
+  text-align: left;
+  cursor: pointer;
+  font-family: var(--font-body);
+}
+.zone-btn:hover { background: rgba(201,162,74,.07); }
+.zone-btn:focus-visible { outline: 2px solid var(--brass-hi); outline-offset: -2px; }
+.zone-num {
+  flex: 0 0 28px; height: 28px;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 50%;
+  background: rgba(201,162,74,.14);
+  border: 1px solid rgba(201,162,74,.55);
+  color: var(--brass-hi);
+  font-family: var(--font-heading); font-size: 12px; font-weight: 700;
+}
+.zone-item.is-open .zone-num { background: #8F251C; border-color: #FFE4A8; color: #FFF; }
+.zone-item.is-locked .zone-num { background: rgba(90,100,115,.18); border-color: #5C6775; color: #8A96A6; }
+.zone-title-wrap { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.zone-name { font-family: var(--font-heading); font-size: 13px; letter-spacing: .6px; color: var(--bone); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.zone-quick { font-size: 11px; color: var(--parchment-dim); display: flex; gap: 6px; align-items: center; }
+.zone-status { font-size: 11px; color: var(--brass-hi); white-space: nowrap; }
+.zone-chev { font-size: 12px; color: var(--brass); transition: transform .16s ease; }
+.zone-item.is-open .zone-chev { transform: rotate(180deg); color: var(--brass-hi); }
+
+.zone-drawer {
+  display: none;
+  padding: 0 12px 11px;
+  border-top: 1px solid rgba(201,162,74,.18);
+  background: rgba(8,7,12,.55);
+}
+.zone-item.is-open .zone-drawer { display: block; }
+.zone-pills { display: flex; flex-wrap: wrap; gap: 5px; margin: 9px 0 7px; }
+.zone-pill {
+  font-size: 11px; padding: 2px 7px; border-radius: 3px;
+  background: rgba(255,255,255,.04); border: 1px solid rgba(201,162,74,.25); color: var(--bone);
+}
+.zone-foe-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 7px; }
+.zone-foe-chip {
+  font-size: 11px; padding: 2px 6px; border-radius: 3px;
+  background: rgba(20,17,28,.9); border: 1px solid rgba(255,255,255,.09); color: #D7CEBE;
+}
+.zone-boss-line { font-size: 11.5px; color: var(--parchment-dim); margin: 0 0 9px; }
+.zone-sealed { font-size: 11.5px; color: #E59866; margin: 0 0 8px; }
+.zone-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.zone-actions .btn { flex: 1 1 auto; min-height: 40px; padding: 7px 10px; font-size: 12.5px; }
+.zone-actions #btn-engage-expedition { flex: 1.5 1 120px; }
+
+@media (max-width: 820px) {
+  #screen-worldmap.active { gap: 7px; }
+  .wm-shell { grid-template-columns: 1fr; gap: 7px; }
+  .wm-map.map-container { aspect-ratio: 16 / 7.2; }
+  .wm-map .map-node { width: 32px; height: 32px; min-width: 32px; min-height: 32px; font-size: 12px; }
+  .wm-map .map-label { display: none; }
+  .zone-accordion { gap: 5px; }
+  .zone-btn { padding: 6px 10px; min-height: 44px; gap: 8px; }
+  .zone-drawer { padding: 0 10px 9px; }
+  .zone-pills { margin: 7px 0 5px; gap: 4px; }
+  .zone-foe-chips { margin-bottom: 5px; }
+  .zone-boss-line { margin-bottom: 7px; }
+  .zone-actions .btn { min-height: 44px; }
+}
+
+/* --- 2. Silhouette Inventory & Gear Comparison --- */
+.inv-shell { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 14px; align-items: start; margin-top: 8px; }
+.inv-sil-card {
+  background: rgba(10,9,15,.9);
+  border: 1px solid rgba(201,162,74,.38);
+  border-radius: 6px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.inv-sil-stage {
+  position: relative;
+  width: 196px;
+  height: 230px;
+  margin: 0 auto;
+}
+.inv-sil-svg { width: 100%; height: 100%; display: block; pointer-events: none; }
+.sil-node {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 50px; height: 50px; min-width: 46px; min-height: 46px;
+  border-radius: 50%;
+  background: rgba(16,13,22,.92);
+  border: 1.5px solid rgba(201,162,74,.65);
+  color: var(--brass-hi);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 1px; padding: 0; cursor: pointer;
+  box-shadow: 0 3px 10px rgba(0,0,0,.75);
+  transition: transform .14s ease, border-color .14s ease, box-shadow .14s ease;
+}
+.sil-node:hover { transform: translate(-50%, -50%) scale(1.07); border-color: #FFF0BE; }
+.sil-node[aria-pressed="true"] {
+  background: radial-gradient(circle at 40% 35%, #5C3D12, #1D1408);
+  border-color: #FFE49E;
+  box-shadow: 0 0 0 3px rgba(241,220,154,.32), 0 0 16px rgba(217,180,88,.45);
+}
+.sil-node.is-empty { border-style: dashed; border-color: rgba(176,166,145,.45); color: #9C9486; }
+.sil-node .sil-ico { font-size: 16px; line-height: 1; }
+.sil-node .sil-tag { font-size: 9px; font-weight: 700; letter-spacing: .4px; text-transform: uppercase; line-height: 1; }
+.sil-node-charm  { left: 50%; top: 24%; }
+.sil-node-armor  { left: 50%; top: 50%; }
+.sil-node-weapon { left: 17%; top: 55%; }
+.sil-pills { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; width: 100%; }
+.sil-pill {
+  font-size: 11px; padding: 5px 9px; min-height: 32px;
+  border-radius: 4px; border: 1px solid rgba(201,162,74,.38);
+  background: rgba(20,17,27,.9); color: var(--parchment-dim); cursor: pointer;
+}
+.sil-pill[aria-pressed="true"] { background: rgba(201,162,74,.2); border-color: var(--brass-hi); color: var(--brass-hi); font-weight: 700; }
+
+.inv-eq-box { width: 100%; border-top: 1px solid rgba(201,162,74,.22); padding-top: 8px; display: flex; flex-direction: column; gap: 6px; }
+.inv-eq-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 6px 8px; border-radius: 4px;
+  background: rgba(22,19,30,.9); border: 1px solid rgba(201,162,74,.28);
+  font-size: 12px;
+}
+.inv-eq-info { min-width: 0; flex: 1; }
+.inv-eq-slot { font-size: 10px; text-transform: uppercase; letter-spacing: .8px; color: var(--brass); }
+.inv-eq-name { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.inv-eq-stat { font-size: 11px; color: var(--parchment-dim); }
+
+.inv-pack-panel { min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.inv-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; }
+.inv-sort-bar { display: flex; flex-wrap: wrap; gap: 5px; }
+.inv-sort-btn {
+  font-size: 11.5px; padding: 5px 9px; min-height: 34px;
+  border-radius: 4px; border: 1px solid rgba(201,162,74,.35);
+  background: rgba(20,17,28,.92); color: var(--parchment-dim); cursor: pointer;
+}
+.inv-sort-btn[aria-pressed="true"] { background: rgba(201,162,74,.22); border-color: var(--brass-hi); color: var(--brass-hi); font-weight: 700; }
+
+.inv-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
+.inv-card {
+  background: linear-gradient(180deg, rgba(28,24,36,.95), rgba(14,12,19,.98));
+  border: 1px solid rgba(201,162,74,.32);
+  border-radius: 5px;
+  padding: 9px 10px;
+  display: flex; flex-direction: column; gap: 5px;
+}
+.inv-card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; }
+.inv-card h4 { font-size: 13px; margin: 0; line-height: 1.25; }
+.inv-card .meta { font-size: 11px; color: var(--parchment-dim); }
+.inv-card .stat { font-size: 12px; color: var(--bone); }
+.inv-card .row { display: flex; gap: 6px; margin-top: auto; padding-top: 4px; }
+.inv-card .row .btn { flex: 1; }
+
+.cmp-badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 3px;
+  width: fit-content; max-width: 100%;
+}
+.cmp-up   { background: rgba(46,204,113,.15); border: 1px solid rgba(46,204,113,.55); color: #58E28D; }
+.cmp-down { background: rgba(231,76,60,.15);  border: 1px solid rgba(231,76,60,.55);  color: #FF8275; }
+.cmp-eq   { background: rgba(180,170,150,.12); border: 1px solid rgba(180,170,150,.35); color: #C5BBA7; }
+.cmp-eqp  { background: rgba(201,162,74,.18); border: 1px solid rgba(201,162,74,.65); color: var(--brass-hi); font-size: 10px; letter-spacing: .6px; }
+
+@media (max-width: 680px) {
+  .inv-shell { grid-template-columns: 1fr; gap: 10px; }
+  .inv-sil-stage { width: 184px; height: 210px; }
+  .sil-pill, .inv-sort-btn { min-height: 40px; padding: 6px 10px; }
+  .inv-list { grid-template-columns: 1fr; }
+}
+
+/* --- 3. Streamlined Post-Battle Victory & Picked-Up Loot Table --- */
+#screen-victory.active { max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; text-align: left; }
+.v-head { text-align: center; }
+.v-head h1 { margin: 0; font-size: clamp(22px, 4vw, 30px); letter-spacing: 3px; }
+.v-sub { margin: 4px 0 0; font-size: 13px; color: var(--parchment-dim); }
+.v-card {
+  background: linear-gradient(180deg, rgba(26,22,34,.96), rgba(12,10,16,.98));
+  border: 1px solid rgba(201,162,74,.5);
+  border-radius: 6px;
+  padding: 14px;
+  display: flex; flex-direction: column; gap: 12px;
+  box-shadow: 0 10px 28px rgba(0,0,0,.6);
+}
+.v-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; }
+.v-tile {
+  background: rgba(10,8,14,.82);
+  border: 1px solid rgba(201,162,74,.28);
+  border-radius: 5px;
+  padding: 9px 11px;
+  display: flex; flex-direction: column; gap: 3px;
+}
+.v-tile-label { font-size: 10px; letter-spacing: 1px; color: var(--parchment-dim); font-family: var(--font-heading); }
+.v-tile-val { font-size: 18px; font-weight: 700; line-height: 1.2; }
+.v-tile-exp .v-tile-val { color: #74B9FF; }
+.v-tile-gold .v-tile-val { color: var(--brass-hi); }
+.v-tile-shards .v-tile-val { color: #9FE3FF; }
+.v-tile-rank .v-tile-val { color: #C5A3FF; }
+.v-xp-track { width: 100%; height: 6px; background: rgba(255,255,255,.1); border-radius: 3px; overflow: hidden; margin-top: 3px; }
+.v-xp-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #2D7EC4, #74B9FF); transition: width .35s ease; }
+.v-xp-meta { font-size: 10.5px; color: var(--parchment-dim); }
+.v-levelup { margin: 0 !important; padding: 10px 12px !important; text-align: center; }
+.v-levelup h2 { font-size: 15px; margin: 0 0 6px; }
+.v-loot-wrap { border-top: 1px solid rgba(201,162,74,.24); padding-top: 10px; }
+.v-loot-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.v-loot-head h3 { margin: 0; font-size: 13px; letter-spacing: 1.4px; }
+.v-loot-count { font-size: 11px; color: var(--parchment-dim); }
+.v-loot-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.v-loot-table th {
+  text-align: left; font-size: 10.5px; letter-spacing: .8px; text-transform: uppercase;
+  color: var(--brass); padding: 5px 6px; border-bottom: 1px solid rgba(201,162,74,.32);
+}
+.v-loot-table td { padding: 7px 6px; border-bottom: 1px dashed rgba(201,162,74,.16); vertical-align: middle; }
+.v-loot-table tr:last-child td { border-bottom: 0; }
+.v-loot-table .v-col-act { text-align: right; white-space: nowrap; }
+.v-loot-name { font-weight: 700; display: block; }
+.v-rar-pill {
+  display: inline-block; font-size: 10px; font-weight: 700; padding: 1px 5px;
+  border-radius: 3px; border: 1px solid currentColor; opacity: .9; margin-top: 2px;
+}
+.v-loot-act-wrap { display: inline-flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.v-loot-empty { text-align: center; color: var(--parchment-dim); font-style: italic; padding: 10px 6px !important; }
+.v-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin-top: 2px; }
+.v-actions .btn { min-width: 150px; padding: 11px 20px; }
+@media (max-width: 520px) {
+  .v-card { padding: 11px; }
+  .v-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .v-tile-val { font-size: 16px; }
+  .v-loot-table th, .v-loot-table td { padding: 6px 4px; font-size: 12px; }
+  .v-actions .btn { flex: 1 1 140px; min-height: 44px; }
+}
+
 </style>
 </head>
 <body>
@@ -929,33 +1229,25 @@ h1 { background: linear-gradient(180deg, #FFF1C2 0%, #E2BE62 45%, #A37F2E 100%);
 
   <!-- SCREEN 3: World Map -->
   <section id="screen-worldmap" class="screen" aria-labelledby="h-map">
-    <div class="haven-head">
-      <div>
-        <h1 id="h-map">CHRONICLES EXPEDITION MAP</h1>
-        <p class="sub">Choose a blighted region. Deeper regions hold deadlier foes and richer spoils.</p>
-      </div>
-      <button type="button" class="btn" id="btn-return-haven">↩ Return to Haven</button>
+    <div class="wm-head">
+      <h1 id="h-map">EXPEDITION MAP</h1>
+      <button type="button" class="btn btn-small" id="btn-return-haven">↩ Haven</button>
     </div>
-    <div class="map-container" id="map-container">
-      <svg id="map-svg" viewBox="0 0 100 44" preserveAspectRatio="none" aria-hidden="true"></svg>
-    </div>
-    <div class="panel node-info">
-      <div class="grow">
-        <h3 id="selected-node-title">The Haven Outskirts</h3>
-        <p>Danger: <span class="tier" id="node-danger-tag">Tier I</span> · Ambush threat: <span id="node-ambush-tag">10%</span> · Suggested level: <span id="node-level-tag">1</span> · Realm: <span id="node-elem-tag"></span></p>
-        <p id="node-foes"></p>
-        <p class="sealed" id="node-sealed" hidden></p>
-        <table class="roster" id="node-roster" aria-label="Who walks here"><thead><tr><th>Foe</th><th>Element</th><th>Weak to</th><th>Encounter</th></tr></thead><tbody></tbody></table>
-        <p class="boss-line" id="node-boss"></p>
+    <div class="wm-shell">
+      <div class="map-container wm-map" id="map-container">
+        <canvas id="map-canvas" aria-label="Aethelgard expedition chart"></canvas>
+        <svg id="map-svg" viewBox="0 0 100 44" preserveAspectRatio="none" aria-hidden="true" hidden></svg>
       </div>
-      <div class="node-actions">
-        <button type="button" class="btn btn-accent" id="btn-engage-expedition">Engage Battlefield ⚔</button>
-        <button type="button" class="btn btn-danger" id="btn-challenge-boss">☠ Challenge the Boss</button>
-        <button type="button" class="btn" id="btn-region-drops">📖 Spoils &amp; drop chances</button>
+      <div class="zone-accordion" id="zone-accordion" role="list" aria-label="Expedition zones"></div>
+    </div>
+    <div id="wm-actions-pool" hidden>
+      <div class="zone-actions" id="wm-actions-bar">
+        <button type="button" class="btn btn-accent" id="btn-engage-expedition">Deploy ⚔</button>
+        <button type="button" class="btn btn-danger" id="btn-challenge-boss">☠ Boss</button>
+        <button type="button" class="btn" id="btn-region-drops">📖 Drops</button>
       </div>
     </div>
   </section>
-
   <!-- SCREEN 4: Combat -->
   <section id="screen-combat" class="screen" aria-label="Battle">
     <div id="combat-hud">
@@ -992,24 +1284,49 @@ h1 { background: linear-gradient(180deg, #FFF1C2 0%, #E2BE62 45%, #A37F2E 100%);
 
   <!-- SCREEN 5: Victory -->
   <section id="screen-victory" class="screen result" aria-labelledby="h-victory">
-    <h1 id="h-victory">EXPEDITION CONQUERED</h1>
-    <p class="story" id="victory-story"></p>
-    <div class="unlock-banner" id="unlock-banner" hidden></div>
-    <div class="spoils">
-      <h3>SPOILS OF WAR</h3>
-      <div class="line"><span>Experience</span><b id="spoil-exp" style="color:#74B9FF">+0 EXP</b></div>
-      <div class="line"><span>Gold recovered</span><b id="spoil-gold" style="color:var(--ember-gold)">+0 GOLD</b></div>
-      <div class="line"><span>Astral Shards extracted</span><b id="spoil-shards" style="color:#74B9FF">+0 SHARDS</b></div>
-      <h3 style="margin-top:14px">LOOT FOUND</h3>
-      <ul class="loot-list" id="spoil-loot" aria-label="Loot found"></ul>
+    <div class="v-head">
+      <h1 id="h-victory">VICTORY</h1>
+      <p class="v-sub" id="victory-story"></p>
     </div>
-    <div class="levelup" id="levelup-panel" hidden></div>
-    <div class="actions">
-      <button type="button" class="btn btn-accent" id="btn-collect-spoils" style="padding: 12px 28px;">Claim Spoils &amp; Return to Map</button>
-      <button type="button" class="btn" id="btn-victory-haven">Rest at the Haven</button>
+    <div class="unlock-banner" id="unlock-banner" hidden></div>
+    <div class="v-card">
+      <div class="v-tiles" id="victory-tiles">
+        <div class="v-tile v-tile-exp">
+          <span class="v-tile-label">EXP GAINED</span>
+          <b class="v-tile-val" id="spoil-exp">+0 EXP</b>
+          <div class="v-xp-track" aria-hidden="true"><div class="v-xp-fill" id="spoil-xp-bar"></div></div>
+          <span class="v-xp-meta" id="spoil-xp-meta">Lvl 1 · 0 / 100 XP</span>
+        </div>
+        <div class="v-tile v-tile-gold">
+          <span class="v-tile-label">GOLD GAINED</span>
+          <b class="v-tile-val" id="spoil-gold">+0 GOLD</b>
+        </div>
+        <div class="v-tile v-tile-shards" id="tile-spoil-shards">
+          <span class="v-tile-label">ASTRAL SHARDS</span>
+          <b class="v-tile-val" id="spoil-shards">+0 SHARDS</b>
+        </div>
+        <div class="v-tile v-tile-rank" id="tile-spoil-rank" hidden>
+          <span class="v-tile-label">CLASS RANK</span>
+          <b class="v-tile-val" id="spoil-rank">+0 RANK</b>
+        </div>
+      </div>
+      <div class="levelup v-levelup" id="levelup-panel" hidden></div>
+      <div class="v-loot-wrap">
+        <div class="v-loot-head">
+          <h3>PICKED-UP LOOT</h3>
+          <span class="v-loot-count" id="spoil-loot-count">0 items</span>
+        </div>
+        <table class="v-loot-table" id="spoil-loot-table" aria-label="Picked-up loot">
+          <thead><tr><th>Item</th><th>Details</th><th class="v-col-act">Compare</th></tr></thead>
+          <tbody id="spoil-loot"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="actions v-actions">
+      <button type="button" class="btn btn-accent" id="btn-collect-spoils">Return to Map</button>
+      <button type="button" class="btn" id="btn-victory-haven">Return to Haven</button>
     </div>
   </section>
-
   <!-- SCREEN 6: Defeat -->
   <section id="screen-defeat" class="screen result" aria-labelledby="h-defeat">
     <h1 id="h-defeat">THE VESSEL FALLS</h1>
@@ -7728,6 +8045,546 @@ window.addEventListener('DOMContentLoaded', () => {
   // Rebuild town immediately if engine already booted
   if (window.AethelgardEngine) {
     window.AethelgardEngine.buildTown();
+  }
+})();
+
+
+/* ===== Aethelgard Pass 6: Minimalist Map + Silhouette Inventory + Streamlined Victory Loot ===== */
+(function uxPass6() {
+  const E = GameEngine.prototype;
+  const SLOT_META = {
+    weapon: { label: 'Weapon', icon: '⚔' },
+    armor:  { label: 'Armor',  icon: '🛡' },
+    charm:  { label: 'Charm',  icon: '❖' }
+  };
+  const RAR_ORDER = [0, 1, 2, 3, 4, 5];
+
+  // --- Shared Gear Comparison Helper (🔼 / 🔽 / =) ---
+  Items.compare = function (it, cur, voc) {
+    const main = (CLASSES[voc] || CLASSES.WARRIOR).mainStat.toUpperCase();
+    const s = Items.stats(it);
+    const c = cur ? Items.stats(cur) : null;
+    const pow = Items.power(it);
+    const cpow = cur ? Items.power(cur) : 0;
+    const diff = pow - cpow;
+    const dir = diff > 0.001 ? 1 : diff < -0.001 ? -1 : 0;
+    const arrow = dir > 0 ? '🔼' : dir < 0 ? '🔽' : '=';
+    const fmt = (n, lbl) => (n > 0 ? '+' : '') + n + ' ' + lbl;
+    const parts = [];
+    if (it.slot === 'weapon') {
+      const d = s.main - (c ? c.main : 0);
+      parts.push(d === 0 ? '= ' + main : fmt(d, main));
+    } else if (it.slot === 'armor') {
+      const dHp = s.maxHp - (c ? c.maxHp : 0);
+      const dEnd = s.end - (c ? c.end : 0);
+      if (dHp !== 0) parts.push(fmt(dHp, 'HP'));
+      if (dEnd !== 0) parts.push(fmt(dEnd, 'END'));
+      if (!parts.length) parts.push('Equal');
+    } else {
+      const dMp = s.maxMp - (c ? c.maxMp : 0);
+      if (!c || c.elem === s.elem) {
+        const dEl = s.elemPct - (c ? c.elemPct : 0);
+        if (dEl !== 0) parts.push((dEl > 0 ? '+' : '') + dEl + '% ' + ELEMENTS[s.elem].label);
+      } else {
+        parts.push('+' + s.elemPct + '% ' + ELEMENTS[s.elem].label + ' vs +' + c.elemPct + '% ' + ELEMENTS[c.elem].label);
+      }
+      if (dMp !== 0) parts.push(fmt(dMp, 'MP'));
+      if (!parts.length) parts.push('Equal');
+    }
+    return { dir, arrow, diff, text: parts.join(' · ') };
+  };
+
+  function cmpBadgeHtml(cmp) {
+    const cls = cmp.dir > 0 ? 'cmp-up' : cmp.dir < 0 ? 'cmp-down' : 'cmp-eq';
+    return '<span class="cmp-badge ' + cls + '" data-cmp-dir="' + cmp.dir + '">' + cmp.arrow + ' ' + cmp.text + '</span>';
+  }
+
+  // --- 1. Minimalist, Offscreen-Cached, Lag-Free Expedition Map ---
+  let _mapBg = null, _mapBgKey = '';
+  function getMapBackground(w, h, unlockedTier, bosses) {
+    const bossKey = LOC_ORDER.map(id => (bosses && bosses[id] > 0) ? '1' : '0').join('');
+    const key = w + 'x' + h + ':' + unlockedTier + ':' + bossKey;
+    if (_mapBg && _mapBgKey === key) return _mapBg;
+    const off = document.createElement('canvas');
+    off.width = w; off.height = h;
+    const ctx = off.getContext('2d');
+
+    // Deep obsidian parchment vignette
+    const bg = ctx.createRadialGradient(w * 0.48, h * 0.52, h * 0.08, w * 0.5, h * 0.5, Math.max(w, h) * 0.72);
+    bg.addColorStop(0, '#1A1624');
+    bg.addColorStop(0.62, '#100D17');
+    bg.addColorStop(1, '#07060B');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+
+    // Subtle regional biome washes (zero shadowBlur)
+    const washes = [
+      [0.12, 0.74, 0.22, 'rgba(85,239,196,0.06)'],
+      [0.27, 0.46, 0.22, 'rgba(116,185,255,0.07)'],
+      [0.44, 0.24, 0.22, 'rgba(230,126,34,0.08)'],
+      [0.60, 0.64, 0.22, 'rgba(162,155,254,0.06)'],
+      [0.84, 0.34, 0.26, 'rgba(155,89,182,0.09)']
+    ];
+    for (const [rx, ry, rr, col] of washes) {
+      const g = ctx.createRadialGradient(w * rx, h * ry, 0, w * rx, h * ry, w * rr);
+      g.addColorStop(0, col); g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+    }
+
+    // Faint cartographic grid
+    ctx.strokeStyle = 'rgba(201,162,74,0.06)';
+    ctx.lineWidth = 1;
+    const gx = Math.max(28, Math.round(w / 12)), gy = Math.max(24, Math.round(h / 7));
+    ctx.beginPath();
+    for (let x = gx; x < w; x += gx) { ctx.moveTo(x + 0.5, 8); ctx.lineTo(x + 0.5, h - 8); }
+    for (let y = gy; y < h; y += gy) { ctx.moveTo(8, y + 0.5); ctx.lineTo(w - 8, y + 0.5); }
+    ctx.stroke();
+
+    // Subtle ridge silhouettes
+    ctx.strokeStyle = 'rgba(201,162,74,0.11)';
+    ctx.lineWidth = Math.max(1, w / 600);
+    const drawRidge = (x0, y0, span, peak) => {
+      ctx.beginPath();
+      ctx.moveTo(w * x0, h * y0);
+      ctx.lineTo(w * (x0 + span * 0.35), h * (y0 - peak));
+      ctx.lineTo(w * (x0 + span * 0.6), h * (y0 - peak * 0.45));
+      ctx.lineTo(w * (x0 + span * 0.8), h * (y0 - peak * 0.85));
+      ctx.lineTo(w * (x0 + span), h * y0);
+      ctx.stroke();
+    };
+    drawRidge(0.34, 0.33, 0.18, 0.08);
+    drawRidge(0.54, 0.76, 0.18, 0.09);
+    drawRidge(0.79, 0.24, 0.15, 0.07);
+
+    // Route curves between zones
+    const pts = LOC_ORDER.map(id => [LOCATIONS[id].x / 100 * w, LOCATIONS[id].y / 100 * h]);
+    for (let i = 1; i < pts.length; i++) {
+      const [x0, y0] = pts[i - 1], [x1, y1] = pts[i];
+      const open = LOCATIONS[LOC_ORDER[i]].tier <= unlockedTier;
+      const mx = (x0 + x1) * 0.5, my = Math.min(y0, y1) - h * 0.07;
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(x0, y0);
+      ctx.quadraticCurveTo(mx, my, x1, y1);
+      ctx.setLineDash([Math.max(4, w * 0.009), Math.max(4, w * 0.008)]);
+      ctx.lineWidth = Math.max(1.5, w * 0.0032);
+      ctx.strokeStyle = open ? 'rgba(217,180,88,0.68)' : 'rgba(110,122,138,0.34)';
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Minimalist compass rose (top-right)
+    const cx = w * 0.89, cy = h * 0.82, cr = Math.min(w, h) * 0.08;
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.strokeStyle = 'rgba(217,180,88,0.28)';
+    ctx.fillStyle = 'rgba(217,180,88,0.32)';
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(0, 0, cr, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, -cr); ctx.lineTo(cr * 0.18, 0); ctx.lineTo(0, cr); ctx.lineTo(-cr * 0.18, 0); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(-cr, 0); ctx.lineTo(0, cr * 0.16); ctx.lineTo(cr, 0); ctx.lineTo(0, -cr * 0.16); ctx.closePath(); ctx.fill();
+    ctx.restore();
+
+    // Inner hairline brass frame
+    ctx.strokeStyle = 'rgba(201,162,74,0.24)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(7.5, 7.5, w - 15, h - 15);
+
+    _mapBg = off; _mapBgKey = key;
+    return off;
+  }
+
+  E.paintMapCanvas = function () {
+    const cv = $('map-canvas'), box = $('map-container');
+    if (!cv || !box) return;
+    const rect = box.getBoundingClientRect();
+    const cssW = Math.max(280, Math.round(rect.width || 640));
+    const cssH = Math.max(150, Math.round(rect.height || 320));
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    const pw = Math.round(cssW * dpr), ph = Math.round(cssH * dpr);
+    if (cv.width !== pw || cv.height !== ph) { cv.width = pw; cv.height = ph; }
+    const ctx = cv.getContext('2d');
+    const bg = getMapBackground(pw, ph, this.progress.unlocked, this.progress.bosses);
+    ctx.clearRect(0, 0, pw, ph);
+    ctx.drawImage(bg, 0, 0);
+
+    // Lightweight selection beacon ring around active zone (zero shadowBlur)
+    const L = LOCATIONS[this.selectedLocation];
+    if (L) {
+      const sx = (L.x / 100) * pw, sy = (L.y / 100) * ph;
+      const r = Math.max(18, Math.min(pw, ph) * 0.068);
+      ctx.strokeStyle = 'rgba(241,220,154,0.55)';
+      ctx.lineWidth = Math.max(1.5, dpr * 1.4);
+      ctx.beginPath(); ctx.arc(sx, sy, r, 0, Math.PI * 2); ctx.stroke();
+    }
+  };
+
+  E.buildMap = function () {
+    const box = $('map-container');
+    box.querySelectorAll('.map-node, .map-label').forEach(el => el.remove());
+    LOC_ORDER.forEach(id => {
+      const L = LOCATIONS[id];
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'map-node'; b.dataset.node = id; b.textContent = L.numeral;
+      b.style.left = L.x + '%'; b.style.top = L.y + '%'; b.setAttribute('aria-pressed', 'false');
+      b.addEventListener('click', () => this.selectLocation(id, { forceOpen: true }));
+      box.appendChild(b);
+      const lab = document.createElement('span');
+      lab.className = 'map-label'; lab.dataset.label = id; lab.textContent = L.name.replace(/^The /, '');
+      lab.style.left = L.x + '%'; lab.style.top = 'calc(' + L.y + '% + 22px)';
+      if (L.x > 82) lab.style.transform = 'translate(-85%, 0)';
+      else if (L.x < 14) lab.style.transform = 'translate(-18%, 0)';
+      box.appendChild(lab);
+    });
+
+    // Build minimalist expandable zone accordion
+    const acc = $('zone-accordion');
+    if (acc) {
+      acc.innerHTML = LOC_ORDER.map(id => {
+        const L = LOCATIONS[id];
+        const elIcon = L.theme === 'ALL' ? '✦' : ELEMENTS[L.theme].icon;
+        const elCls = L.theme === 'ALL' ? '' : 'el-' + L.theme;
+        return '<div class="zone-item" data-zone-item="' + id + '" role="listitem">' +
+          '<button type="button" class="zone-btn" data-zone-btn="' + id + '" aria-expanded="false">' +
+            '<span class="zone-num">' + L.numeral + '</span>' +
+            '<span class="zone-title-wrap">' +
+              '<span class="zone-name">' + L.name + '</span>' +
+              '<span class="zone-quick"><span class="el ' + elCls + '">' + elIcon + ' ' + (L.theme === 'ALL' ? 'All' : ELEMENTS[L.theme].label) + '</span> · Lv. ' + L.level + '</span>' +
+            '</span>' +
+            '<span class="zone-status" data-zone-status="' + id + '"></span>' +
+            '<span class="zone-chev" aria-hidden="true">▾</span>' +
+          '</button>' +
+          '<div class="zone-drawer" data-zone-drawer="' + id + '"></div>' +
+        '</div>';
+      }).join('');
+      acc.querySelectorAll('[data-zone-btn]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.zoneBtn;
+          if (this._expandedZone === id) {
+            this._expandedZone = null;
+            this._syncZoneAccordion();
+          } else {
+            this.selectLocation(id, { forceOpen: true });
+          }
+        });
+      });
+    }
+    this._expandedZone = this.selectedLocation || 'loc_haven';
+    this.refreshMap();
+  };
+
+  E.refreshMap = function () {
+    document.querySelectorAll('.map-node').forEach(n => {
+      const id = n.dataset.node, L = LOCATIONS[id], locked = !this.isUnlocked(id), down = this.progress.bosses[id] > 0;
+      n.classList.toggle('locked', locked);
+      n.classList.toggle('boss-down', down);
+      n.setAttribute('aria-label', L.name + ', tier ' + L.tier + (locked ? ', sealed' : '') + (down ? ', boss defeated' : ''));
+    });
+    document.querySelectorAll('.map-label').forEach(l => l.classList.toggle('locked', !this.isUnlocked(l.dataset.label)));
+    document.querySelectorAll('[data-zone-item]').forEach(item => {
+      const id = item.dataset.zoneItem, locked = !this.isUnlocked(id), down = this.progress.bosses[id] > 0;
+      item.classList.toggle('is-locked', locked);
+      const st = item.querySelector('[data-zone-status]');
+      if (st) st.textContent = locked ? '🔒 Sealed' : down ? '👑 Cleared' : '';
+    });
+    if (this.gameState === 'WORLDMAP') this.paintMapCanvas();
+  };
+
+  E._syncZoneAccordion = function () {
+    const openId = this._expandedZone;
+    const pool = $('wm-actions-pool'), bar = $('wm-actions-bar');
+    if (pool && bar && bar.parentElement !== pool) pool.appendChild(bar);
+    document.querySelectorAll('[data-zone-item]').forEach(item => {
+      const id = item.dataset.zoneItem;
+      const isOpen = id === openId;
+      item.classList.toggle('is-open', isOpen);
+      const btn = item.querySelector('[data-zone-btn]');
+      if (btn) btn.setAttribute('aria-expanded', String(isOpen));
+      const drawer = item.querySelector('[data-zone-drawer]');
+      if (!drawer) return;
+      if (!isOpen) { drawer.innerHTML = ''; return; }
+
+      const L = LOCATIONS[id], locked = !this.isUnlocked(id), pr = this.progress;
+      const boss = AssetRegistry.enemies[L.boss], wins = pr.cleared[id] || 0, slain = pr.bosses[id] || 0;
+      const elemTxt = L.theme === 'ALL' ? '✦ Every Element' : '<span class="el el-' + L.theme + '">' + ELEMENTS[L.theme].icon + ' ' + ELEMENTS[L.theme].label + '</span>';
+      const foes = L.pool.slice(0, 4).map(([k]) => {
+        const b = AssetRegistry.enemies[k], w = weaknessOf(b.element);
+        return '<span class="zone-foe-chip">' + b.name + ' <span class="el el-' + w + '">(' + ELEMENTS[w].icon + ')</span></span>';
+      }).join('');
+      const prev = locked ? LOCATIONS[locOfTier(L.tier - 1)] : null;
+      const sealedHtml = locked ? '<p class="zone-sealed">🔒 Defeat ' + AssetRegistry.enemies[prev.boss].name + ' in ' + prev.name + ' to unseal.</p>' : '';
+      const bossTxt = '☠ <b>' + boss.name + '</b> · ' + (slain ? 'defeated ' + slain + '×' : wins >= BOSS_AFTER ? 'ready to challenge' : wins + ' / ' + BOSS_AFTER + ' clears to unlock');
+
+      drawer.innerHTML =
+        '<div class="zone-pills">' +
+          '<span class="zone-pill"><b class="tier">Tier ' + ROMAN[L.tier] + '</b></span>' +
+          '<span class="zone-pill">Rec. Lv. ' + L.level + '</span>' +
+          '<span class="zone-pill">' + elemTxt + '</span>' +
+          '<span class="zone-pill">Ambush ' + Math.round(L.threat * 100) + '%</span>' +
+        '</div>' +
+        '<div class="zone-foe-chips">' + foes + '</div>' +
+        '<p class="zone-boss-line">' + bossTxt + '</p>' +
+        sealedHtml;
+
+      const eng = $('btn-engage-expedition'), bb = $('btn-challenge-boss');
+      if (eng) {
+        eng.disabled = locked;
+        eng.textContent = locked ? '🔒 Sealed' : 'Deploy ⚔';
+      }
+      if (bb) {
+        const canBoss = !locked && (wins >= BOSS_AFTER || slain > 0);
+        bb.disabled = !canBoss;
+        bb.textContent = '☠ ' + boss.name.replace(/^The /, '');
+        bb.title = locked ? 'Region sealed' : canBoss ? 'Challenge ' + boss.name : 'Win ' + (BOSS_AFTER - wins) + ' more battle(s) here first';
+      }
+      if (bar) drawer.appendChild(bar);
+    });
+  };
+
+  E.selectLocation = function (id, opts) {
+    if (!LOCATIONS[id]) id = 'loc_haven';
+    this.selectedLocation = id;
+    if (!opts || opts.forceOpen !== false) this._expandedZone = id;
+    document.querySelectorAll('.map-node').forEach(n => n.setAttribute('aria-pressed', String(n.dataset.node === id)));
+    this.refreshMap();
+    this._syncZoneAccordion();
+  };
+
+  // Repaint map on debounced resize only when on WORLDMAP
+  let _mapResizeRaf = 0;
+  window.addEventListener('resize', () => {
+    const g = window.AethelgardEngine;
+    if (!g || g.gameState !== 'WORLDMAP') return;
+    cancelAnimationFrame(_mapResizeRaf);
+    _mapResizeRaf = requestAnimationFrame(() => g.paintMapCanvas());
+  });
+
+  // Skip idle rAF update/render work on static screens (WORLDMAP, VICTORY, DEFEAT, ARENA lobby)
+  const _origUpdate = E.update;
+  E.update = function (dt) {
+    const st = this.gameState;
+    if (st === 'WORLDMAP' || st === 'VICTORY' || st === 'DEFEAT' || st === 'ARENA') return;
+    return _origUpdate.call(this, dt);
+  };
+  const _origRenderV6 = E.render;
+  E.render = function () {
+    const st = this.gameState;
+    if (st === 'WORLDMAP' || st === 'VICTORY' || st === 'DEFEAT' || st === 'ARENA') return;
+    return _origRenderV6.call(this);
+  };
+
+  // --- 2. Silhouette Inventory with Sorting & 🔼 / 🔽 Comparison ---
+  E.openArmory = function (msg) {
+    const p = this.player, voc = p.vocation;
+    const slotFilter = this._armorySlot || 'all';
+    const sortBy = this._armorySort || 'upgrade';
+    this._armorySlot = slotFilter;
+    this._armorySort = sortBy;
+
+    $('h-shop').textContent = 'THE ARMORY';
+    $('shop-line').textContent = msg || "Quartermaster Brann: 'Tap a slot on your silhouette to inspect gear and compare upgrades.'";
+    $('shop-purse').innerHTML = this.matsLine();
+
+    const silBtn = s => {
+      const it = p.equip[s], m = SLOT_META[s];
+      const tag = it ? ('T' + it.tier + (it.up ? '+' + it.up : '')) : 'Empty';
+      const rarCls = it ? (' rar-border-' + it.rarity + ' rar-' + it.rarity) : ' is-empty';
+      return '<button type="button" class="sil-node sil-node-' + s + rarCls + '" data-sil-slot="' + s + '" aria-pressed="' + (slotFilter === s) + '" aria-label="' + m.label + ' slot: ' + (it ? Items.name(it, voc) : 'Empty') + '">' +
+        '<span class="sil-ico" aria-hidden="true">' + m.icon + '</span>' +
+        '<span class="sil-tag">' + tag + '</span>' +
+      '</button>';
+    };
+
+    const silSvg = '<svg class="inv-sil-svg" viewBox="0 0 180 230" aria-hidden="true">' +
+      '<defs><linearGradient id="silGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2D273B"/><stop offset="100%" stop-color="#12101A"/></linearGradient></defs>' +
+      '<ellipse cx="90" cy="214" rx="56" ry="9" fill="none" stroke="rgba(201,162,74,0.32)" stroke-width="1.2"/>' +
+      '<ellipse cx="90" cy="214" rx="38" ry="5" fill="rgba(201,162,74,0.08)"/>' +
+      '<g fill="url(#silGrad)" stroke="rgba(201,162,74,0.45)" stroke-width="1.4" stroke-linejoin="round">' +
+        '<circle cx="90" cy="30" r="15"/>' +
+        '<path d="M68 52 C68 46 112 46 112 52 L126 62 L134 114 L121 118 L113 79 L110 126 L118 206 L101 206 L92 142 L88 142 L79 206 L62 206 L70 126 L67 79 L59 118 L46 114 L54 62 Z"/>' +
+      '</g>' +
+      '<line x1="56" y1="115" x2="36" y2="128" stroke="rgba(201,162,74,0.38)" stroke-dasharray="3 3" stroke-width="1.2"/>' +
+    '</svg>';
+
+    const shownSlots = slotFilter === 'all' ? SLOTS : [slotFilter];
+    const eqRows = shownSlots.map(s => {
+      const it = p.equip[s], m = SLOT_META[s];
+      if (!it) {
+        return '<div class="inv-eq-row" data-slot="' + s + '"><div class="inv-eq-info"><div class="inv-eq-slot">' + m.icon + ' ' + m.label + '</div><div class="inv-eq-stat">Empty slot</div></div></div>';
+      }
+      return '<div class="inv-eq-row rar-border-' + it.rarity + '" data-slot="' + s + '">' +
+        '<div class="inv-eq-info">' +
+          '<div class="inv-eq-slot">' + m.icon + ' ' + m.label + ' <span class="cmp-badge cmp-eqp">EQUIPPED</span></div>' +
+          '<div class="inv-eq-name rar-' + it.rarity + '">' + Items.name(it, voc) + '</div>' +
+          '<div class="inv-eq-stat">' + Items.describe(it, voc) + '</div>' +
+        '</div>' +
+        '<button type="button" class="btn btn-small" data-unequip="' + s + '"' + (p.bag.length >= BAG_MAX ? ' disabled title="Pack is full"' : '') + '>Unequip</button>' +
+      '</div>';
+    }).join('');
+
+    const entries = p.bag.map((it, i) => {
+      const cmp = Items.compare(it, p.equip[it.slot], voc);
+      return { it, i, cmp, pow: Items.power(it), name: Items.name(it, voc) };
+    }).filter(e => slotFilter === 'all' || e.it.slot === slotFilter);
+
+    entries.sort((a, b) => {
+      if (sortBy === 'upgrade') return (b.cmp.dir - a.cmp.dir) || (b.cmp.diff - a.cmp.diff) || (b.pow - a.pow);
+      if (sortBy === 'power')   return (b.pow - a.pow) || (b.it.rarity - a.it.rarity);
+      if (sortBy === 'rarity')  return (RAR_ORDER[b.it.rarity] - RAR_ORDER[a.it.rarity]) || (b.pow - a.pow);
+      return a.name.localeCompare(b.name);
+    });
+
+    const bagHtml = entries.length
+      ? '<div class="inv-list">' + entries.map(({ it, i, cmp, name }) =>
+          '<div class="inv-card rar-border-' + it.rarity + '" data-bag-idx="' + i + '" data-bag-slot="' + it.slot + '">' +
+            '<div class="inv-card-head"><h4 class="rar-' + it.rarity + '">' + name + '</h4><span class="meta">T' + ROMAN[it.tier] + '</span></div>' +
+            '<div class="meta">' + RARITY[it.rarity].name + ' · ' + SLOT_META[it.slot].icon + ' ' + SLOT_META[it.slot].label + '</div>' +
+            '<div class="stat">' + Items.describe(it, voc) + '</div>' +
+            cmpBadgeHtml(cmp) +
+            '<div class="row">' +
+              '<button type="button" class="btn btn-small btn-accent" data-equip="' + i + '">Equip ' + cmp.arrow + '</button>' +
+              '<button type="button" class="btn btn-small" data-salvage="' + i + '" title="Melt down for ' + this.costText(Items.salvage(it)) + '">Salvage</button>' +
+            '</div>' +
+          '</div>'
+        ).join('') + '</div>'
+      : '<p class="sub">' + (slotFilter === 'all' ? 'Your pack is empty. Defeat foes and bosses to collect gear.' : 'No ' + SLOT_META[slotFilter].label.toLowerCase() + 's in your pack right now.') + '</p>';
+
+    const pill = (k, lbl) => '<button type="button" class="sil-pill" data-sil-slot="' + k + '" aria-pressed="' + (slotFilter === k) + '">' + lbl + '</button>';
+    const sortBtn = (k, lbl) => '<button type="button" class="inv-sort-btn" data-inv-sort="' + k + '" aria-pressed="' + (sortBy === k) + '">' + lbl + '</button>';
+
+    $('shop-body').innerHTML =
+      '<p class="sub" id="armory-stats">' + this.heroStatsLine() + '</p>' +
+      '<div class="inv-shell">' +
+        '<div class="inv-sil-card">' +
+          '<div class="inv-sil-stage" role="group" aria-label="Character equipment silhouette">' +
+            silSvg + silBtn('charm') + silBtn('armor') + silBtn('weapon') +
+          '</div>' +
+          '<div class="sil-pills">' + pill('all', 'All Slots') + pill('weapon', '⚔ Weapon') + pill('armor', '🛡 Armor') + pill('charm', '❖ Charm') + '</div>' +
+          '<div class="inv-eq-box">' + eqRows + '</div>' +
+        '</div>' +
+        '<div class="inv-pack-panel">' +
+          '<div class="inv-toolbar">' +
+            '<h3 style="margin:0">' + (slotFilter === 'all' ? 'Pack' : SLOT_META[slotFilter].label + ' Pack') + ' <span class="sub" style="display:inline">(' + entries.length + ' / ' + BAG_MAX + ')</span></h3>' +
+            '<div class="inv-sort-bar" role="group" aria-label="Sort pack">' +
+              sortBtn('upgrade', '🔼 Upgrades') +
+              sortBtn('power', '⚡ Power') +
+              sortBtn('rarity', '✦ Rarity') +
+              sortBtn('name', 'A–Z') +
+            '</div>' +
+          '</div>' +
+          bagHtml +
+        '</div>' +
+      '</div>';
+
+    const body = $('shop-body');
+    body.querySelectorAll('[data-sil-slot]').forEach(b => b.addEventListener('click', () => {
+      this._armorySlot = b.dataset.silSlot;
+      this.openArmory();
+    }));
+    body.querySelectorAll('[data-inv-sort]').forEach(b => b.addEventListener('click', () => {
+      this._armorySort = b.dataset.invSort;
+      this.openArmory();
+    }));
+    body.querySelectorAll('[data-equip]').forEach(b => b.addEventListener('click', () => this.equipItem(+b.dataset.equip)));
+    body.querySelectorAll('[data-unequip]').forEach(b => b.addEventListener('click', () => this.unequipItem(b.dataset.unequip)));
+    body.querySelectorAll('[data-salvage]').forEach(b => b.addEventListener('click', () => this.salvageItem(+b.dataset.salvage)));
+    $('shop-modal').classList.add('open');
+    (body.querySelector('button:not(:disabled)') || $('btn-close-shop')).focus();
+  };
+
+  // --- 3. Streamlined Post-Battle Victory & Picked-Up Loot Table ---
+  const _origRenderLoot = E.renderLoot;
+  E.renderLoot = function (res) {
+    this._victoryLootRes = res;
+    const p = this.player, voc = p.vocation;
+    const e = this.activeEnemy;
+
+    // Compact 1-line subtitle instead of wall of text
+    if (e && LOCATIONS[this.currentLocation]) {
+      $('victory-story').textContent = e.name + ' defeated · ' + LOCATIONS[this.currentLocation].name;
+    }
+
+    // XP progress bar + conditional Shards & Rank tiles
+    const need = this.expNeeded();
+    const pct = Math.max(0, Math.min(100, Math.round((p.exp / Math.max(1, need)) * 100)));
+    const xpBar = $('spoil-xp-bar'), xpMeta = $('spoil-xp-meta');
+    if (xpBar) xpBar.style.width = pct + '%';
+    if (xpMeta) xpMeta.textContent = 'Lvl ' + p.level + ' · ' + p.exp + ' / ' + need + ' XP';
+
+    const shardTile = $('tile-spoil-shards');
+    if (shardTile && e) shardTile.hidden = !(e.shards > 0);
+    const rankTile = $('tile-spoil-rank'), rankVal = $('spoil-rank');
+    if (rankTile && rankVal && e) {
+      const rGain = e.boss ? 25 : (e.berserk ? 15 : 5);
+      rankVal.textContent = '+' + rGain + ' RANK';
+      rankTile.hidden = false;
+    }
+
+    const tbody = $('spoil-loot');
+    const cnt = $('spoil-loot-count');
+    const drops = (res && res.drops) || [];
+    if (cnt) cnt.textContent = drops.length + (drops.length === 1 ? ' item' : ' items');
+
+    if (!drops.length) {
+      tbody.innerHTML = '<tr><td colspan="3" class="v-loot-empty">No loot dropped this battle.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = drops.map((d, idx) => {
+      if (d.kind === 'gear') {
+        const it = d.item, m = SLOT_META[it.slot] || { icon: '✦', label: it.slot };
+        const bagIdx = !d.salvaged && !d._equipped ? p.bag.indexOf(it) : -1;
+        let actHtml = '';
+        if (d._equipped) {
+          actHtml = '<span class="cmp-badge cmp-eqp">EQUIPPED ✓</span>';
+        } else if (d.salvaged) {
+          actHtml = '<span class="meta">Pack full · salvaged</span>';
+        } else {
+          const cmp = Items.compare(it, p.equip[it.slot], voc);
+          actHtml = '<div class="v-loot-act-wrap">' + cmpBadgeHtml(cmp) +
+            (bagIdx >= 0 ? '<button type="button" class="btn btn-small btn-accent" data-vic-equip="' + idx + '">Equip</button>' : '') +
+          '</div>';
+        }
+        return '<tr data-loot-kind="gear">' +
+          '<td><span class="v-loot-name rar-' + it.rarity + '">' + Items.name(it, voc) + '</span><span class="v-rar-pill rar-' + it.rarity + '">' + RARITY[it.rarity].name + '</span></td>' +
+          '<td>' + m.icon + ' ' + m.label + ' · ' + Items.describe(it, voc) + '</td>' +
+          '<td class="v-col-act">' + actHtml + '</td>' +
+        '</tr>';
+      }
+      if (d.kind === 'mat') {
+        const mat = MATERIALS[d.id];
+        return '<tr data-loot-kind="mat"><td><span class="v-loot-name">' + mat.icon + ' ' + mat.name + '</span></td><td>Material</td><td class="v-col-act"><b style="color:' + mat.color + '">×' + d.qty + '</b></td></tr>';
+      }
+      if (d.kind === 'potion') {
+        return '<tr data-loot-kind="potion"><td><span class="v-loot-name">⚗ Draught</span></td><td>Consumable</td><td class="v-col-act"><b>' + (d.overflow ? '+20g (full)' : '×1') + '</b></td></tr>';
+      }
+      return '<tr data-loot-kind="feather"><td><span class="v-loot-name">🔥 Phoenix Feather</span></td><td>Revive</td><td class="v-col-act"><b style="color:#F39C12">' + (d.overflow ? '+2 shards' : '×1') + '</b></td></tr>';
+    }).join('');
+
+    tbody.querySelectorAll('[data-vic-equip]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const idx = +btn.dataset.vicEquip;
+        const drop = drops[idx];
+        if (!drop || drop.kind !== 'gear') return;
+        const bi = p.bag.indexOf(drop.item);
+        if (bi < 0) return;
+        const cur = p.equip[drop.item.slot];
+        p.equip[drop.item.slot] = drop.item;
+        p.bag.splice(bi, 1);
+        if (cur) p.bag.push(cur);
+        drop._equipped = true;
+        AudioSys.playBlock();
+        this.recalc();
+        this.updateHUD();
+        this.autosave('WORLDMAP');
+        this.renderLoot(res);
+      });
+    });
+  };
+
+  // Re-initialize map on live booted engine if already constructed
+  if (window.AethelgardEngine) {
+    window.AethelgardEngine.buildMap();
   }
 })();
 
