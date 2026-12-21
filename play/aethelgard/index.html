@@ -683,6 +683,9 @@ h1 { background: linear-gradient(180deg, #FFF1C2 0%, #E2BE62 45%, #A37F2E 100%);
 .town-door-btn.tip-right:hover .town-tip, .town-door-btn.tip-right:focus-visible .town-tip,
 .town-npc-btn.tip-right:hover .town-tip, .town-npc-btn.tip-right:focus-visible .town-tip { transform: translateX(0) translateY(0); }
 
+/* Redundant quick-nav strip removed: the town doorways and NPCs are the entry controls */
+#town-hotspot-list { display: none !important; }
+.town-hint { margin-bottom: 2px; }
 /* Subtle secondary quick-nav strip */
 .town-hint { font-size: 12px; color: var(--parchment-dim); margin: 8px 0 4px; opacity: .9; }
 .town-hotspot-list { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
@@ -699,13 +702,17 @@ h1 { background: linear-gradient(180deg, #FFF1C2 0%, #E2BE62 45%, #A37F2E 100%);
 @media (max-width: 640px) {
   #town-canvas { min-height: 0; aspect-ratio: 2 / 1; }
   /* Expanded 44x44px comfortable touch targets centered on each door/NPC */
+  /* Expanded 44x44px touch targets; JS clips each expansion at the midline to its nearest neighbour
+     so no doorway/NPC target can cover another (e.g. Arena Herald covering Pip). */
   .town-door-btn::after, .town-npc-btn::after {
     content: "";
     position: absolute;
     left: 50%; top: 50%;
     transform: translate(-50%, -50%);
-    min-width: 44px; min-height: 44px;
-    width: 100%; height: 100%;
+    width: var(--hit-w, max(100%, 44px));
+    height: var(--hit-h, max(100%, 44px));
+    margin-left: var(--hit-dx, 0px);
+    margin-top: var(--hit-dy, 0px);
   }
   .town-hotspot-list .btn { min-height: 44px; font-size: 11px; padding: 6px 10px; }
   .town-tip { font-size: 10px; padding: 3px 7px; }
@@ -7331,13 +7338,47 @@ window.addEventListener('DOMContentLoaded', () => {
       ov.appendChild(btn);
     });
 
+    // Mobile touch targets: keep >= 44x44px where space allows, but never let one target's
+    // expanded hit area cross the midline toward a neighbouring doorway/NPC.
+    const fitTownHits = () => {
+      const btns = [...ov.querySelectorAll('.town-door-btn, .town-npc-btn')];
+      btns.forEach(b => ['--hit-w', '--hit-h', '--hit-dx', '--hit-dy'].forEach(k => b.style.removeProperty(k)));
+      if (!window.matchMedia('(max-width: 640px)').matches) return;
+      const rs = btns.map(b => b.getBoundingClientRect());
+      const cs = rs.map(r => ({ x: r.left + r.width / 2, y: r.top + r.height / 2 }));
+      btns.forEach((b, i) => {
+        const r = rs[i], c = cs[i];
+        let L = Math.max(r.width, 44) / 2, R = L, T = Math.max(r.height, 44) / 2, B = T;
+        cs.forEach((o, j) => {
+          if (j === i) return;
+          const dx = o.x - c.x, dy = o.y - c.y;
+          if (Math.abs(dx) >= Math.abs(dy)) { if (dx > 0) R = Math.min(R, dx / 2); else if (dx < 0) L = Math.min(L, -dx / 2); }
+          else { if (dy > 0) B = Math.min(B, dy / 2); else if (dy < 0) T = Math.min(T, -dy / 2); }
+        });
+        L = Math.max(L, r.width / 2); R = Math.max(R, r.width / 2);
+        T = Math.max(T, r.height / 2); B = Math.max(B, r.height / 2);
+        b.style.setProperty('--hit-w', (L + R).toFixed(1) + 'px');
+        b.style.setProperty('--hit-h', (T + B).toFixed(1) + 'px');
+        b.style.setProperty('--hit-dx', ((R - L) / 2).toFixed(1) + 'px');
+        b.style.setProperty('--hit-dy', ((B - T) / 2).toFixed(1) + 'px');
+      });
+    };
+    fitTownHits();
+    if (!this._townHitResize) {
+      this._townHitResize = true;
+      let raf = 0;
+      window.addEventListener('resize', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { if (this.gameState === 'HAVEN') this.buildTown(); }); });
+    }
+
     // Update hint text & compact secondary quick-nav bar
     const hint = wrap.querySelector('.town-hint');
-    if (hint) hint.textContent = 'Click or tap any illuminated building doorway to enter, or click a stationed townsfolk NPC to speak.';
+    if (hint) hint.textContent = 'Tap any illuminated doorway to enter, or tap a townsfolk NPC to speak.';
     const list = document.getElementById('town-hotspot-list');
     if (list) {
-      list.innerHTML = BUILDINGS.map(b => '<button type="button" class="btn" data-town-nav="' + b.id + '">' + b.label + '</button>').join('');
-      list.querySelectorAll('[data-town-nav]').forEach(el => el.addEventListener('click', () => this.townOpen(el.dataset.townNav)));
+      // Redundant building buttons removed for a cleaner town view; doorways and NPCs call townOpen() directly.
+      list.innerHTML = '';
+      list.hidden = true;
+      list.setAttribute('aria-hidden', 'true');
     }
 
     // Remove legacy blind canvas click handler (overlays handle exact door & NPC clicks cleanly)
