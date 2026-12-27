@@ -1,0 +1,2795 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>THE VIP COLLECTIVE // Owners, Creators, Marketers & Builders</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
+      height: 100dvh;
+      max-height: 100dvh;
+      width: 100%;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      background-color: #090A0F;
+      color: #F8FAFC;
+      font-family: 'Inter', system-ui, sans-serif;
+      overscroll-behavior: none;
+    }
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 4px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #090A0F;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #222638;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #D4AF37;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .gold-text {
+      background: linear-gradient(135deg, #F3E5AB 0%, #D4AF37 55%, #F3E5AB 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .vip-surface {
+      background-color: #11131C;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .vip-surface-elevated {
+      background-color: #171A26;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+    }
+    .vip-surface-gold {
+      background: linear-gradient(180deg, rgba(212, 175, 55, 0.13) 0%, rgba(17, 19, 28, 0.98) 100%);
+      border: 1px solid rgba(212, 175, 55, 0.42);
+    }
+    .code-snippet {
+      background: #06070B;
+      border: 1px solid rgba(212, 175, 55, 0.25);
+      border-radius: 0.55rem;
+      padding: 0.6rem 0.75rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      color: #F3E5AB;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      margin-top: 0.4rem;
+    }
+    .safe-bottom-nav {
+      height: calc(54px + env(safe-area-inset-bottom, 0px));
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    @keyframes pulseGold {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(212, 175, 55, 0.4); }
+      50% { box-shadow: 0 0 0 5px rgba(212, 175, 55, 0); }
+    }
+    .pulse-gold {
+      animation: pulseGold 2.2s infinite;
+    }
+  </style>
+</head>
+<body class="h-[100dvh] max-h-[100dvh] overflow-hidden flex flex-col bg-[#090A0F] text-slate-100 select-none sm:select-auto">
+
+  <!-- ===================================================================== -->
+  <!-- STRICT 46PX SINGLE-ROW TOP APP BAR (ZERO MULTI-ROW HEADER BLOAT)      -->
+  <!-- ===================================================================== -->
+  <header class="h-[46px] max-h-[46px] shrink-0 bg-[#11131C] border-b border-white/10 px-2.5 lg:px-4 flex items-center justify-between gap-1.5 z-30">
+    <!-- Left: Compact VIP Emblem & Title -->
+    <button onclick="window.app.switchTab('chat')" class="flex items-center gap-2 min-w-0 text-left focus:outline-none">
+      <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-[#F3E5AB] via-[#D4AF37] to-[#8C6D1F] p-[1px] shrink-0">
+        <div class="w-full h-full bg-[#090A0F] rounded-[7px] flex items-center justify-center">
+          <svg class="w-3.5 h-3.5 text-[#F3E5AB]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/>
+          </svg>
+        </div>
+      </div>
+      <div class="min-w-0 flex items-center gap-1.5">
+        <span class="font-extrabold text-xs sm:text-sm tracking-tight gold-text truncate">VIP COLLECTIVE</span>
+        <span id="syncIndicator" class="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" title="Live Ready"></span>
+      </div>
+    </button>
+
+    <!-- Right / Center Controls: +1 Ref Simulator Chip, ✨ Example Mode Pill, Search, Profile -->
+    <div class="flex items-center gap-1.5 shrink-0">
+      <!-- +1 Ref Simulator Chip -->
+      <button onclick="window.app.quickAddRef()" title="Simulate +1 Verified Referral toward 1, 3, 5, and 10 milestones" class="h-[30px] px-2 sm:px-2.5 rounded-lg bg-[#171A26] hover:border-[#D4AF37]/60 border border-white/10 text-[11px] font-mono font-semibold text-emerald-300 flex items-center gap-1 active:scale-95 transition">
+        <span>+1 Ref</span>
+        <span class="text-slate-500">|</span>
+        <span id="topRefChipCount" class="text-[#F3E5AB] font-bold">0</span>
+      </button>
+
+      <!-- ✨ Example Mode Toggle Pill (Clean Live <-> Populated Archetypes) -->
+      <button id="topExamplePill" onclick="window.app.toggleExampleMode()" class="h-[30px] px-2.5 rounded-lg border text-[11px] font-bold flex items-center gap-1 active:scale-95 transition">
+        <span id="topExampleLabel">✨ Example</span>
+      </button>
+
+      <!-- Quick Jump Command Modal (Ctrl+K) -->
+      <button onclick="window.app.openCommandModal()" title="Quick Jump & Search (Ctrl+K)" class="w-[30px] h-[30px] sm:w-auto sm:px-2.5 rounded-lg bg-[#171A26] hover:border-[#D4AF37]/50 border border-white/10 text-slate-300 flex items-center justify-center gap-1.5 transition">
+        <svg class="w-3.5 h-3.5 text-[#D4AF37]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="M21 21l-4.35-4.35"/></svg>
+        <span class="hidden md:inline text-[10px] font-mono text-slate-400">Ctrl K</span>
+      </button>
+
+      <!-- Desktop Right Context Drawer Toggle -->
+      <button onclick="window.app.toggleRightDrawer()" title="Toggle Leaderboard & Milestone Drawer" class="hidden lg:flex h-[30px] px-2.5 rounded-lg bg-[#171A26] hover:border-[#D4AF37]/50 border border-white/10 text-[11px] text-[#F3E5AB] items-center gap-1 transition">
+        <span>🏆</span>
+        <span class="hidden xl:inline">Standings</span>
+      </button>
+
+      <!-- Own Customizable VIP Profile Button -->
+      <button onclick="window.app.openProfileModal()" title="Edit Your VIP Profile & Ideal Customer Brief" class="h-[30px] pl-1 pr-2 rounded-lg bg-[#171A26] hover:border-[#D4AF37]/60 border border-white/10 flex items-center gap-1.5 transition">
+        <span id="topAvatarBadge" class="w-5 h-5 rounded-md bg-gradient-to-br from-[#D4AF37] to-[#8C6D1F] text-[#090A0F] font-extrabold text-[10px] flex items-center justify-center">ME</span>
+        <span id="topProfileShort" class="hidden sm:inline text-[11px] font-semibold text-slate-200 max-w-[90px] truncate">You</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- FLEX-1 WORKSPACE SHELL (MIN-H-0 PREVENTS FLEX OVERFLOW CRUSHING)      -->
+  <!-- ===================================================================== -->
+  <div class="flex-1 min-h-0 flex overflow-hidden">
+
+    <!-- DESKTOP LEFT NAVIGATION & CHANNEL SIDEBAR (240PX, HIDDEN ON MOBILE) -->
+    <aside class="hidden lg:flex w-[240px] shrink-0 bg-[#11131C] border-r border-white/10 flex-col min-h-0">
+      <!-- 5 Primary Workspace Views -->
+      <div class="p-2.5 space-y-1 border-b border-white/10 shrink-0">
+        <div class="px-2 pb-1 flex items-center justify-between text-[10px] font-mono uppercase tracking-wider text-slate-400">
+          <span>Workspace</span>
+          <span id="desktopModeTag" class="text-emerald-400">Live Clean</span>
+        </div>
+
+        <button onclick="window.app.switchTab('chat')" data-dnav="chat" class="dnav-btn w-full h-9 px-2.5 rounded-lg flex items-center justify-between text-xs font-medium transition">
+          <span class="flex items-center gap-2"><span>💬</span><span>VIP Chat</span></span>
+          <span class="text-[10px] font-mono text-slate-400">6</span>
+        </button>
+
+        <button onclick="window.app.switchTab('forum')" data-dnav="forum" class="dnav-btn w-full h-9 px-2.5 rounded-lg flex items-center justify-between text-xs font-medium transition">
+          <span class="flex items-center gap-2"><span>📚</span><span>Playbooks & Forum</span></span>
+          <span id="dnavForumCount" class="text-[10px] font-mono text-slate-400">1</span>
+        </button>
+
+        <button onclick="window.app.switchTab('rewards')" data-dnav="rewards" class="dnav-btn w-full h-9 px-2.5 rounded-lg flex items-center justify-between text-xs font-medium transition">
+          <span class="flex items-center gap-2"><span>🎁</span><span>Growth Rewards</span></span>
+          <span id="dnavRewardsBadge" class="px-1.5 py-0.5 text-[9px] font-bold rounded bg-[#D4AF37]/20 text-[#F3E5AB]">4 TIERS</span>
+        </button>
+
+        <button onclick="window.app.switchTab('collab')" data-dnav="collab" class="dnav-btn w-full h-9 px-2.5 rounded-lg flex items-center justify-between text-xs font-medium transition">
+          <span class="flex items-center gap-2"><span>🤝</span><span>Give & Get Collabs</span></span>
+          <span id="dnavCollabCount" class="text-[10px] font-mono text-emerald-400">0</span>
+        </button>
+
+        <button onclick="window.app.switchTab('directory')" data-dnav="directory" class="dnav-btn w-full h-9 px-2.5 rounded-lg flex items-center justify-between text-xs font-medium transition">
+          <span class="flex items-center gap-2"><span>🪪</span><span>Members</span></span>
+          <span id="dnavMemberCount" class="text-[10px] font-mono text-slate-400">2</span>
+        </button>
+      </div>
+
+      <!-- Desktop Channels List -->
+      <div class="flex-1 min-h-0 overflow-y-auto p-2.5 space-y-1">
+        <div class="px-2 pb-1 flex items-center justify-between text-[10px] font-mono uppercase tracking-wider text-slate-400">
+          <span>Channels</span>
+          <button onclick="window.app.openPinnedModal()" class="text-[#F3E5AB] hover:underline" title="Open Pinned Rewards Program">📌 Pin</button>
+        </div>
+        <div id="desktopChannelList" class="space-y-0.5"></div>
+      </div>
+
+      <!-- Compact Desktop Footer Action -->
+      <div class="p-2.5 border-t border-white/10 shrink-0 space-y-1.5">
+        <button onclick="window.app.openInviteModal()" class="w-full h-8 rounded-lg bg-gradient-to-r from-[#D4AF37] to-[#F3E5AB] text-[#090A0F] font-bold text-xs hover:brightness-105 transition">
+          🎟️ VIP Invite Pass
+        </button>
+        <button onclick="window.app.openExportModal('csv')" class="w-full h-7 rounded-lg bg-[#171A26] hover:border-[#D4AF37]/40 border border-white/10 text-[11px] text-slate-300 transition">
+          📊 Export Ledger (.CSV / .TOML)
+        </button>
+      </div>
+    </aside>
+
+    <!-- =================================================================== -->
+    <!-- FLUID CENTER MAIN PANE (STRICT FLEX-1 MIN-H-0)                      -->
+    <!-- =================================================================== -->
+    <main class="flex-1 min-w-0 min-h-0 flex flex-col bg-[#090A0F] overflow-hidden">
+
+      <!-- ================================================================= -->
+      <!-- VIEW 1: VIP COMMUNITY CHAT (~78%-82% MOBILE STREAM HEIGHT)        -->
+      <!-- ================================================================= -->
+      <section id="view-chat" class="flex-1 min-h-0 flex flex-col overflow-hidden">
+
+        <!-- Mobile-Only 36px Horizontal Channel Chip Strip + 📌 Pin Button -->
+        <div class="lg:hidden h-[36px] max-h-[36px] shrink-0 bg-[#11131C] border-b border-white/10 px-2 flex items-center gap-1.5">
+          <div id="mobileChannelChips" class="flex-1 min-w-0 flex items-center gap-1 overflow-x-auto no-scrollbar"></div>
+          <button onclick="window.app.openPinnedModal()" title="Open Pinned Community Growth Rewards Announcement" class="h-[26px] px-2 rounded-md bg-[#D4AF37]/15 border border-[#D4AF37]/45 text-[#F3E5AB] text-[11px] font-semibold flex items-center gap-1 shrink-0 active:scale-95">
+            <span>📌</span>
+          </button>
+        </div>
+
+        <!-- Desktop-Only Compact 38px Channel Bar -->
+        <div class="hidden lg:flex h-[38px] max-h-[38px] shrink-0 bg-[#11131C]/90 border-b border-white/10 px-4 items-center justify-between gap-3">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="text-[#D4AF37] font-mono font-bold text-sm">#</span>
+            <span id="desktopChatTitle" class="font-bold text-xs text-white truncate">announcements</span>
+            <span id="desktopChatTrackPill" class="px-2 py-0.5 text-[10px] rounded-full bg-[#D4AF37]/15 text-[#F3E5AB]">Official</span>
+            <span id="desktopChatDesc" class="text-xs text-slate-400 truncate">Official updates & Community Growth Rewards Program.</span>
+          </div>
+          <button onclick="window.app.openPinnedModal()" class="h-[26px] px-2.5 rounded-md bg-[#171A26] hover:border-[#D4AF37]/50 border border-white/10 text-[11px] text-[#F3E5AB] flex items-center gap-1 shrink-0">
+            <span>📌 Pinned Announcement</span>
+          </button>
+        </div>
+
+        <!-- MANDATORY STRICT 32PX SINGLE-LINE PINNED ANNOUNCEMENT STRIP -->
+        <!-- Never renders expanded inline; tapping opens modal; ✕ collapses to 0px -->
+        <div id="pinnedCompactBar" class="h-[32px] max-h-[32px] shrink-0 bg-[#171A26] border-b border-[#D4AF37]/35 px-2.5 lg:px-4 flex items-center justify-between gap-2 overflow-hidden whitespace-nowrap">
+          <button onclick="window.app.openPinnedModal()" class="flex-1 min-w-0 text-left text-[11px] text-[#F3E5AB] font-medium truncate hover:underline focus:outline-none">
+            📌 Pinned: Community Growth Rewards Program! 🎉 — Free &amp; optional 1, 3, 5 &amp; 10 referral rewards
+          </button>
+          <div class="flex items-center gap-1 shrink-0">
+            <button onclick="window.app.openPinnedModal()" class="h-[22px] px-2 rounded bg-[#D4AF37] text-[#090A0F] font-bold text-[10px] leading-none flex items-center">
+              Read
+            </button>
+            <button onclick="window.app.dismissPinnedBar(event)" title="Hide pinned bar (reopen anytime via 📌)" class="w-[22px] h-[22px] rounded hover:bg-white/10 text-slate-400 hover:text-white text-xs leading-none flex items-center justify-center">
+              ✕
+            </button>
+          </div>
+        </div>
+
+        <!-- PRIMARY SCROLLABLE CHAT STREAM (OCCUPIES 75%-82% OF MOBILE VIEWPORT) -->
+        <div id="chatMessagesStream" class="flex-1 min-h-0 overflow-y-auto px-2.5 sm:px-4 py-2.5 space-y-2"></div>
+
+        <!-- Optional 24px Slim Reply-To Preview Strip -->
+        <div id="chatReplyStrip" class="hidden h-[24px] max-h-[24px] shrink-0 bg-[#171A26] border-t border-[#D4AF37]/35 px-3 items-center justify-between gap-2 text-[11px] overflow-hidden whitespace-nowrap">
+          <div class="min-w-0 flex-1 truncate">
+            <span class="text-[#F3E5AB] font-semibold">↩ <span id="chatReplyAuthor"></span>:</span>
+            <span id="chatReplySnippet" class="text-slate-400 ml-1"></span>
+          </div>
+          <button onclick="window.app.clearReply()" class="text-slate-400 hover:text-white text-xs px-1">✕</button>
+        </div>
+
+        <!-- STRICT 48PX COMPACT CHAT COMPOSER -->
+        <div class="h-[48px] max-h-[48px] shrink-0 bg-[#11131C] border-t border-white/10 px-2 sm:px-3 flex items-center gap-1.5">
+          <button onclick="window.app.insertQuickEmoji('🎉')" title="Insert 🎉" class="w-8 h-8 rounded-lg bg-[#171A26] border border-white/10 text-sm flex items-center justify-center shrink-0 hover:border-[#D4AF37]/40">
+            🎉
+          </button>
+          <input id="chatComposerInput" type="text" placeholder="Message room... (owners, creators, marketers & builders)" onkeydown="if(event.key==='Enter'){event.preventDefault();window.app.sendChatMessage();}" class="flex-1 min-w-0 h-8 px-3 rounded-lg bg-[#090A0F] border border-white/15 focus:border-[#D4AF37] focus:outline-none text-xs sm:text-sm text-white placeholder-slate-500" />
+          <button onclick="window.app.sendChatMessage()" class="h-8 px-3 sm:px-3.5 rounded-lg bg-gradient-to-r from-[#D4AF37] to-[#F3E5AB] text-[#090A0F] font-bold text-xs shrink-0 active:scale-95 transition">
+            Send
+          </button>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- VIEW 2: PLAYBOOKS, METHODS & FEEDBACK FORUM                       -->
+      <!-- ================================================================= -->
+      <section id="view-forum" class="hidden flex-1 min-h-0 flex-col overflow-hidden">
+        <!-- Compact Single-Row Filter + Action Strip (40px) -->
+        <div class="h-[40px] max-h-[40px] shrink-0 bg-[#11131C] border-b border-white/10 px-2.5 sm:px-4 flex items-center justify-between gap-2">
+          <div id="forumCategoryChips" class="flex-1 min-w-0 flex items-center gap-1 overflow-x-auto no-scrollbar"></div>
+          <button onclick="window.app.openNewThreadModal()" class="h-[28px] px-2.5 rounded-lg bg-gradient-to-r from-[#D4AF37] to-[#F3E5AB] text-[#090A0F] font-bold text-[11px] shrink-0">
+            + Post
+          </button>
+        </div>
+
+        <!-- Scrollable Forum Stream -->
+        <div id="forumStreamBody" class="flex-1 min-h-0 overflow-y-auto p-2.5 sm:p-4"></div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- VIEW 3: COMMUNITY GROWTH REWARDS PROGRAM, POLL & DELIVERABLES     -->
+      <!-- ================================================================= -->
+      <section id="view-rewards" class="hidden flex-1 min-h-0 flex-col overflow-hidden">
+        <!-- Compact 40px Sub-Bar: Member View <-> Admin Queue + Invite Pass + Export -->
+        <div class="h-[40px] max-h-[40px] shrink-0 bg-[#11131C] border-b border-white/10 px-2.5 sm:px-4 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5 min-w-0">
+            <button id="rewardsMemberTabBtn" onclick="window.app.setRewardsMode(false)" class="h-[28px] px-2.5 rounded-lg text-[11px] font-bold transition">
+              Member Rewards
+            </button>
+            <button id="rewardsAdminTabBtn" onclick="window.app.setRewardsMode(true)" class="h-[28px] px-2.5 rounded-lg text-[11px] font-bold flex items-center gap-1 transition">
+              <span>Admin Queue</span>
+              <span id="rewardsQueueBadge" class="px-1.5 rounded bg-black/30 font-mono text-[10px]">0</span>
+            </button>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick="window.app.openPinnedModal()" class="h-[28px] px-2 rounded-lg bg-[#171A26] border border-white/10 text-[11px] text-[#F3E5AB]">
+              📌 Full Brief
+            </button>
+            <button onclick="window.app.openExportModal('csv')" class="h-[28px] px-2 rounded-lg bg-[#171A26] border border-white/10 text-[11px] text-slate-300">
+              📊 Export
+            </button>
+          </div>
+        </div>
+
+        <!-- Scrollable Rewards Workspace -->
+        <div id="rewardsStreamBody" class="flex-1 min-h-0 overflow-y-auto p-2.5 sm:p-4 space-y-4"></div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- VIEW 4: CROSS-DISCIPLINE "GIVE & GET" COLLABS BOARD               -->
+      <!-- ================================================================= -->
+      <section id="view-collab" class="hidden flex-1 min-h-0 flex-col overflow-hidden">
+        <!-- Compact 40px Filter + New Collab Bar -->
+        <div class="h-[40px] max-h-[40px] shrink-0 bg-[#11131C] border-b border-white/10 px-2.5 sm:px-4 flex items-center justify-between gap-2">
+          <div id="collabFilterChips" class="flex-1 min-w-0 flex items-center gap-1 overflow-x-auto no-scrollbar"></div>
+          <button onclick="window.app.openNewCollabModal()" class="h-[28px] px-2.5 rounded-lg bg-gradient-to-r from-[#D4AF37] to-[#F3E5AB] text-[#090A0F] font-bold text-[11px] shrink-0">
+            + Collab
+          </button>
+        </div>
+
+        <!-- Scrollable Collabs Grid -->
+        <div id="collabStreamBody" class="flex-1 min-h-0 overflow-y-auto p-2.5 sm:p-4"></div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- VIEW 5: MULTI-TRACK VIP MEMBER DIRECTORY                          -->
+      <!-- ================================================================= -->
+      <section id="view-directory" class="hidden flex-1 min-h-0 flex-col overflow-hidden">
+        <!-- Compact 40px Track Filter + Edit Profile Bar -->
+        <div class="h-[40px] max-h-[40px] shrink-0 bg-[#11131C] border-b border-white/10 px-2.5 sm:px-4 flex items-center justify-between gap-2">
+          <div id="directoryTrackChips" class="flex-1 min-w-0 flex items-center gap-1 overflow-x-auto no-scrollbar"></div>
+          <button onclick="window.app.openProfileModal()" class="h-[28px] px-2.5 rounded-lg bg-gradient-to-r from-[#D4AF37] to-[#F3E5AB] text-[#090A0F] font-bold text-[11px] shrink-0">
+            ✏️ My Card
+          </button>
+        </div>
+
+        <!-- Search Input Row + Directory Cards -->
+        <div class="flex-1 min-h-0 overflow-y-auto p-2.5 sm:p-4 space-y-3">
+          <input id="directorySearchInput" type="text" oninput="window.app.setDirectorySearch(this.value)" placeholder="Search by 'Can Help With', 'Looking For', or discipline track..." class="w-full h-9 px-3 rounded-xl bg-[#11131C] border border-white/10 focus:border-[#D4AF37] focus:outline-none text-xs text-white placeholder-slate-500" />
+          <div id="directoryCardsGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3"></div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- =================================================================== -->
+    <!-- DESKTOP COLLAPSIBLE RIGHT CONTEXT / LEADERBOARD DRAWER (290PX)      -->
+    <!-- =================================================================== -->
+    <aside id="rightContextDrawer" class="hidden xl:flex w-[290px] shrink-0 bg-[#11131C] border-l border-white/10 flex-col min-h-0">
+      <div class="h-[38px] px-3.5 border-b border-white/10 flex items-center justify-between shrink-0">
+        <span class="text-[11px] font-bold uppercase tracking-wider text-[#F3E5AB]">Growth Milestones &amp; Standings</span>
+        <span class="text-[10px] text-emerald-400 font-medium">Free &amp; Optional</span>
+      </div>
+      <div id="rightDrawerBody" class="flex-1 min-h-0 overflow-y-auto p-3 space-y-3"></div>
+    </aside>
+
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MOBILE-ONLY 54PX BOTTOM NAVIGATION BAR (5 TABS, ZERO EXTRA BARS)      -->
+  <!-- ===================================================================== -->
+  <nav class="lg:hidden safe-bottom-nav shrink-0 bg-[#11131C] border-t border-white/10 grid grid-cols-5 z-30">
+    <button onclick="window.app.switchTab('chat')" data-mnav="chat" class="mnav-btn flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium">
+      <span class="text-sm leading-none">💬</span>
+      <span>Chat</span>
+    </button>
+    <button onclick="window.app.switchTab('forum')" data-mnav="forum" class="mnav-btn flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium">
+      <span class="text-sm leading-none">📚</span>
+      <span>Forum</span>
+    </button>
+    <button onclick="window.app.switchTab('rewards')" data-mnav="rewards" class="mnav-btn flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium relative">
+      <span class="text-sm leading-none">🎁</span>
+      <span>Rewards</span>
+    </button>
+    <button onclick="window.app.switchTab('collab')" data-mnav="collab" class="mnav-btn flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium">
+      <span class="text-sm leading-none">🤝</span>
+      <span>Collabs</span>
+    </button>
+    <button onclick="window.app.switchTab('directory')" data-mnav="directory" class="mnav-btn flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium">
+      <span class="text-sm leading-none">🪪</span>
+      <span>Members</span>
+    </button>
+  </nav>
+
+  <!-- ===================================================================== -->
+  <!-- UNIVERSAL MODAL / MOBILE BOTTOM SHEET (MAX-HEIGHT 82DVH SCROLLABLE)   -->
+  <!-- ===================================================================== -->
+  <div id="modalOverlay" class="fixed inset-0 bg-black/80 backdrop-blur-xs z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4">
+    <div id="modalContent" class="w-full sm:max-w-lg max-h-[82dvh] overflow-y-auto rounded-t-2xl sm:rounded-2xl bg-[#11131C] border-t sm:border border-[#D4AF37]/45 shadow-2xl"></div>
+  </div>
+
+  <!-- QUICK JUMP COMMAND MODAL (Ctrl+K) -->
+  <div id="commandOverlay" onclick="if(event.target===this) window.app.closeCommandModal()" class="fixed inset-0 bg-black/80 backdrop-blur-xs z-50 hidden items-start justify-center pt-12 sm:pt-20 p-3">
+    <div class="w-full max-w-md rounded-2xl bg-[#11131C] border border-[#D4AF37]/50 shadow-2xl overflow-hidden">
+      <div class="h-11 px-3 border-b border-white/10 flex items-center gap-2">
+        <svg class="w-4 h-4 text-[#F3E5AB] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="M21 21l-4.35-4.35"/></svg>
+        <input id="commandSearchInput" oninput="window.app.renderCommandList(this.value)" type="text" placeholder="Jump to channel, rewards, example toggle, or export..." class="flex-1 bg-transparent text-xs sm:text-sm text-white focus:outline-none" />
+        <button onclick="window.app.closeCommandModal()" class="px-1.5 py-0.5 text-[10px] font-mono bg-[#171A26] text-slate-400 rounded">ESC</button>
+      </div>
+      <div id="commandResultsList" class="max-h-[60dvh] overflow-y-auto p-1.5 space-y-0.5"></div>
+    </div>
+  </div>
+
+  <!-- TOAST STACK -->
+  <div id="toastContainer" class="fixed bottom-16 lg:bottom-4 right-3 z-50 flex flex-col gap-1.5 max-w-xs pointer-events-none"></div>
+
+  <!-- ===================================================================== -->
+  <!-- APPLICATION & FIREBASE REAL-TIME ENGINE                               -->
+  <!-- ===================================================================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // =========================================================================
+    // 1. MULTI-DISCIPLINARY TRACKS, CHANNELS & VERBATIM ADMIN PROGRAM SPECS
+    // =========================================================================
+    const TRACKS = [
+      { id: "Business Owner", badge: "bg-amber-500/15 text-amber-300 border border-amber-400/35" },
+      { id: "Content Creator", badge: "bg-rose-500/15 text-rose-300 border border-rose-400/35" },
+      { id: "Marketing & Strategist", badge: "bg-emerald-500/15 text-emerald-300 border border-emerald-400/35" },
+      { id: "Designer & Creative", badge: "bg-fuchsia-500/15 text-fuchsia-300 border border-fuchsia-400/35" },
+      { id: "Agency & Consultant", badge: "bg-violet-500/15 text-violet-300 border border-violet-400/35" },
+      { id: "Developer & Engineer", badge: "bg-cyan-500/15 text-cyan-300 border border-cyan-400/35" },
+      { id: "Community Host", badge: "bg-gradient-to-r from-[#D4AF37] to-[#F3E5AB] text-[#090A0F] font-bold" }
+    ];
+
+    const CHANNELS = [
+      { id: "announcements", name: "announcements", pill: "Official", desc: "Official community updates & our Community Growth Rewards Program." },
+      { id: "general-lounge", name: "general-lounge", pill: "All Tracks", desc: "Daily introductions, wins, and peer support across every industry." },
+      { id: "business-owners", name: "business-owners", pill: "Owners", desc: "Operations, margins, customer retention, and brick-and-mortar / e-com growth." },
+      { id: "creators-media", name: "creators-media", pill: "Creators", desc: "Short-form hooks, YouTube, podcasts, sponsorships, and audience growth." },
+      { id: "marketing-leads", name: "marketing-leads", pill: "Growth", desc: "Lead generation posts, offers, funnels, and client acquisition." },
+      { id: "tech-automations", name: "tech-automations", pill: "Builders", desc: "Websites, apps, workflow automations, and plain-English technical help." }
+    ];
+
+    const REWARD_TIERS = [
+      { tier: 1, req: 1, icon: "🎁", title: "Personalized Engagement Post", desc: "A personalized engagement post designed around your ideal customer." },
+      { tier: 2, req: 3, icon: "🎁", title: "Three Customized Lead Generation Posts", desc: "Three customized lead generation posts tailored to your offer & audience." },
+      { tier: 3, req: 5, icon: "🎁", title: "Personalized 7-Day Marketing Plan", desc: "A personalized 7-day marketing plan built for your primary channels." },
+      { tier: 4, req: 10, icon: "🎁", title: "14-Day Personalized Business Growth Sprint", desc: "A hands-on 14-day personalized business growth sprint with the Admin." }
+    ];
+
+    const VERBATIM_ADMIN_ANNOUNCEMENT = `Our Community Growth Rewards Program! 🎉
+
+Since we're building this community together, I wanted to create a way to reward those who help us grow while also helping you grow your own businesses.
+
+I'm exploring a referral rewards program where you can earn personalized business growth and marketing support simply by introducing other business owners who would genuinely benefit from our community.
+
+Here's what I'm thinking:
+
+🎁 1 referral: A personalized engagement post designed around your ideal customer.
+
+🎁 3 referrals: Three customized lead generation posts.
+
+🎁 5 referrals: A personalized 7-day marketing plan.
+
+🎁 10 referrals: A 14-day personalized business growth sprint.
+
+We'll also have a monthly leaderboard, with an additional reward for our top qualifying contributor!
+
+Our community will remain completely free, and participation is entirely optional.
+
+The idea is simple: You help us grow our network, and I help you grow your business.
+
+As always, we're building this together, so I'd love your feedback.
+
+Would this be something you'd be interested in participating in? Are there any other rewards that would be valuable to you?`;
+
+    // =========================================================================
+    // 2. ✨ EXAMPLE VIEW DATA (100% MULTI-TRACK ROLE ARCHETYPES — NO FAKE NAMES)
+    // =========================================================================
+    const EXAMPLE_ARCHETYPES = [
+      {
+        id: "arch-1",
+        code: "EB",
+        displayName: "E-Commerce Brand Owner",
+        track: "Business Owner",
+        refs: 11,
+        helpsWith: "DTC product bundling, supplier margins & repeat-customer packaging",
+        lookingFor: "Short-form video creators for unboxing reels & email lifecycle tips"
+      },
+      {
+        id: "arch-2",
+        code: "SY",
+        displayName: "Short-Form & YouTube Creator",
+        track: "Content Creator",
+        refs: 8,
+        helpsWith: "3-second retention hooks, organic video scripts & brand sponsorships",
+        lookingFor: "Physical product sponsors & a clean 1-page sponsorship media kit"
+      },
+      {
+        id: "arch-3",
+        code: "GF",
+        displayName: "Growth & Funnel Strategist",
+        track: "Marketing & Strategist",
+        refs: 6,
+        helpsWith: "Plain-English offer positioning, lead-gen posts & landing page conversion",
+        lookingFor: "Designers and web builders needing copy for client launches"
+      },
+      {
+        id: "arch-4",
+        code: "BC",
+        displayName: "B2B Consulting Founder",
+        track: "Agency & Consultant",
+        refs: 5,
+        helpsWith: "Packaging expertise into monthly retainers & warm client onboarding",
+        lookingFor: "Service business owners scaling past 5-figure months"
+      },
+      {
+        id: "arch-5",
+        code: "FA",
+        displayName: "Full-Stack App Builder",
+        track: "Developer & Engineer",
+        refs: 3,
+        helpsWith: "Fast booking portals, client dashboards & Stripe checkout flows",
+        lookingFor: "Agency founders & business owners needing a reliable tech partner"
+      },
+      {
+        id: "arch-6",
+        code: "BP",
+        displayName: "Brand & Packaging Designer",
+        track: "Designer & Creative",
+        refs: 2,
+        helpsWith: "Retail-ready packaging, creator thumbnail systems & visual identity",
+        lookingFor: "Brick & mortar or e-commerce owners refreshing flagship products"
+      },
+      {
+        id: "arch-7",
+        code: "LB",
+        displayName: "Local Brick & Mortar Owner",
+        track: "Business Owner",
+        refs: 1,
+        helpsWith: "Local event partnerships, VIP customer loyalty & hospitality ops",
+        lookingFor: "Local content creators & automated SMS reservation reminders"
+      },
+      {
+        id: "arch-8",
+        code: "WA",
+        displayName: "Workflow Automation Specialist",
+        track: "Developer & Engineer",
+        refs: 1,
+        helpsWith: "Connecting forms, CRMs, invoices & calendar follow-ups automatically",
+        lookingFor: "Busy owners & creators spending too much time on manual DMs/emails"
+      }
+    ];
+
+    const EXAMPLE_MESSAGES = [
+      // #announcements
+      {
+        id: "ex-m0",
+        channelId: "announcements",
+        authorName: "Community Admin",
+        authorTrack: "Community Host",
+        initials: "CA",
+        createdAt: Date.now() - 1000 * 60 * 120,
+        body: "Welcome to our Growth Rewards launch! Tap the compact 📌 Pinned bar above anytime to read the full 1, 3, 5, and 10 referral milestones—and share your feedback in Rewards or Forum.",
+        reactions: { "🎉": 16, "🤝": 12, "🔥": 9 }
+      },
+      {
+        id: "ex-m0b",
+        channelId: "announcements",
+        authorName: "E-Commerce Brand Owner",
+        authorTrack: "Business Owner",
+        initials: "EB",
+        createdAt: Date.now() - 1000 * 60 * 48,
+        body: "Love that membership stays 100% free and optional. Already invited two fellow store owners—excited for our 14-day business growth sprint!",
+        reactions: { "🎉": 9, "🔥": 6 }
+      },
+      // #general-lounge
+      {
+        id: "ex-m1",
+        channelId: "general-lounge",
+        authorName: "Local Brick & Mortar Owner",
+        authorTrack: "Business Owner",
+        initials: "LB",
+        createdAt: Date.now() - 1000 * 60 * 38,
+        body: "Quick win: posted the 1-Referral Personalized Engagement Post the Admin tailored around our local weekend guests—brought in 19 bookings from organic comments!",
+        reactions: { "🔥": 11, "🎉": 8 }
+      },
+      {
+        id: "ex-m2",
+        channelId: "general-lounge",
+        authorName: "Short-Form & YouTube Creator",
+        authorTrack: "Content Creator",
+        initials: "SY",
+        createdAt: Date.now() - 1000 * 60 * 24,
+        body: "That's awesome! Next time film a 15-second close-up prep clip and pin that same engagement question as the top comment—doubles local reach.",
+        reactions: { "💡": 9, "🤝": 5 }
+      },
+      {
+        id: "ex-m3",
+        channelId: "general-lounge",
+        authorName: "Workflow Automation Specialist",
+        authorTrack: "Developer & Engineer",
+        initials: "WA",
+        createdAt: Date.now() - 1000 * 60 * 11,
+        body: "Happy to share a 2-step SMS confirmation + review-request workflow so those 19 first-time guests automatically rebook next month.",
+        reactions: { "🤝": 10 }
+      },
+      // #business-owners
+      {
+        id: "ex-m4",
+        channelId: "business-owners",
+        authorName: "E-Commerce Brand Owner",
+        authorTrack: "Business Owner",
+        initials: "EB",
+        createdAt: Date.now() - 1000 * 60 * 50,
+        body: "Fellow owners: adding a printed VIP reorder perk card inside box #1 lifted our 45-day repeat customer rate from 21% to 36%.",
+        reactions: { "🔥": 10, "💡": 7 }
+      },
+      {
+        id: "ex-m5",
+        channelId: "business-owners",
+        authorName: "B2B Consulting Founder",
+        authorTrack: "Agency & Consultant",
+        initials: "BC",
+        createdAt: Date.now() - 1000 * 60 * 22,
+        body: "Works in service businesses too—pre-scheduling a 30-day optimization check-in during kickoff keeps client retention above 90%.",
+        reactions: { "🤝": 7 }
+      },
+      // #creators-media
+      {
+        id: "ex-m6",
+        channelId: "creators-media",
+        authorName: "Short-Form & YouTube Creator",
+        authorTrack: "Content Creator",
+        initials: "SY",
+        createdAt: Date.now() - 1000 * 60 * 44,
+        body: "Tested 12 reels this month: showing the finished visual result in the first 1.5 seconds beat talking-head intros by 2.4x watch time.",
+        reactions: { "🔥": 12, "💡": 8 }
+      },
+      {
+        id: "ex-m7",
+        channelId: "creators-media",
+        authorName: "Brand & Packaging Designer",
+        authorTrack: "Designer & Creative",
+        initials: "BP",
+        createdAt: Date.now() - 1000 * 60 * 19,
+        body: "Pairing that with clean 3-word high-contrast cover titles lifted profile click-throughs 28% for our creator clients.",
+        reactions: { "🎉": 6 }
+      },
+      // #marketing-leads
+      {
+        id: "ex-m8",
+        channelId: "marketing-leads",
+        authorName: "Growth & Funnel Strategist",
+        authorTrack: "Marketing & Strategist",
+        initials: "GF",
+        createdAt: Date.now() - 1000 * 60 * 35,
+        body: "Tip when filling out your Ideal Customer Brief for the 3-Referral Lead-Gen Posts: paste the exact words your best buyer used right before saying yes.",
+        reactions: { "💡": 13, "🔥": 6 }
+      },
+      // #tech-automations
+      {
+        id: "ex-m9",
+        channelId: "tech-automations",
+        authorName: "Full-Stack App Builder",
+        authorTrack: "Developer & Engineer",
+        initials: "FA",
+        createdAt: Date.now() - 1000 * 60 * 30,
+        body: "For any business owner or creator losing leads on mobile: keep your inquiry/booking form to 3 fields max so it submits in under 15 seconds on cellular.",
+        reactions: { "💡": 9, "🤝": 6 }
+      }
+    ];
+
+    const EXAMPLE_THREADS = [
+      {
+        id: "ex-t1",
+        category: "Rewards Feedback",
+        title: "Feedback & Wishlist: Our Community Growth Rewards Program 🎉",
+        authorName: "Community Admin",
+        authorTrack: "Community Host",
+        createdAt: Date.now() - 1000 * 60 * 180,
+        upvotes: 19,
+        body: "Share whether you're interested in participating and any additional rewards that would help your business, creator channel, or practice!",
+        comments: [
+          { authorName: "E-Commerce Brand Owner", authorTrack: "Business Owner", createdAt: Date.now() - 1000 * 60 * 90, body: "100% in! Referring peers is natural when the group is free and high-trust. The 14-day growth sprint at 10 referrals is massive value." },
+          { authorName: "Short-Form & YouTube Creator", authorTrack: "Content Creator", createdAt: Date.now() - 1000 * 60 * 65, body: "Bonus reward idea: a Featured Member Business / Channel Spotlight pinned in the monthly community roundup!" },
+          { authorName: "Full-Stack App Builder", authorTrack: "Developer & Engineer", createdAt: Date.now() - 1000 * 60 * 40, body: "As a builder who puts off writing marketing posts, getting 3 custom lead-gen posts for 3 referrals solves my biggest bottleneck." }
+        ]
+      },
+      {
+        id: "ex-t2",
+        category: "Business Playbook",
+        title: "How a simple printed VIP bounce-back card doubled repeat local buyers in 30 days",
+        authorName: "Local Brick & Mortar Owner",
+        authorTrack: "Business Owner",
+        createdAt: Date.now() - 1000 * 60 * 240,
+        upvotes: 15,
+        body: "Zero complicated software: every first-time guest receives a heavyweight gold-stamped thank-you card with a bring-a-friend perk valid within 21 days.",
+        comments: [
+          { authorName: "Growth & Funnel Strategist", authorTrack: "Marketing & Strategist", createdAt: Date.now() - 1000 * 60 * 110, body: "Tactile thank-you touchpoints outperform generic email receipts every time." }
+        ]
+      },
+      {
+        id: "ex-t3",
+        category: "Creator Growth",
+        title: "10-Minute Phone Video Script: 'Visual Proof -> Relatable Problem -> Simple CTA'",
+        authorName: "Short-Form & YouTube Creator",
+        authorTrack: "Content Creator",
+        createdAt: Date.now() - 1000 * 60 * 320,
+        upvotes: 17,
+        body: "A plug-and-play 30-second vertical video structure that business owners, consultants, and builders can film in one take without fancy editing.",
+        comments: [
+          { authorName: "Brand & Packaging Designer", authorTrack: "Designer & Creative", createdAt: Date.now() - 1000 * 60 * 140, body: "Used this exact 3-part pacing for a packaging reveal clip and hit 4x normal reach!" }
+        ]
+      },
+      {
+        id: "ex-t4",
+        category: "Tech & Automation",
+        title: "Plain-English 5-Minute Intake Automation: Save 6 Hours/Week of Back-and-Forth",
+        authorName: "Workflow Automation Specialist",
+        authorTrack: "Developer & Engineer",
+        createdAt: Date.now() - 1000 * 60 * 410,
+        upvotes: 13,
+        body: "Connect your 3-question inquiry form directly to an instant calendar link + SMS reminder while buyer excitement is at its peak.",
+        comments: []
+      }
+    ];
+
+    const EXAMPLE_COLLABS = [
+      {
+        id: "ex-c1",
+        type: "Creator Partnership",
+        title: "Seeking Short-Form Creator for 3 Authentic Product Unboxing Reels",
+        authorName: "E-Commerce Brand Owner",
+        authorTrack: "Business Owner",
+        terms: "$900 Paid + Full Product Kit",
+        desc: "Looking for a creator in the community who films warm, natural 30-second vertical videos for our flagship bundle.",
+        connects: 4
+      },
+      {
+        id: "ex-c2",
+        type: "Tech & Automation",
+        title: "Need Fast 1-Page Mobile Sponsorship Media Kit & Inquiry Link",
+        authorName: "Short-Form & YouTube Creator",
+        authorTrack: "Content Creator",
+        terms: "$1,100 Fixed or Dedicated Video Shoutout",
+        desc: "Want a clean mobile page displaying audience stats, top clips, and a 3-field brand sponsor form.",
+        connects: 3
+      },
+      {
+        id: "ex-c3",
+        type: "Client Referral",
+        title: "Warm Client Intro: Multi-Location Studio Seeking Monthly Marketing Lead",
+        authorName: "Full-Stack App Builder",
+        authorTrack: "Developer & Engineer",
+        terms: "0% Fee VIP Intro ($3k/mo client budget)",
+        desc: "Just wrapped their booking portal and the owner asked who we trust for ongoing local lead-gen & email promos.",
+        connects: 5
+      },
+      {
+        id: "ex-c4",
+        type: "Creative & Brand",
+        title: "Retail Label & Packaging Refresh for 4 Bottled House Products",
+        authorName: "Local Brick & Mortar Owner",
+        authorTrack: "Business Owner",
+        terms: "$2,400 Project Scope",
+        desc: "Expanding onto local specialty grocery shelves—looking for a Brand & Packaging Designer in our group.",
+        connects: 2
+      },
+      {
+        id: "ex-c5",
+        type: "Marketing Swap",
+        title: "1-for-1 Swap: Landing Page & Lead-Gen Copy Audit for CRM Automation",
+        authorName: "Growth & Funnel Strategist",
+        authorTrack: "Marketing & Strategist",
+        terms: "1-for-1 VIP Skill Swap",
+        desc: "I'll rewrite your hero offer + 3 lead-gen posts in exchange for automating our discovery call follow-up emails.",
+        connects: 3
+      }
+    ];
+
+    const SAMPLE_DELIVERABLES = {
+      1: {
+        "Business Owner": `🎁 1-REFERRAL DELIVERABLE: PERSONALIZED ENGAGEMENT POST
+Tailored Track: Local / E-Commerce Business Owner
+
+"Most customers only see the finished product on display—they never see the 12 small details we obsess over behind the scenes before opening our doors.
+
+When we started serving [Ideal Customers], we made a simple rule: never cut corners on [Core Experience].
+
+Curious to hear from fellow owners and customers: what's one small detail in a business that immediately wins your loyalty for years?"`,
+        "Content Creator": `🎁 1-REFERRAL DELIVERABLE: PERSONALIZED ENGAGEMENT POST
+Tailored Track: Content Creator / Podcaster / Educator
+
+"I reviewed my last 25 videos/posts, and the one filmed in 15 minutes outperformed my 10-hour edit by 380%.
+
+Why? Because it answered the exact question my audience asks when they're stuck: '[Top Audience Pain Point]'.
+
+What's one topic in [Your Niche] you wish someone explained in plain English without fluff?"`,
+        "Service / Builder": `🎁 1-REFERRAL DELIVERABLE: PERSONALIZED ENGAGEMENT POST
+Tailored Track: Marketer / Designer / Consultant / Builder
+
+"Unpopular observation: Growing businesses rarely have a 'tool' shortage—they usually have too many friction steps between 'Interested Buyer' and 'Booked Client'.
+
+Last week we trimmed an 8-step intake down to 2 clean steps and saved 9 hours a week.
+
+If you could eliminate one repetitive bottleneck in your business tomorrow, which one goes first?"`
+      },
+      3: {
+        "Business Owner": `🎁 3-REFERRAL DELIVERABLE: 3 CUSTOMIZED LEAD GENERATION POSTS
+1. Post #1 (Customer Transformation Story): Spotlights how a real customer solved their #1 frustration using your flagship product/service + soft DM call-to-action.
+2. Post #2 (3 Buyer Mistakes Breakdown): Educates local/online buyers on what to look for before purchasing + builds instant authority.
+3. Post #3 (VIP Starter Offer): Clear seasonal bundle or priority booking invitation ("Comment VIP and I'll send you the pass").`,
+        "Content Creator": `🎁 3-REFERRAL DELIVERABLE: 3 CUSTOMIZED LEAD GENERATION POSTS
+1. Post #1 (High-Save Checklist Carousel/Script): Converts casual viewers into owned email/newsletter subscribers.
+2. Post #2 (Brand Partner Proof Post): Highlights audience engagement & conversion story to attract inbound sponsorships.
+3. Post #3 (Direct Offer / Community / Product Hook): Warm hand-raiser inviting superfans to take the next step.`,
+        "Service / Builder": `🎁 3-REFERRAL DELIVERABLE: 3 CUSTOMIZED LEAD GENERATION POSTS
+1. Post #1 (Plain-English Cost of Waiting): Quantifies hours or sales lost to a fixable bottleneck (zero technical jargon).
+2. Post #2 (Before & After Snapshot): Visual walk-through of a messy process turned into a clean revenue asset.
+3. Post #3 (3-Slot Quick Roadmap): Invites 3 business owners to request a custom 10-minute review.`
+      },
+      5: {
+        "Business Owner": `🎁 5-REFERRAL DELIVERABLE: PERSONALIZED 7-DAY MARKETING PLAN
+• Day 1: Publish Personalized Engagement Post to warm up reach
+• Day 2: Send 5 personal VIP thank-you messages to recent happy buyers
+• Day 3: Post 20-second behind-the-scenes clip answering #1 buyer question
+• Day 4: Cross-promote with a complementary creator or non-competing owner
+• Day 5: Publish Direct Lead-Generation Offer Post
+• Day 6: Personal 1-on-1 reply & DM follow-up with every commenter
+• Day 7: 15-minute review of top-converting hook to repeat next week`,
+        "Content Creator": `🎁 5-REFERRAL DELIVERABLE: PERSONALIZED 7-DAY MARKETING PLAN
+• Day 1: Publish high-retention hook testing 2 opening angles
+• Day 2: Turn top viewer questions into a high-save carousel/newsletter
+• Day 3: Send 3 tailored sponsor or brand collab pitches with proof metrics
+• Day 4: Co-create or shout-out swap with a peer inside The VIP Collective
+• Day 5: Direct lead-magnet post driving followers to your owned email list
+• Day 6: Reply with short voice/video notes to warm sponsor & fan DMs
+• Day 7: Retention & click-through review`,
+        "Service / Builder": `🎁 5-REFERRAL DELIVERABLE: PERSONALIZED 7-DAY MARKETING PLAN
+• Day 1: Publish Plain-English Problem/Outcome Engagement Post
+• Day 2: Warm check-in with 5 past clients or referral partners
+• Day 3: Share a 45-second visual walkthrough of a real client win
+• Day 4: Answer 2 peer questions inside #business-owners or #creators-media
+• Day 5: Publish Fixed-Scope Audit / Discovery Lead-Gen Post
+• Day 6: Send 1-page next-step summaries to interested prospects
+• Day 7: Referral pipeline sync`
+      },
+      10: {
+        "Business Owner": `🎁 10-REFERRAL DELIVERABLE: 14-DAY PERSONALIZED BUSINESS GROWTH SPRINT
+Week 1 (Offer, Margins & Customer Magnet):
+• Days 1-3: 1-on-1 Flagship Offer & Repeat-Buyer Margin Review with Admin
+• Days 4-7: Custom Messaging Overhaul + 3-Part Customer Acquisition Launch
+
+Week 2 (Partnerships & Repeatable Weekly Sales Cadence):
+• Days 8-11: Creator / Local Partner Outreach & Warm Follow-Up Execution
+• Days 12-14: Conversion Tuning + Sustainable 90-Min/Week Growth Routine`,
+        "Content Creator": `🎁 10-REFERRAL DELIVERABLE: 14-DAY PERSONALIZED BUSINESS GROWTH SPRINT
+Week 1 (Monetization & Sponsorship Packaging):
+• Days 1-3: 1-on-1 Audience Monetization & Sponsor Tier Design with Admin
+• Days 4-7: Media Kit / Offer Page Copy Upgrade + 5 High-Converting Hooks
+
+Week 2 (Deal Closing & Owned Audience Engine):
+• Days 8-11: Warm Brand Partner Outreach & Sponsorship Closing Sprint
+• Days 12-14: Email Capture Tuning + Predictable Content-to-Income Cadence`,
+        "Service / Builder": `🎁 10-REFERRAL DELIVERABLE: 14-DAY PERSONALIZED BUSINESS GROWTH SPRINT
+Week 1 (Signature Productized Offer):
+• Days 1-3: Repackage services into a clear, high-value outcome for Business Owners
+• Days 4-7: Case Study Rewrite + Authority Lead-Gen Sequence Launch
+
+Week 2 (Referral Deal Flow & Closing):
+• Days 8-11: Agency / Creator Referral Partner Playbook + 15 Warm Touches
+• Days 12-14: Proposal Closing Script & Predictable Retainer Roadmap`
+      }
+    };
+
+    // =========================================================================
+    // 3. CORE PLATFORM ENGINE (STRICT 100DVH + CLEAN LIVE + POPULATED EXAMPLE)
+    // =========================================================================
+    class VipPlatform {
+      constructor() {
+        this.state = {
+          activeTab: "chat",
+          activeChannel: "announcements",
+          exampleMode: false,
+          pinnedDismissed: false,
+          adminQueueMode: false,
+          rightDrawerOpen: true,
+
+          replyTo: null,
+          forumFilter: "All",
+          openThreadId: null,
+          collabFilter: "All",
+          directoryTrackFilter: "All",
+          directorySearch: "",
+
+          sampleTier: 1,
+          sampleTrack: "Business Owner",
+
+          // Clean Customizable Own VIP Profile (Zero Fake Human Names)
+          myProfile: {
+            id: "vip-you",
+            displayName: "You",
+            track: "Business Owner",
+            businessType: "",
+            helpsWith: "",
+            lookingFor: "",
+            referralCode: "VIP-" + Math.random().toString(36).substring(2, 7).toUpperCase(),
+            referrals: 0,
+            isCustomized: false,
+            brief: {
+              businessOrChannel: "",
+              idealCustomer: "",
+              coreOffer: "",
+              growthGoal: ""
+            }
+          },
+
+          // Clean Live Data (Starts strictly with Community Admin + You; zero fake accounts)
+          liveMessages: [
+            {
+              id: "live-welcome-admin",
+              channelId: "announcements",
+              authorName: "Community Admin",
+              authorTrack: "Community Host",
+              initials: "CA",
+              createdAt: Date.now() - 1000 * 60 * 15,
+              body: "Welcome to **THE VIP COLLECTIVE**! 🎉 Tap the compact **📌 Pinned** strip right above this stream to read our full **Community Growth Rewards Program** (1, 3, 5 & 10 referral rewards), or tap **✨ Example** in the top bar anytime to preview how a fully populated multi-disciplinary community looks in action.",
+              reactions: { "🎉": 1, "🤝": 1 }
+            }
+          ],
+          liveThreads: [
+            {
+              id: "live-thread-rewards-feedback",
+              category: "Rewards Feedback",
+              title: "Official Feedback Thread: Our Community Growth Rewards Program! 🎉",
+              authorName: "Community Admin",
+              authorTrack: "Community Host",
+              createdAt: Date.now() - 1000 * 60 * 15,
+              upvotes: 1,
+              body: VERBATIM_ADMIN_ANNOUNCEMENT,
+              comments: []
+            }
+          ],
+          liveCollabs: [],
+          liveMembers: [],
+          liveReferralsLog: [],
+          liveClaimedTickets: [],
+          livePoll: {
+            selectedInterest: null,
+            interestOptions: [
+              { id: "opt-yes", label: "🎉 Yes — count me in to introduce peers who genuinely fit!", votes: 0 },
+              { id: "opt-organic", label: "🤝 Yes — organically whenever I meet a great owner, creator, or builder", votes: 0 },
+              { id: "opt-feedback", label: "💡 Sharing reward ideas & feedback first", votes: 0 }
+            ],
+            rewardIdeas: [
+              { id: "ri-1", text: "Featured Business / Creator Channel Spotlight in Monthly Digest", votes: 0, voted: false },
+              { id: "ri-2", text: "15-Min 1-on-1 Offer, Funnel, or Content Hook Review", votes: 0, voted: false },
+              { id: "ri-3", text: "Curated 1-on-1 Warm Client / Sponsor Introduction by Admin", votes: 0, voted: false }
+            ]
+          }
+        };
+
+        this.db = null;
+        this.auth = null;
+        this.fbUser = null;
+        this.appId = typeof __app_id !== "undefined" ? __app_id : "vip-collective-100dvh-v3";
+        this.cloudReady = false;
+      }
+
+      async init() {
+        this.bindKeyboardShortcuts();
+        this.renderAll();
+        await this.initFirebase();
+      }
+
+      async initFirebase() {
+        const dot = document.getElementById("syncIndicator");
+        try {
+          if (typeof __firebase_config === "undefined" || !__firebase_config) return;
+          const cfg = JSON.parse(__firebase_config);
+          const app = initializeApp(cfg);
+          this.auth = getAuth(app);
+          this.db = getFirestore(app);
+
+          if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+            const cred = await signInWithCustomToken(this.auth, __initial_auth_token);
+            this.fbUser = cred.user;
+          } else {
+            const cred = await signInAnonymously(this.auth);
+            this.fbUser = cred.user;
+          }
+          if (!this.fbUser) return;
+
+          this.state.myProfile.id = "vip-" + this.fbUser.uid.slice(0, 8);
+          this.cloudReady = true;
+          if (dot) dot.title = "Real-Time Cloud Sync Active";
+
+          const colRef = collection(this.db, "artifacts", this.appId, "public", "data", "vip_workspace_v3");
+          onSnapshot(
+            colRef,
+            (snap) => {
+              if (snap.empty) {
+                this.persistState();
+                return;
+              }
+              snap.forEach((d) => {
+                if (d.id === "shared" && d.data().payload) {
+                  try {
+                    const p = JSON.parse(d.data().payload);
+                    if (p.liveMessages) this.state.liveMessages = p.liveMessages;
+                    if (p.liveThreads) this.state.liveThreads = p.liveThreads;
+                    if (p.liveCollabs) this.state.liveCollabs = p.liveCollabs;
+                    if (p.liveMembers) this.state.liveMembers = p.liveMembers;
+                    if (p.liveReferralsLog) this.state.liveReferralsLog = p.liveReferralsLog;
+                    if (p.liveClaimedTickets) this.state.liveClaimedTickets = p.liveClaimedTickets;
+                    if (p.livePoll) this.state.livePoll = p.livePoll;
+                    this.renderAll();
+                  } catch (err) {
+                    console.warn("Snapshot parse skipped:", err);
+                  }
+                }
+              });
+            },
+            (err) => console.warn("Realtime listener fallback:", err)
+          );
+        } catch (e) {
+          console.warn("In-memory instant mode active:", e);
+        }
+      }
+
+      async persistState() {
+        if (!this.cloudReady || !this.fbUser || !this.db) return;
+        try {
+          const ref = doc(this.db, "artifacts", this.appId, "public", "data", "vip_workspace_v3", "shared");
+          const data = {
+            liveMessages: this.state.liveMessages,
+            liveThreads: this.state.liveThreads,
+            liveCollabs: this.state.liveCollabs,
+            liveMembers: this.state.liveMembers,
+            liveReferralsLog: this.state.liveReferralsLog,
+            liveClaimedTickets: this.state.liveClaimedTickets,
+            livePoll: this.state.livePoll
+          };
+          await setDoc(ref, { payload: JSON.stringify(data), updatedAt: Date.now() });
+        } catch (e) {
+          console.warn("Cloud write skipped:", e);
+        }
+      }
+
+      // =========================================================================
+      // UTILITIES: ESCAPE, MARKDOWN, TRACK BADGES, CLIPBOARD, TOAST
+      // =========================================================================
+      esc(s = "") {
+        return String(s)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#039;");
+      }
+
+      fmt(raw = "") {
+        const blocks = [];
+        let str = String(raw).replace(/```([a-zA-Z0-9_-]*)\n?([\s\S]*?)```/g, (_, _lang, code) => {
+          const idx = blocks.length;
+          blocks.push(`<div class="code-snippet">${this.esc(code.trim())}</div>`);
+          return `@@CODE_${idx}@@`;
+        });
+        str = this.esc(str)
+          .replace(/\*\*([^*]+)\*\*/g, `<strong class="text-white font-semibold">$1</strong>`)
+          .replace(/\n/g, "<br/>");
+        blocks.forEach((b, i) => {
+          str = str.replace(`@@CODE_${i}@@`, b);
+        });
+        return str;
+      }
+
+      trackBadge(track = "") {
+        const t = TRACKS.find(x => x.id === track);
+        return t ? t.badge : "bg-slate-700/40 text-slate-200 border border-white/10";
+      }
+
+      myInitials() {
+        const n = (this.state.myProfile.displayName || "You").trim();
+        if (n.toLowerCase() === "you") return "ME";
+        return n.split(/\s+/).map(w => w[0]).join("").slice(0, 2).toUpperCase();
+      }
+
+      ago(ts) {
+        const m = Math.max(1, Math.floor((Date.now() - ts) / 60000));
+        if (m < 60) return `${m}m`;
+        const h = Math.floor(m / 60);
+        if (h < 24) return `${h}h`;
+        return `${Math.floor(h / 24)}d`;
+      }
+
+      copy(text, msg = "Copied to clipboard!") {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand("copy");
+          this.toast(msg, "gold");
+        } catch (_) {
+          this.toast("Ready to paste", "gold");
+        }
+        document.body.removeChild(ta);
+      }
+
+      toast(msg, variant = "gold") {
+        const wrap = document.getElementById("toastContainer");
+        const el = document.createElement("div");
+        const bdr = variant === "emerald" ? "border-emerald-400/80" : "border-[#D4AF37]";
+        el.className = `pointer-events-auto px-3 py-2 rounded-xl bg-[#171A26]/95 border ${bdr} shadow-xl text-[11px] text-white flex items-center gap-2 transition-opacity duration-200`;
+        el.innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${variant === "emerald" ? "bg-emerald-400" : "bg-[#F3E5AB]"} shrink-0"></span><span>${this.esc(msg)}</span>`;
+        wrap.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = "0";
+          setTimeout(() => el.remove(), 220);
+        }, 2600);
+      }
+
+      // =========================================================================
+      // MODE SWITCHES, PINNED BAR & SHELL CONTROLS
+      // =========================================================================
+      switchTab(tab) {
+        this.state.activeTab = tab;
+        ["chat", "forum", "rewards", "collab", "directory"].forEach(id => {
+          const sec = document.getElementById(`view-${id}`);
+          if (!sec) return;
+          if (id === tab) {
+            sec.classList.remove("hidden");
+            sec.classList.add("flex");
+          } else {
+            sec.classList.add("hidden");
+            sec.classList.remove("flex");
+          }
+        });
+        this.renderAll();
+      }
+
+      toggleExampleMode() {
+        this.state.exampleMode = !this.state.exampleMode;
+        this.state.openThreadId = null;
+        this.renderAll();
+        this.toast(
+          this.state.exampleMode
+            ? "✨ Example: ON — Populated with Multi-Discipline Role Archetypes"
+            : "Live Workspace Active — Clean & ready for real members",
+          this.state.exampleMode ? "gold" : "emerald"
+        );
+      }
+
+      toggleRightDrawer() {
+        this.state.rightDrawerOpen = !this.state.rightDrawerOpen;
+        const dr = document.getElementById("rightContextDrawer");
+        if (this.state.rightDrawerOpen) {
+          dr.classList.remove("xl:hidden");
+          dr.classList.add("xl:flex");
+        } else {
+          dr.classList.add("xl:hidden");
+          dr.classList.remove("xl:flex");
+        }
+      }
+
+      dismissPinnedBar(e) {
+        if (e) e.stopPropagation();
+        this.state.pinnedDismissed = true;
+        this.renderPinnedBarState();
+        this.toast("Pinned strip hidden — tap 📌 anytime to reopen.", "emerald");
+      }
+
+      renderPinnedBarState() {
+        const bar = document.getElementById("pinnedCompactBar");
+        if (!bar) return;
+        if (this.state.pinnedDismissed) {
+          bar.classList.add("hidden");
+          bar.classList.remove("flex");
+        } else {
+          bar.classList.remove("hidden");
+          bar.classList.add("flex");
+        }
+      }
+
+      openPinnedModal() {
+        this.openModal(`
+          <div class="p-4 sm:p-5 space-y-3.5">
+            <div class="flex items-start justify-between gap-2 pb-2 border-b border-white/10">
+              <div>
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="px-2 py-0.5 text-[10px] font-mono font-bold rounded bg-[#D4AF37] text-[#090A0F]">📌 PINNED BY COMMUNITY ADMIN</span>
+                  <span class="px-2 py-0.5 text-[10px] rounded bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">100% Free &amp; Optional</span>
+                </div>
+                <h3 class="text-sm sm:text-base font-extrabold text-white mt-1.5">Our Community Growth Rewards Program! 🎉</h3>
+              </div>
+              <button onclick="window.app.closeModal()" class="w-7 h-7 rounded-lg bg-[#171A26] text-slate-400 hover:text-white flex items-center justify-center shrink-0">✕</button>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-[#090A0F] border border-[#D4AF37]/30 text-xs text-slate-200 leading-relaxed whitespace-pre-line">${this.esc(VERBATIM_ADMIN_ANNOUNCEMENT)}</div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+              <button onclick="window.app.closeModal(); window.app.switchTab('rewards');" class="h-10 px-3.5 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#F3E5AB] text-[#090A0F] font-extrabold text-xs">
+                🎁 Open Growth Rewards &amp; Tiers
+              </button>
+              <button onclick="window.app.closeModal(); window.app.jumpToFeedbackPoll();" class="h-10 px-3.5 rounded-xl bg-[#171A26] hover:border-[#D4AF37] border border-[#D4AF37]/45 text-[#F3E5AB] font-bold text-xs">
+                💡 Answer Feedback &amp; Ideas Poll
+              </button>
+            </div>
+          </div>
+        `);
+      }
+
+      jumpToFeedbackPoll() {
+        this.state.adminQueueMode = false;
+        this.switchTab("rewards");
+        setTimeout(() => {
+          const el = document.getElementById("rewardsFeedbackPollSection");
+          if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+        }, 60);
+      }
+
+      // =========================================================================
+      // MASTER RENDER ORCHESTRATOR
+      // =========================================================================
+      renderAll() {
+        this.renderTopAndNav();
+        this.renderPinnedBarState();
+        this.renderChatView();
+        this.renderForumView();
+        this.renderRewardsView();
+        this.renderCollabView();
+        this.renderDirectoryView();
+        this.renderRightDrawer();
+      }
+
+      renderTopAndNav() {
+        const p = this.state.myProfile;
+        const isEx = this.state.exampleMode;
+
+        // Top bar chips
+        document.getElementById("topRefChipCount").textContent = String(p.referrals);
+        document.getElementById("topAvatarBadge").textContent = this.myInitials();
+        document.getElementById("topProfileShort").textContent = p.displayName || "You";
+
+        const exBtn = document.getElementById("topExamplePill");
+        const exLbl = document.getElementById("topExampleLabel");
+        if (isEx) {
+          exBtn.className = "h-[30px] px-2.5 rounded-lg bg-gradient-to-r from-[#D4AF37] to-[#F3E5AB] border border-[#F3E5AB] text-[#090A0F] text-[11px] font-extrabold flex items-center gap-1 active:scale-95 transition";
+          exLbl.textContent = "✨ Example: ON";
+        } else {
+          exBtn.className = "h-[30px] px-2.5 rounded-lg bg-[#171A26] hover:border-[#D4AF37]/60 border border-[#D4AF37]/35 text-[#F3E5AB] text-[11px] font-bold flex items-center gap-1 active:scale-95 transition";
+          exLbl.textContent = "✨ Example";
+        }
+
+        const modeTag = document.getElementById("desktopModeTag");
+        if (modeTag) {
+          modeTag.textContent = isEx ? "✨ Example ON" : "Live Clean";
+          modeTag.className = isEx ? "text-[#F3E5AB] font-bold" : "text-emerald-400";
+        }
+
+        // Counts
+        const threads = isEx ? EXAMPLE_THREADS : this.state.liveThreads;
+        const collabs = isEx ? EXAMPLE_COLLABS : this.state.liveCollabs;
+        const membersCount = isEx ? EXAMPLE_ARCHETYPES.length + 1 : 1 + this.state.liveMembers.length + (p.isCustomized ? 0 : 1);
+
+        document.getElementById("dnavForumCount").textContent = String(threads.length);
+        document.getElementById("dnavCollabCount").textContent = String(collabs.length);
+        document.getElementById("dnavMemberCount").textContent = String(membersCount);
+
+        // Claimable rewards badge
+        const claimable = REWARD_TIERS.filter(
+          t => p.referrals >= t.req && !this.state.liveClaimedTickets.some(tk => tk.tier === t.tier && tk.memberId === p.id)
+        ).length;
+        const rBadge = document.getElementById("dnavRewardsBadge");
+        if (claimable > 0) {
+          rBadge.textContent = `${claimable} CLAIM`;
+          rBadge.className = "px-1.5 py-0.5 text-[9px] font-extrabold rounded bg-gradient-to-r from-[#D4AF37] to-[#F3E5AB] text-[#090A0F] pulse-gold";
+        } else {
+          rBadge.textContent = "4 TIERS";
+          rBadge.className = "px-1.5 py-0.5 text-[9px] font-bold rounded bg-[#D4AF37]/20 text-[#F3E5AB]";
+        }
+
+        // Desktop nav highlight
+        document.querySelectorAll(".dnav-btn").forEach(btn => {
+          const active = btn.dataset.dnav === this.state.activeTab;
+          btn.className = active
+            ? "dnav-btn w-full h-9 px-2.5 rounded-lg flex items-center justify-between text-xs font-bold bg-[#171A26] text-[#F3E5AB] border border-[#D4AF37]/50 transition"
+            : "dnav-btn w-full h-9 px-2.5 rounded-lg flex items-center justify-between text-xs font-medium text-slate-400 hover:text-white hover:bg-[#171A26]/60 border border-transparent transition";
+        });
+
+        // Mobile bottom nav highlight
+        document.querySelectorAll(".mnav-btn").forEach(btn => {
+          const active = btn.dataset.mnav === this.state.activeTab;
+          btn.className = active
+            ? "mnav-btn flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold text-[#F3E5AB] border-t-2 border-[#D4AF37] -mt-[1px]"
+            : "mnav-btn flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium text-slate-400";
+        });
+
+        // Desktop channel list
+        const msgSource = isEx ? EXAMPLE_MESSAGES : this.state.liveMessages;
+        document.getElementById("desktopChannelList").innerHTML = CHANNELS.map(c => {
+          const active = this.state.activeTab === "chat" && this.state.activeChannel === c.id;
+          const cnt = msgSource.filter(m => m.channelId === c.id).length;
+          return `
+            <button onclick="window.app.selectChannel('${c.id}')" class="w-full h-8 px-2.5 rounded-lg flex items-center justify-between text-xs transition ${
+              active
+                ? "bg-[#171A26] text-white font-semibold border border-[#D4AF37]/40"
+                : "text-slate-400 hover:text-white hover:bg-[#171A26]/50"
+            }">
+              <span class="truncate"><span class="text-[#D4AF37] font-mono mr-1">#</span>${this.esc(c.name)}</span>
+              <span class="text-[10px] font-mono text-slate-500">${cnt || ""}</span>
+            </button>
+          `;
+        }).join("");
+      }
+
+      // =========================================================================
+      // VIEW 1: VIP COMMUNITY CHAT (MAXIMIZED STREAM VIEWPORT)
+      // =========================================================================
+      selectChannel(chId) {
+        this.state.activeChannel = chId;
+        this.clearReply();
+        if (this.state.activeTab !== "chat") this.switchTab("chat");
+        else {
+          this.renderTopAndNav();
+          this.renderChatView();
+        }
+      }
+
+      renderChatView() {
+        const ch = CHANNELS.find(c => c.id === this.state.activeChannel) || CHANNELS[0];
+
+        // Mobile 36px horizontal chip selector
+        document.getElementById("mobileChannelChips").innerHTML = CHANNELS.map(c => {
+          const active = c.id === ch.id;
+          return `
+            <button onclick="window.app.selectChannel('${c.id}')" class="h-[26px] px-2.5 rounded-md text-[11px] font-medium whitespace-nowrap shrink-0 transition ${
+              active
+                ? "bg-[#D4AF37] text-[#090A0F] font-bold"
+                : "bg-[#171A26] text-slate-400 border border-white/10"
+            }">#${this.esc(c.name)}</button>
+          `;
+        }).join("");
+
+        // Desktop header info
+        document.getElementById("desktopChatTitle").textContent = ch.name;
+        document.getElementById("desktopChatTrackPill").textContent = ch.pill;
+        document.getElementById("desktopChatDesc").textContent = ch.desc;
+
+        const source = this.state.exampleMode ? EXAMPLE_MESSAGES : this.state.liveMessages;
+        const msgs = source.filter(m => m.channelId === ch.id);
+        const stream = document.getElementById("chatMessagesStream");
+
+        if (msgs.length === 0) {
+          stream.innerHTML = `
+            <div class="p-5 rounded-2xl vip-surface text-center space-y-2.5 max-w-md mx-auto my-4">
+              <div class="text-lg">💬</div>
+              <div class="text-xs sm:text-sm font-bold text-white">#${this.esc(ch.name)} — Clean Live Room</div>
+              <p class="text-xs text-slate-400 leading-relaxed">
+                Zero fake profiles. Start the conversation below, or tap <strong>✨ Example</strong> in the top bar to preview realistic multi-disciplinary conversations across Business Owners, Creators, Marketers &amp; Builders.
+              </p>
+              <div class="flex justify-center gap-2 pt-1">
+                <button onclick="window.app.openProfileModal()" class="h-8 px-3 rounded-lg bg-[#171A26] border border-white/15 text-[11px] text-white font-medium">Set Up My Card</button>
+                <button onclick="window.app.toggleExampleMode()" class="h-8 px-3 rounded-lg bg-[#D4AF37]/20 border border-[#D4AF37]/50 text-[11px] text-[#F3E5AB] font-bold">✨ Turn On Example</button>
+              </div>
+            </div>
+          `;
+          return;
+        }
+
+        const quickEmojis = ["🎉", "🔥", "🤝", "💡"];
+        stream.innerHTML = msgs.map(m => `
+          <article class="p-3 rounded-xl vip-surface space-y-1.5">
+            ${m.replyTo ? `
+              <div class="pl-2 border-l-2 border-[#D4AF37] text-[11px] text-slate-400 truncate">
+                <span class="text-[#F3E5AB] font-semibold">↩ ${this.esc(m.replyTo.author)}:</span> ${this.esc(m.replyTo.snippet)}
+              </div>
+            ` : ""}
+            <div class="flex items-start gap-2.5">
+              <div class="w-8 h-8 rounded-lg bg-[#171A26] border border-[#D4AF37]/35 text-[#F3E5AB] font-mono font-bold text-[11px] flex items-center justify-center shrink-0">
+                ${this.esc(m.initials || "VIP")}
+              </div>
+              <div class="flex-1 min-w-0">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="font-bold text-xs text-white">${this.esc(m.authorName)}</span>
+                  <span class="px-1.5 py-0.2 text-[10px] rounded-full ${this.trackBadge(m.authorTrack)}">${this.esc(m.authorTrack)}</span>
+                  <span class="text-[10px] font-mono text-slate-500">${this.ago(m.createdAt)}</span>
+                </div>
+                <div class="text-xs sm:text-[13px] text-slate-100 leading-relaxed mt-1 break-words">${this.fmt(m.body)}</div>
+                <div class="mt-2 flex flex-wrap items-center gap-1">
+                  ${quickEmojis.map(em => {
+                    const c = (m.reactions && m.reactions[em]) || 0;
+                    return `
+                      <button onclick="window.app.toggleReaction('${m.id}','${em}')" class="h-6 px-2 rounded-md bg-[#090A0F] border border-white/10 hover:border-[#D4AF37]/50 text-[11px] flex items-center gap-1">
+                        <span>${em}</span>
+                        <span class="font-mono text-[10px] text-[#F3E5AB]">${c || ""}</span>
+                      </button>
+                    `;
+                  }).join("")}
+                  <button onclick="window.app.startReply('${m.id}')" class="h-6 px-2 rounded-md text-[10px] text-slate-400 hover:text-[#F3E5AB] bg-[#090A0F]/60 border border-white/5">
+                    Reply
+                  </button>
+                </div>
+              </div>
+            </div>
+          </article>
+        `).join("");
+      }
+
+      insertQuickEmoji(em) {
+        const inp = document.getElementById("chatComposerInput");
+        inp.value = `${inp.value}${inp.value && !inp.value.endsWith(" ") ? " " : ""}${em} `;
+        inp.focus();
+      }
+
+      toggleReaction(msgId, emoji) {
+        const source = this.state.exampleMode ? EXAMPLE_MESSAGES : this.state.liveMessages;
+        const m = source.find(x => x.id === msgId);
+        if (!m) return;
+        if (!m.reactions) m.reactions = {};
+        m.reactions[emoji] = (m.reactions[emoji] || 0) + 1;
+        this.renderChatView();
+        if (!this.state.exampleMode) this.persistState();
+      }
+
+      startReply(msgId) {
+        const source = this.state.exampleMode ? EXAMPLE_MESSAGES : this.state.liveMessages;
+        const m = source.find(x => x.id === msgId);
+        if (!m) return;
+        this.state.replyTo = {
+          author: m.authorName,
+          snippet: m.body.replace(/\n/g, " ").slice(0, 65)
+        };
+        const strip = document.getElementById("chatReplyStrip");
+        strip.classList.remove("hidden");
+        strip.classList.add("flex");
+        document.getElementById("chatReplyAuthor").textContent = this.state.replyTo.author;
+        document.getElementById("chatReplySnippet").textContent = this.state.replyTo.snippet;
+        document.getElementById("chatComposerInput").focus();
+      }
+
+      clearReply() {
+        this.state.replyTo = null;
+        const strip = document.getElementById("chatReplyStrip");
+        strip.classList.add("hidden");
+        strip.classList.remove("flex");
+      }
+
+      sendChatMessage() {
+        const inp = document.getElementById("chatComposerInput");
+        const txt = inp.value.trim();
+        if (!txt) return;
+
+        const msg = {
+          id: "m-" + Date.now(),
+          channelId: this.state.activeChannel,
+          authorName: this.state.myProfile.displayName || "You",
+          authorTrack: this.state.myProfile.track,
+          initials: this.myInitials(),
+          createdAt: Date.now(),
+          replyTo: this.state.replyTo ? { ...this.state.replyTo } : null,
+          body: txt,
+          reactions: {}
+        };
+
+        if (this.state.exampleMode) {
+          EXAMPLE_MESSAGES.push(msg);
+        } else {
+          this.state.liveMessages.push(msg);
+          this.persistState();
+        }
+
+        inp.value = "";
+        this.clearReply();
+        this.renderTopAndNav();
+        this.renderChatView();
+        const stream = document.getElementById("chatMessagesStream");
+        stream.scrollTop = stream.scrollHeight;
+      }
+
+      // =========================================================================
+      // VIEW 2: PLAYBOOKS & FEEDBACK FORUM
+      // =========================================================================
+      setForumFilter(cat) {
+        this.state.forumFilter = cat;
+        this.state.openThreadId = null;
+        this.renderForumView();
+      }
+
+      renderForumView() {
+        const cats = ["All", "Rewards Feedback", "Business Playbook", "Creator Growth", "Marketing & Sales", "Tech & Automation"];
+        document.getElementById("forumCategoryChips").innerHTML = cats.map(c => `
+          <button onclick="window.app.setForumFilter('${c}')" class="h-[26px] px-2.5 rounded-md text-[11px] font-medium whitespace-nowrap shrink-0 transition ${
+            this.state.forumFilter === c
+              ? "bg-[#D4AF37] text-[#090A0F] font-bold"
+              : "bg-[#171A26] text-slate-400 border border-white/10"
+          }">${this.esc(c)}</button>
+        `).join("");
+
+        const source = this.state.exampleMode ? EXAMPLE_THREADS : this.state.liveThreads;
+        const body = document.getElementById("forumStreamBody");
+
+        if (this.state.openThreadId) {
+          const t = source.find(x => x.id === this.state.openThreadId);
+          if (t) {
+            body.innerHTML = `
+              <div class="max-w-3xl mx-auto space-y-3">
+                <button onclick="window.app.state.openThreadId=null;window.app.renderForumView();" class="h-8 px-3 rounded-lg bg-[#171A26] border border-white/10 text-xs text-[#F3E5AB]">
+                  ← All Topics
+                </button>
+                <article class="p-4 rounded-2xl vip-surface-gold space-y-2.5">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="px-2 py-0.5 text-[10px] font-mono rounded bg-[#171A26] text-[#F3E5AB]">${this.esc(t.category)}</span>
+                    <button onclick="window.app.upvoteThread('${t.id}')" class="h-7 px-2.5 rounded-lg bg-[#090A0F] border border-[#D4AF37]/40 text-xs font-mono font-bold text-[#F3E5AB]">
+                      ▲ ${t.upvotes}
+                    </button>
+                  </div>
+                  <h2 class="text-sm sm:text-base font-bold text-white">${this.esc(t.title)}</h2>
+                  <div class="flex flex-wrap items-center gap-1.5 text-[11px] text-slate-400 pb-2 border-b border-white/10">
+                    <strong class="text-white">${this.esc(t.authorName)}</strong>
+                    <span class="px-1.5 py-0.2 text-[10px] rounded-full ${this.trackBadge(t.authorTrack)}">${this.esc(t.authorTrack)}</span>
+                    <span>• ${this.ago(t.createdAt)}</span>
+                  </div>
+                  <div class="text-xs sm:text-[13px] text-slate-100 leading-relaxed">${this.fmt(t.body)}</div>
+                </article>
+
+                <div class="p-4 rounded-2xl vip-surface space-y-3">
+                  <div class="text-xs font-bold text-white">Replies (${t.comments.length})</div>
+                  ${t.comments.length === 0 ? `<p class="text-xs text-slate-400">No replies yet — share your perspective below.</p>` : `
+                    <div class="space-y-2">
+                      ${t.comments.map(c => `
+                        <div class="p-3 rounded-xl bg-[#090A0F] border border-white/10 space-y-1">
+                          <div class="flex items-center gap-1.5 text-[11px]">
+                            <strong class="text-white">${this.esc(c.authorName)}</strong>
+                            <span class="px-1.5 py-0.2 text-[9px] rounded-full ${this.trackBadge(c.authorTrack)}">${this.esc(c.authorTrack)}</span>
+                            <span class="text-slate-500 font-mono text-[10px]">${this.ago(c.createdAt)}</span>
+                          </div>
+                          <div class="text-xs text-slate-200 leading-relaxed">${this.fmt(c.body)}</div>
+                        </div>
+                      `).join("")}
+                    </div>
+                  `}
+                  <div class="flex gap-2 pt-1">
+                    <input id="threadReplyInput" type="text" placeholder="Write a reply..." onkeydown="if(event.key==='Enter')window.app.submitThreadReply('${t.id}')" class="flex-1 h-9 px-3 rounded-xl bg-[#090A0F] border border-white/15 focus:border-[#D4AF37] focus:outline-none text-xs text-white" />
+                    <button onclick="window.app.submitThreadReply('${t.id}')" class="h-9 px-3.5 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#F3E5AB] text-[#090A0F] font-bold text-xs shrink-0">Reply</button>
+                  </div>
+                </div>
+              </div>
+            `;
+            return;
+          }
+        }
+
+        const list = source.filter(t => this.state.forumFilter === "All" || t.category === this.state.forumFilter);
+        body.innerHTML = `
+          <div class="max-w-4xl mx-auto space-y-2.5">
+            ${list.length === 0 ? `
+              <div class="p-6 rounded-2xl vip-surface text-center space-y-2 text-xs text-slate-400">
+                <div>No threads in <strong>${this.esc(this.state.forumFilter)}</strong> yet.</div>
+                <button onclick="window.app.openNewThreadModal()" class="h-8 px-3.5 rounded-lg bg-[#D4AF37] text-[#090A0F] font-bold">Start Discussion</button>
+              </div>
+            ` : list.map(t => `
+              <div class="p-3.5 rounded-2xl vip-surface hover:border-[#D4AF37]/50 transition flex items-start gap-3">
+                <button onclick="window.app.upvoteThread('${t.id}')" class="w-11 py-1.5 rounded-xl bg-[#090A0F] border border-white/10 text-[#F3E5AB] flex flex-col items-center justify-center shrink-0">
+                  <span class="text-[10px]">▲</span>
+                  <span class="text-xs font-mono font-bold">${t.upvotes}</span>
+                </button>
+                <div onclick="window.app.state.openThreadId='${t.id}';window.app.renderForumView();" class="flex-1 min-w-0 cursor-pointer">
+                  <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                    <span class="px-2 py-0.2 text-[10px] font-mono rounded bg-[#171A26] text-[#F3E5AB]">${this.esc(t.category)}</span>
+                    <span class="px-2 py-0.2 text-[10px] rounded-full ${this.trackBadge(t.authorTrack)}">${this.esc(t.authorTrack)}</span>
+                  </div>
+                  <h3 class="text-xs sm:text-sm font-bold text-white leading-snug">${this.esc(t.title)}</h3>
+                  <p class="text-xs text-slate-400 line-clamp-2 mt-0.5">${this.esc(t.body.slice(0, 140))}...</p>
+                  <div class="mt-1.5 text-[11px] text-slate-500">By <strong class="text-slate-300">${this.esc(t.authorName)}</strong> • ${t.comments.length} replies</div>
+                </div>
+              </div>
+            `).join("")}
+          </div>
+        `;
+      }
+
+      upvoteThread(id) {
+        const source = this.state.exampleMode ? EXAMPLE_THREADS : this.state.liveThreads;
+        const t = source.find(x => x.id === id);
+        if (!t) return;
+        t.upvotes += 1;
+        this.renderForumView();
+        if (!this.state.exampleMode) this.persistState();
+      }
+
+      submitThreadReply(id) {
+        const source = this.state.exampleMode ? EXAMPLE_THREADS : this.state.liveThreads;
+        const t = source.find(x => x.id === id);
+        const inp = document.getElementById("threadReplyInput");
+        if (!t || !inp || !inp.value.trim()) return;
+        t.comments.push({
+          authorName: this.state.myProfile.displayName || "You",
+          authorTrack: this.state.myProfile.track,
+          createdAt: Date.now(),
+          body: inp.value.trim()
+        });
+        this.renderForumView();
+        if (!this.state.exampleMode) this.persistState();
+        this.toast("Reply posted!", "emerald");
+      }
+
+      openNewThreadModal() {
+        this.openModal(`
+          <div class="p-4 sm:p-5 space-y-3.5">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-white">New Playbook or Discussion</h3>
+              <button onclick="window.app.closeModal()" class="text-slate-400 hover:text-white">✕</button>
+            </div>
+            <input id="ntTitle" type="text" placeholder="Topic headline..." class="w-full h-9 px-3 rounded-xl bg-[#090A0F] border border-white/15 text-xs text-white" />
+            <select id="ntCat" class="w-full h-9 px-3 rounded-xl bg-[#090A0F] border border-white/15 text-xs text-white">
+              <option>Business Playbook</option>
+              <option>Creator Growth</option>
+              <option>Marketing & Sales</option>
+              <option>Tech & Automation</option>
+              <option>Rewards Feedback</option>
+            </select>
+            <textarea id="ntBody" rows="4" placeholder="Share practical steps, insights, or feedback..." class="w-full p-3 rounded-xl bg-[#090A0F] border border-white/15 text-xs text-white"></textarea>
+            <div class="flex justify-end gap-2">
+              <button onclick="window.app.closeModal()" class="h-9 px-3.5 rounded-xl bg-[#171A26] text-xs text-slate-400">Cancel</button>
+              <button onclick="window.app.createThread()" class="h-9 px-4 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#F3E5AB] text-[#090A0F] font-bold text-xs">Publish</button>
+            </div>
+          </div>
+        `);
+      }
+
+      createThread() {
+        const title = document.getElementById("ntTitle").value.trim();
+        const category = document.getElementById("ntCat").value;
+        const body = document.getElementById("ntBody").value.trim();
+        if (!title || !body) {
+          this.toast("Add a title and details.", "gold");
+          return;
+        }
+        const item = {
+          id: "th-" + Date.now(),
+          category,
+          title,
+          authorName: this.state.myProfile.displayName || "You",
+          authorTrack: this.state.myProfile.track,
+          createdAt: Date.now(),
+          upvotes: 1,
+          body,
+          comments: []
+        };
+        if (this.state.exampleMode) EXAMPLE_THREADS.unshift(item);
+        else {
+          this.state.liveThreads.unshift(item);
+          this.persistState();
+        }
+        this.closeModal();
+        this.state.openThreadId = item.id;
+        this.renderAll();
+        this.toast("Playbook published!", "emerald");
+      }
+
+      // =========================================================================
+      // VIEW 3: COMMUNITY GROWTH REWARDS, ADMIN QUEUE, SAMPLE VIEWER & POLL
+      // =========================================================================
+      setRewardsMode(isAdmin) {
+        this.state.adminQueueMode = isAdmin;
+        this.renderRewardsView();
+      }
+
+      quickAddRef() {
+        const p = this.state.myProfile;
+        p.referrals += 1;
+        const sampleArchetypes = [
+          { peer: "Independent E-Commerce Owner", track: "Business Owner" },
+          { peer: "Short-Form Video Creator", track: "Content Creator" },
+          { peer: "Local Service Business Owner", track: "Business Owner" },
+          { peer: "Direct-Response Marketer", track: "Marketing & Strategist" },
+          { peer: "Brand Studio Designer", track: "Designer & Creative" }
+        ];
+        const pick = sampleArchetypes[this.state.liveReferralsLog.length % sampleArchetypes.length];
+        this.state.liveReferralsLog.unshift({
+          id: "ref-" + Date.now(),
+          referrer: p.displayName || "You",
+          peer: pick.peer,
+          track: pick.track,
+          status: "Verified (+1)"
+        });
+        this.syncMyDirectoryCard();
+        const hit = REWARD_TIERS.find(t => t.req === p.referrals);
+        this.renderAll();
+        this.persistState();
+
+        if (hit) {
+          this.toast(`🎉 Unlocked Tier (${p.referrals} Refs): ${hit.title}! Claim in Rewards.`, "gold");
+        } else {
+          this.toast(`+1 Verified Referral! Total: ${p.referrals}`, "emerald");
+        }
+      }
+
+      renderRewardsView() {
+        const p = this.state.myProfile;
+        const pendingCount = this.state.liveClaimedTickets.filter(t => t.status !== "Delivered").length;
+        document.getElementById("rewardsQueueBadge").textContent = String(pendingCount);
+
+        const mBtn = document.getElementById("rewardsMemberTabBtn");
+        const aBtn = document.getElementById("rewardsAdminTabBtn");
+        if (!this.state.adminQueueMode) {
+          mBtn.className = "h-[28px] px-2.5 rounded-lg text-[11px] font-bold bg-[#D4AF37] text-[#090A0F]";
+          aBtn.className = "h-[28px] px-2.5 rounded-lg text-[11px] font-semibold bg-[#171A26] text-slate-300 flex items-center gap-1";
+        } else {
+          mBtn.className = "h-[28px] px-2.5 rounded-lg text-[11px] font-semibold bg-[#171A26] text-slate-300";
+          aBtn.className = "h-[28px] px-2.5 rounded-lg text-[11px] font-bold bg-[#D4AF37] text-[#090A0F] flex items-center gap-1";
+        }
+
+        const container = document.getElementById("rewardsStreamBody");
+
+        // ADMIN FULFILLMENT STUDIO MODE
+        if (this.state.adminQueueMode) {
+          container.innerHTML = `
+            <div class="max-w-4xl mx-auto space-y-3">
+              <div class="p-4 rounded-2xl vip-surface-gold flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <span class="text-[10px] font-mono uppercase text-[#F3E5AB] font-bold">Admin Fulfillment Studio</span>
+                  <h2 class="text-sm sm:text-base font-bold text-white">Claimed Member Rewards &amp; Auto-Drafted Deliverables</h2>
+                  <p class="text-xs text-slate-300">Each claim packages the member's 4-field Ideal Customer/Audience Brief into an editable deliverable.</p>
+                </div>
+                <button onclick="window.app.openExportModal('csv')" class="h-8 px-3 rounded-lg bg-[#090A0F] border border-[#D4AF37]/50 text-xs text-[#F3E5AB] font-semibold">
+                  📊 Download Ledger
+                </button>
+              </div>
+
+              ${this.state.liveClaimedTickets.length === 0 ? `
+                <div class="p-6 rounded-2xl vip-surface text-center space-y-2 text-xs text-slate-400">
+                  <div>No reward claims in queue yet.</div>
+                  <p>Tap <strong>+1 Ref</strong> in the top bar and claim Tier 1 in Member Rewards to test instant fulfillment ticket generation!</p>
+                </div>
+              ` : this.state.liveClaimedTickets.map(tk => `
+                <div class="p-4 rounded-2xl vip-surface space-y-3">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                      <strong class="text-xs text-[#F3E5AB]">${this.esc(tk.memberName)}</strong>
+                      <span class="px-2 py-0.2 text-[10px] rounded-full ${this.trackBadge(tk.memberTrack)}">${this.esc(tk.memberTrack)}</span>
+                      <span class="text-xs font-bold text-white">• ${this.esc(tk.rewardTitle)}</span>
+                    </div>
+                    <span class="px-2 py-0.5 text-[10px] font-mono rounded ${tk.status === "Delivered" ? "bg-emerald-500/20 text-emerald-300" : "bg-[#D4AF37]/20 text-[#F3E5AB]"}">${this.esc(tk.status)}</span>
+                  </div>
+                  <div class="p-2.5 rounded-xl bg-[#090A0F] border border-white/10 grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-[11px] text-slate-300">
+                    <div><span class="text-slate-500">Business/Channel:</span> ${this.esc(tk.brief.businessOrChannel || "Not specified")}</div>
+                    <div><span class="text-slate-500">Ideal Customer:</span> ${this.esc(tk.brief.idealCustomer || "Not specified")}</div>
+                    <div><span class="text-slate-500">Core Offer:</span> ${this.esc(tk.brief.coreOffer || "Not specified")}</div>
+                    <div><span class="text-slate-500">#1 Growth Goal:</span> ${this.esc(tk.brief.growthGoal || "Not specified")}</div>
+                  </div>
+                  <textarea id="adminDraft-${tk.id}" rows="5" class="w-full p-2.5 rounded-xl bg-[#090A0F] border border-white/15 text-xs font-mono text-slate-100">${this.esc(tk.draft)}</textarea>
+                  <div class="flex justify-end gap-2">
+                    <button onclick="window.app.saveAdminTicket('${tk.id}', false)" class="h-8 px-3 rounded-lg bg-[#171A26] text-xs text-white">Save Draft</button>
+                    <button onclick="window.app.saveAdminTicket('${tk.id}', true)" class="h-8 px-3.5 rounded-lg bg-emerald-500 text-[#090A0F] font-bold text-xs">✓ Mark Delivered</button>
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+          `;
+          return;
+        }
+
+        // MEMBER REWARDS VIEW
+        const nextTier = REWARD_TIERS.find(t => t.req > p.referrals);
+        const pct = nextTier ? Math.min(100, Math.round((p.referrals / nextTier.req) * 100)) : 100;
+
+        // Leaderboard rows (Clean Live vs Populated Archetypes)
+        const lbRows = this.getLeaderboardList();
+
+        container.innerHTML = `
+          <div class="max-w-5xl mx-auto space-y-4">
+            <!-- Slim Summary & Progress Strip -->
+            <div class="p-4 rounded-2xl vip-surface-gold space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="px-2 py-0.5 text-[10px] font-semibold rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">100% Free &amp; Optional</span>
+                    <span class="text-[11px] text-[#F3E5AB] font-mono">You help us grow our network → Admin helps grow your business</span>
+                  </div>
+                  <h2 class="text-sm sm:text-base font-extrabold text-white mt-1">Our Community Growth Rewards Program! 🎉</h2>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <button onclick="window.app.openInviteModal()" class="h-8 px-3 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#F3E5AB] text-[#090A0F] font-bold text-xs">
+                    🎟️ VIP Invite Pass
+                  </button>
+                  <button onclick="window.app.openBriefModal()" class="h-8 px-3 rounded-xl bg-[#090A0F] border border-[#D4AF37]/45 text-[#F3E5AB] font-semibold text-xs">
+                    ✏️ Customer Brief
+                  </button>
+                </div>
+              </div>
+
+              <div class="space-y-1">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="text-slate-300">Your Verified Referrals: <strong class="text-white font-mono">${p.referrals}</strong></span>
+                  <span class="text-[#F3E5AB] font-mono text-[11px]">${nextTier ? `${nextTier.req - p.referrals} more to "${nextTier.title}"` : "All 4 Milestones Unlocked!"}</span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-[#090A0F] overflow-hidden border border-white/10">
+                  <div class="h-full bg-gradient-to-r from-[#D4AF37] to-[#F3E5AB] transition-all duration-300" style="width:${pct}%"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 4 Exact Milestone Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
+              ${REWARD_TIERS.map(rt => {
+                const unlocked = p.referrals >= rt.req;
+                const claimed = this.state.liveClaimedTickets.find(tk => tk.tier === rt.tier && tk.memberId === p.id);
+                let actionHtml = "";
+                if (claimed) {
+                  actionHtml = `<button onclick="window.app.openClaimedModal('${claimed.id}')" class="w-full h-8 rounded-lg bg-[#171A26] border border-[#D4AF37]/45 text-[11px] font-bold text-[#F3E5AB]">View Deliverable (${this.esc(claimed.status)})</button>`;
+                } else if (unlocked) {
+                  actionHtml = `<button onclick="window.app.claimTier(${rt.tier})" class="w-full h-8 rounded-lg bg-gradient-to-r from-[#D4AF37] to-[#F3E5AB] text-[#090A0F] text-xs font-extrabold pulse-gold">Claim Reward →</button>`;
+                } else {
+                  actionHtml = `<div class="text-[11px] font-mono text-slate-500">${p.referrals}/${rt.req} referrals</div>`;
+                }
+                return `
+                  <div class="p-3.5 rounded-2xl ${unlocked ? "vip-surface-gold" : "vip-surface"} flex flex-col justify-between gap-3">
+                    <div class="space-y-1.5">
+                      <div class="flex items-center justify-between text-[11px] font-mono">
+                        <span class="font-bold text-[#F3E5AB]">${rt.icon} ${rt.req} REFERRAL${rt.req > 1 ? "S" : ""}</span>
+                        <span class="${unlocked ? "text-emerald-300 font-bold" : "text-slate-500"}">${claimed ? "Claimed" : unlocked ? "Unlocked" : "Locked"}</span>
+                      </div>
+                      <h3 class="text-xs sm:text-sm font-bold text-white leading-snug">${this.esc(rt.title)}</h3>
+                      <p class="text-[11px] text-slate-400 leading-relaxed">${this.esc(rt.desc)}</p>
+                    </div>
+                    <div>${actionHtml}</div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+
+            <!-- Interactive Sample Reward Deliverables Viewer (All Disciplines) -->
+            <div class="p-4 rounded-2xl vip-surface space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <span class="text-[10px] font-mono uppercase text-[#F3E5AB]">Concrete Reward Examples</span>
+                  <h3 class="text-xs sm:text-sm font-bold text-white">Sample Reward Deliverables Viewer (Owners, Creators &amp; Builders)</h3>
+                </div>
+                <div class="flex flex-wrap gap-1">
+                  ${[1, 3, 5, 10].map(n => `
+                    <button onclick="window.app.state.sampleTier=${n};window.app.renderRewardsView();" class="h-7 px-2.5 rounded-lg text-[11px] font-bold ${
+                      this.state.sampleTier === n ? "bg-[#D4AF37] text-[#090A0F]" : "bg-[#171A26] text-slate-300 border border-white/10"
+                    }">🎁 ${n} Ref${n > 1 ? "s" : ""}</button>
+                  `).join("")}
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-[11px] text-slate-400">Preview for:</span>
+                ${["Business Owner", "Content Creator", "Service / Builder"].map(tr => `
+                  <button onclick="window.app.state.sampleTrack='${tr}';window.app.renderRewardsView();" class="h-6 px-2.5 rounded-md text-[11px] font-medium ${
+                    this.state.sampleTrack === tr ? "bg-[#171A26] text-[#F3E5AB] border border-[#D4AF37]" : "bg-[#090A0F] text-slate-400 border border-white/10"
+                  }">${tr}</button>
+                `).join("")}
+              </div>
+              <pre class="p-3 rounded-xl bg-[#090A0F] border border-white/10 text-xs font-sans text-slate-200 whitespace-pre-wrap leading-relaxed">${this.esc(SAMPLE_DELIVERABLES[this.state.sampleTier][this.state.sampleTrack])}</pre>
+            </div>
+
+            <!-- Monthly Leaderboard + Admin's 2-Question Feedback Poll -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+              <!-- Monthly Contributors Leaderboard -->
+              <div class="lg:col-span-6 p-4 rounded-2xl vip-surface space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                  <div>
+                    <h3 class="text-xs sm:text-sm font-bold text-white">🏆 Monthly Contributors Leaderboard</h3>
+                    <p class="text-[11px] text-slate-400">Additional bonus spotlight reward for our #1 monthly contributor!</p>
+                  </div>
+                  <span class="px-2 py-0.5 text-[10px] font-mono rounded bg-[#D4AF37]/15 text-[#F3E5AB]">${this.state.exampleMode ? "Archetypes" : "Live Clean"}</span>
+                </div>
+
+                ${lbRows.length === 0 ? `
+                  <div class="p-4 rounded-xl bg-[#090A0F] border border-white/10 text-center space-y-2 text-xs text-slate-400">
+                    <div>No fake accounts — ready for real contributors!</div>
+                    <div class="flex justify-center gap-2">
+                      <button onclick="window.app.quickAddRef()" class="h-7 px-2.5 rounded-lg bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 text-[11px] font-semibold">+1 Ref to Lead</button>
+                      <button onclick="window.app.toggleExampleMode()" class="h-7 px-2.5 rounded-lg bg-[#171A26] border border-[#D4AF37]/40 text-[#F3E5AB] text-[11px]">✨ Preview Populated</button>
+                    </div>
+                  </div>
+                ` : `
+                  <div class="space-y-1.5">
+                    ${lbRows.map((r, i) => `
+                      <div class="px-3 py-2 rounded-xl ${i === 0 ? "vip-surface-gold" : "bg-[#090A0F] border border-white/10"} flex items-center justify-between gap-2 text-xs">
+                        <div class="flex items-center gap-2 min-w-0">
+                          <span class="font-mono font-bold ${i === 0 ? "text-[#F3E5AB]" : "text-slate-400"} w-5">#${i + 1}</span>
+                          <div class="min-w-0">
+                            <div class="font-semibold text-white truncate">${this.esc(r.displayName)}</div>
+                            <span class="inline-block px-1.5 py-0.2 text-[9px] rounded-full ${this.trackBadge(r.track)}">${this.esc(r.track)}</span>
+                          </div>
+                        </div>
+                        <span class="font-mono font-bold text-emerald-300 shrink-0">${r.refs} refs</span>
+                      </div>
+                    `).join("")}
+                  </div>
+                `}
+              </div>
+
+              <!-- Interactive Feedback & Reward Wishlist Poll -->
+              <div id="rewardsFeedbackPollSection" class="lg:col-span-6 p-4 rounded-2xl vip-surface space-y-3">
+                <div>
+                  <span class="text-[10px] font-mono uppercase text-emerald-400">Building This Together</span>
+                  <h3 class="text-xs sm:text-sm font-bold text-white">Community Feedback &amp; Reward Ideas Poll</h3>
+                </div>
+
+                <div class="space-y-1.5">
+                  <div class="text-[11px] font-semibold text-slate-200">1. Would this be something you'd be interested in participating in?</div>
+                  ${this.state.livePoll.interestOptions.map(o => {
+                    const active = this.state.livePoll.selectedInterest === o.id;
+                    const displayVotes = o.votes + (this.state.exampleMode ? (o.id === "opt-yes" ? 14 : o.id === "opt-organic" ? 9 : 3) : 0);
+                    return `
+                      <button onclick="window.app.voteInterest('${o.id}')" class="w-full p-2.5 rounded-xl border text-left text-xs flex items-center justify-between gap-2 transition ${
+                        active ? "bg-[#D4AF37]/20 border-[#D4AF37] text-white font-semibold" : "bg-[#090A0F] border-white/10 text-slate-300"
+                      }">
+                        <span>${this.esc(o.label)}</span>
+                        <span class="px-2 py-0.5 rounded bg-[#171A26] font-mono text-[10px] text-[#F3E5AB] shrink-0">${displayVotes}</span>
+                      </button>
+                    `;
+                  }).join("")}
+                </div>
+
+                <div class="space-y-1.5 pt-2 border-t border-white/10">
+                  <div class="text-[11px] font-semibold text-slate-200">2. Are there any other rewards that would be valuable to you?</div>
+                  <div class="space-y-1.5">
+                    ${this.state.livePoll.rewardIdeas.map((ri, idx) => {
+                      const count = ri.votes + (this.state.exampleMode ? (11 - idx * 3) : 0);
+                      return `
+                        <div class="p-2 rounded-xl bg-[#090A0F] border border-white/10 flex items-center justify-between gap-2 text-xs">
+                          <span class="text-slate-200">${this.esc(ri.text)}</span>
+                          <button onclick="window.app.toggleIdeaVote('${ri.id}')" class="h-7 px-2.5 rounded-lg border font-mono text-[11px] font-bold shrink-0 ${
+                            ri.voted ? "bg-emerald-500/20 border-emerald-400 text-emerald-300" : "bg-[#171A26] border-white/10 text-slate-400"
+                          }">▲ ${count}</button>
+                        </div>
+                      `;
+                    }).join("")}
+                  </div>
+                  <div class="flex gap-1.5 pt-1">
+                    <input id="newRewardIdeaInput" type="text" placeholder="Suggest another valuable reward..." onkeydown="if(event.key==='Enter')window.app.submitRewardIdea()" class="flex-1 h-8 px-2.5 rounded-lg bg-[#090A0F] border border-white/15 text-xs text-white" />
+                    <button onclick="window.app.submitRewardIdea()" class="h-8 px-3 rounded-lg bg-[#D4AF37] text-[#090A0F] font-bold text-xs shrink-0">Add</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      getLeaderboardList() {
+        const p = this.state.myProfile;
+        if (this.state.exampleMode) {
+          const list = EXAMPLE_ARCHETYPES.map(a => ({ displayName: a.displayName, track: a.track, refs: a.refs }));
+          if (p.referrals > 0) {
+            list.push({ displayName: `${p.displayName} (You)`, track: p.track, refs: p.referrals });
+          }
+          return list.sort((a, b) => b.refs - a.refs);
+        }
+        const clean = this.state.liveMembers
+          .filter(m => (m.refs || 0) > 0)
+          .map(m => ({ displayName: m.displayName, track: m.track, refs: m.refs }));
+        if (p.referrals > 0 && !clean.some(x => x.displayName === p.displayName)) {
+          clean.push({ displayName: p.displayName || "You", track: p.track, refs: p.referrals });
+        }
+        return clean.sort((a, b) => b.refs - a.refs);
+      }
+
+      openBriefModal() {
+        const b = this.state.myProfile.brief;
+        this.openModal(`
+          <div class="p-4 sm:p-5 space-y-3.5">
+            <div class="flex items-center justify-between">
+              <div>
+                <span class="text-[10px] font-mono uppercase text-[#F3E5AB]">4-Field Plain-English Brief</span>
+                <h3 class="text-sm font-bold text-white">Ideal Customer / Audience Brief</h3>
+              </div>
+              <button onclick="window.app.closeModal()" class="text-slate-400 hover:text-white">✕</button>
+            </div>
+            <p class="text-xs text-slate-400">Powers auto-drafted deliverables whenever you claim your 1, 3, 5, or 10 referral rewards.</p>
+            <div class="space-y-2.5">
+              <div>
+                <label class="text-[11px] text-slate-300 block mb-1">1. Business, Store, Channel, or Practice Type</label>
+                <input id="bfType" type="text" value="${this.esc(b.businessOrChannel)}" placeholder="e.g., Local Bakery, YouTube Tech Channel, DTC Brand, Web Studio" class="w-full h-9 px-3 rounded-xl bg-[#090A0F] border border-white/15 text-xs text-white" />
+              </div>
+              <div>
+                <label class="text-[11px] text-slate-300 block mb-1">2. Ideal Customer or Viewer</label>
+                <input id="bfCustomer" type="text" value="${this.esc(b.idealCustomer)}" placeholder="e.g., Busy local families, Shopify owners, or B2B founders" class="w-full h-9 px-3 rounded-xl bg-[#090A0F] border border-white/15 text-xs text-white" />
+              </div>
+              <div>
+                <label class="text-[11px] text-slate-300 block mb-1">3. Core Product, Content, or Service Offer</label>
+                <input id="bfOffer" type="text" value="${this.esc(b.coreOffer)}" placeholder="e.g., Weekend catering bundles, creator sponsorships, or funnel builds" class="w-full h-9 px-3 rounded-xl bg-[#090A0F] border border-white/15 text-xs text-white" />
+              </div>
+              <div>
+                <label class="text-[11px] text-slate-300 block mb-1">4. #1 Growth Goal Right Now</label>
+                <input id="bfGoal" type="text" value="${this.esc(b.growthGoal)}" placeholder="e.g., Book 15 new local orders/month or land 2 recurring sponsors" class="w-full h-9 px-3 rounded-xl bg-[#090A0F] border border-white/15 text-xs text-white" />
+              </div>
+            </div>
+            <div class="flex justify-end gap-2 pt-1">
+              <button onclick="window.app.closeModal()" class="h-9 px-3.5 rounded-xl bg-[#171A26] text-xs text-slate-400">Cancel</button>
+              <button onclick="window.app.saveBrief()" class="h-9 px-4 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#F3E5AB] text-[#090A0F] font-bold text-xs">Save Brief</button>
+            </div>
+          </div>
+        `);
+      }
+
+      saveBrief() {
+        this.state.myProfile.brief = {
+          businessOrChannel: document.getElementById("bfType").value.trim(),
+          idealCustomer: document.getElementById("bfCustomer").value.trim(),
+          coreOffer: document.getElementById("bfOffer").value.trim(),
+          growthGoal: document.getElementById("bfGoal").value.trim()
+        };
+        this.closeModal();
+        this.renderRewardsView();
+        this.toast("Ideal Customer / Audience Brief saved!", "emerald");
+      }
+
+      generateDraftForClaim(tierNum) {
+        const p = this.state.myProfile;
+        const biz = p.brief.businessOrChannel || p.track;
+        const cust = p.brief.idealCustomer || "your ideal customers & audience";
+        const offer = p.brief.coreOffer || "your signature offer";
+        const goal = p.brief.growthGoal || "consistent monthly growth";
+
+        if (tierNum === 1) {
+          return `[TIER 1 — PERSONALIZED ENGAGEMENT POST (1 REFERRAL)]
+Business/Channel: ${biz} | Ideal Audience: ${cust}
+
+"Most people aiming for ${goal} assume they need a complicated overhaul—when one clear shift usually creates 80% of the momentum.
+
+While serving ${cust} through ${offer}, we've seen the same truth play out every week: clarity and follow-through beat complexity.
+
+Curious to hear from you—what's the #1 part of ${goal} you're focused on simplifying right now?"`;
+        }
+        if (tierNum === 2) {
+          return `[TIER 2 — THREE CUSTOMIZED LEAD GENERATION POSTS (3 REFERRALS)]
+Audience: ${cust} | Core Offer: ${offer}
+
+1. Post #1 (Problem -> Simple Fix): Highlights the top mistake ${cust} make around ${goal} + quick win.
+2. Post #2 (Proof & Story): Real behind-the-scenes walkthrough of ${offer} in action.
+3. Post #3 (Direct Hand-Raiser): "Opening priority spots this month for ${cust} ready for ${goal}. Comment or DM 'VIP' for details."`;
+        }
+        if (tierNum === 3) {
+          return `[TIER 3 — PERSONALIZED 7-DAY MARKETING PLAN (5 REFERRALS)]
+Focus: ${biz} -> ${goal}
+
+• Day 1: Publish Personalized Engagement Post to warm up comments
+• Day 2: Send 5 personal thank-you / check-in notes to past buyers or partners
+• Day 3: Share a 25-second behind-the-scenes look at ${offer}
+• Day 4: Cross-promote with a complementary peer in The VIP Collective
+• Day 5: Publish Direct Lead-Gen Post for ${cust}
+• Day 6: Personal 1-on-1 follow-up with every warm inquiry
+• Day 7: Review top-performing hook for Week 2`;
+        }
+        return `[TIER 4 — 14-DAY PERSONALIZED BUSINESS GROWTH SPRINT (10 REFERRALS)]
+Business/Channel: ${biz} | Goal: ${goal}
+
+• Days 1-3: 1-on-1 Offer, Pricing & Positioning Review with Community Admin
+• Days 4-7: Launch 3-part acquisition sequence tailored to ${cust}
+• Days 8-11: Partner / Referral / Sponsor Outreach Sprint around ${offer}
+• Days 12-14: Conversion review + repeatable weekly growth playbook`;
+      }
+
+      claimTier(tierNum) {
+        const p = this.state.myProfile;
+        const t = REWARD_TIERS.find(x => x.tier === tierNum);
+        if (!t || p.referrals < t.req) return;
+
+        const ticket = {
+          id: "tk-" + Date.now(),
+          tier: tierNum,
+          memberId: p.id,
+          memberName: p.displayName || "You",
+          memberTrack: p.track,
+          rewardTitle: t.title,
+          status: "Queued for Admin",
+          brief: { ...p.brief },
+          draft: this.generateDraftForClaim(tierNum)
+        };
+        this.state.liveClaimedTickets.unshift(ticket);
+        this.renderAll();
+        this.persistState();
+        this.openClaimedModal(ticket.id);
+        this.toast(`Claimed "${t.title}"! Ticket added to Admin Queue.`, "gold");
+      }
+
+      openClaimedModal(id) {
+        const tk = this.state.liveClaimedTickets.find(x => x.id === id);
+        if (!tk) return;
+        this.openModal(`
+          <div class="p-4 sm:p-5 space-y-3.5">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <span class="px-2 py-0.5 text-[10px] font-mono rounded bg-[#D4AF37]/20 text-[#F3E5AB]">${this.esc(tk.status)}</span>
+                <h3 class="text-sm font-bold text-white mt-1">${this.esc(tk.rewardTitle)}</h3>
+              </div>
+              <button onclick="window.app.closeModal()" class="text-slate-400 hover:text-white">✕</button>
+            </div>
+            <pre class="p-3 rounded-xl bg-[#090A0F] border border-[#D4AF37]/30 text-xs font-mono text-slate-100 whitespace-pre-wrap leading-relaxed">${this.esc(tk.draft)}</pre>
+            <div class="flex justify-between gap-2">
+              <button onclick="window.app.copy(${JSON.stringify(tk.draft).replace(/"/g, "&quot;")}, 'Deliverable copied!')" class="h-9 px-3 rounded-xl bg-[#171A26] border border-white/15 text-xs text-[#F3E5AB] font-semibold">Copy Draft</button>
+              <button onclick="window.app.closeModal()" class="h-9 px-4 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#F3E5AB] text-[#090A0F] font-bold text-xs">Done</button>
+            </div>
+          </div>
+        `);
+      }
+
+      saveAdminTicket(id, deliver) {
+        const tk = this.state.liveClaimedTickets.find(x => x.id === id);
+        const area = document.getElementById(`adminDraft-${id}`);
+        if (!tk || !area) return;
+        tk.draft = area.value;
+        if (deliver) tk.status = "Delivered";
+        this.renderAll();
+        this.persistState();
+        this.toast(deliver ? "Marked Delivered!" : "Draft updated.", "emerald");
+      }
+
+      openInviteModal() {
+        const link = `https://vipcollective.network/join?ref=${this.state.myProfile.referralCode}`;
+        this.openModal(`
+          <div class="p-4 sm:p-5 space-y-3.5">
+            <div class="flex items-center justify-between">
+              <div>
+                <span class="text-[10px] font-mono uppercase text-[#F3E5AB]">Personal VIP Invite Pass</span>
+                <h3 class="text-sm font-bold text-white">Invite Peers &amp; Earn Growth Support</h3>
+              </div>
+              <button onclick="window.app.closeModal()" class="text-slate-400 hover:text-white">✕</button>
+            </div>
+
+            <div class="flex gap-1.5">
+              <input readonly value="${this.esc(link)}" class="flex-1 h-9 px-3 rounded-xl bg-[#090A0F] border border-white/15 font-mono text-xs text-[#F3E5AB]" />
+              <button onclick="window.app.copy('${this.esc(link)}','VIP Invite link copied!')" class="h-9 px-3 rounded-xl bg-[#D4AF37] text-[#090A0F] font-bold text-xs shrink-0">Copy</button>
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="text-[11px] text-slate-400">Tailor invite template by discipline:</div>
+              <div class="grid grid-cols-3 gap-1.5">
+                <button onclick="window.app.setInviteNote('owner')" class="h-8 rounded-lg bg-amber-500/15 border border-amber-400/35 text-amber-200 text-[11px] font-semibold">Owner</button>
+                <button onclick="window.app.setInviteNote('creator')" class="h-8 rounded-lg bg-rose-500/15 border border-rose-400/35 text-rose-200 text-[11px] font-semibold">Creator</button>
+                <button onclick="window.app.setInviteNote('builder')" class="h-8 rounded-lg bg-cyan-500/15 border border-cyan-400/35 text-cyan-200 text-[11px] font-semibold">Builder/Mktg</button>
+              </div>
+              <textarea id="inviteNoteArea" rows="3" class="w-full p-2.5 rounded-xl bg-[#090A0F] border border-white/15 text-xs text-slate-200">Hey! I'm in a 100% free VIP collective of business owners, content creators, marketers, and builders helping each other with clients, growth playbooks, and collaborations. Thought you'd genuinely benefit—here's my VIP pass: ${this.esc(link)}</textarea>
+              <button onclick="window.app.copy(document.getElementById('inviteNoteArea').value,'Invite message copied!')" class="w-full h-8 rounded-lg bg-[#171A26] border border-[#D4AF37]/40 text-xs text-[#F3E5AB] font-semibold">Copy Invite Note</button>
+            </div>
+
+            <div class="pt-2 border-t border-white/10 space-y-2">
+              <div class="text-xs font-bold text-white">Log a Verified Introduction (+1 Referral)</div>
+              <div class="flex flex-col sm:flex-row gap-2">
+                <input id="manualRefRole" type="text" placeholder="Peer's business / channel role (no fake names needed)" class="flex-1 h-9 px-3 rounded-xl bg-[#090A0F] border border-white/15 text-xs text-white" />
+                <select id="manualRefTrack" class="h-9 px-2.5 rounded-xl bg-[#090A0F] border border-white/15 text-xs text-white">
+                  ${TRACKS.filter(t => t.id !== "Community Host").map(t => `<option>${t.id}</option>`).join("")}
+                </select>
+              </div>
+              <button onclick="window.app.logManualReferral()" class="w-full h-9 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#F3E5AB] text-[#090A0F] font-extrabold text-xs">+ Log Verified Referral</button>
+            </div>
+          </div>
+        `);
+      }
+
+      setInviteNote(kind) {
+        const link = `https://vipcollective.network/join?ref=${this.state.myProfile.referralCode}`;
+        const el = document.getElementById("inviteNoteArea");
+        if (!el) return;
+        if (kind === "owner") {
+          el.value = `Hey! I'm part of a free private VIP group of business owners, marketers, creators, and builders swapping customer growth ideas and warm referrals. Thought your business would fit right in: ${link}`;
+        } else if (kind === "creator") {
+          el.value = `Hey! Wanted to share my invite pass to a free VIP network where content creators, brand owners, and builders trade retention hooks, sponsorships, and media/tech help: ${link}`;
+        } else {
+          el.value = `Hey! I joined a high-trust free VIP collective of founders, marketers, designers, consultants, and engineers trading zero-commission client referrals and playbooks: ${link}`;
+        }
+      }
+
+      logManualReferral() {
+        const peer = document.getElementById("manualRefRole").value.trim() || "Qualified Peer Business Owner";
+        const track = document.getElementById("manualRefTrack").value;
+        this.state.myProfile.referrals += 1;
+        this.state.liveReferralsLog.unshift({
+          id: "ref-" + Date.now(),
+          referrer: this.state.myProfile.displayName || "You",
+          peer,
+          track,
+          status: "Verified (+1)"
+        });
+        this.syncMyDirectoryCard();
+        this.closeModal();
+        this.renderAll();
+        this.persistState();
+        this.toast(`Logged referral (${peer})! Total: ${this.state.myProfile.referrals}`, "gold");
+      }
+
+      voteInterest(optId) {
+        const prev = this.state.livePoll.selectedInterest;
+        if (prev === optId) return;
+        this.state.livePoll.interestOptions.forEach(o => {
+          if (o.id === prev && o.votes > 0) o.votes -= 1;
+          if (o.id === optId) o.votes += 1;
+        });
+        this.state.livePoll.selectedInterest = optId;
+        this.renderRewardsView();
+        this.persistState();
+        this.toast("Participation response saved!", "emerald");
+      }
+
+      toggleIdeaVote(id) {
+        const idea = this.state.livePoll.rewardIdeas.find(x => x.id === id);
+        if (!idea) return;
+        idea.voted = !idea.voted;
+        idea.votes += idea.voted ? 1 : -1;
+        this.renderRewardsView();
+        this.persistState();
+      }
+
+      submitRewardIdea() {
+        const inp = document.getElementById("newRewardIdeaInput");
+        if (!inp || !inp.value.trim()) return;
+        this.state.livePoll.rewardIdeas.unshift({
+          id: "ri-" + Date.now(),
+          text: inp.value.trim(),
+          votes: 1,
+          voted: true
+        });
+        inp.value = "";
+        this.renderRewardsView();
+        this.persistState();
+        this.toast("Reward suggestion added!", "gold");
+      }
+
+      // =========================================================================
+      // VIEW 4: GIVE & GET COLLABS BOARD
+      // =========================================================================
+      setCollabFilter(f) {
+        this.state.collabFilter = f;
+        this.renderCollabView();
+      }
+
+      renderCollabView() {
+        const filters = ["All", "Client Referral", "Creator Partnership", "Creative & Brand", "Marketing Swap", "Tech & Automation"];
+        document.getElementById("collabFilterChips").innerHTML = filters.map(f => `
+          <button onclick="window.app.setCollabFilter('${f}')" class="h-[26px] px-2.5 rounded-md text-[11px] font-medium whitespace-nowrap shrink-0 transition ${
+            this.state.collabFilter === f ? "bg-[#D4AF37] text-[#090A0F] font-bold" : "bg-[#171A26] text-slate-400 border border-white/10"
+          }">${this.esc(f)}</button>
+        `).join("");
+
+        const source = this.state.exampleMode ? EXAMPLE_COLLABS : this.state.liveCollabs;
+        const list = source.filter(c => this.state.collabFilter === "All" || c.type === this.state.collabFilter);
+        const body = document.getElementById("collabStreamBody");
+
+        if (list.length === 0) {
+          body.innerHTML = `
+            <div class="max-w-md mx-auto my-6 p-6 rounded-2xl vip-surface text-center space-y-2.5">
+              <div class="text-lg">🤝</div>
+              <h3 class="text-xs sm:text-sm font-bold text-white">Clean Give &amp; Get Collabs Board</h3>
+              <p class="text-xs text-slate-400">Share zero-commission client referrals, creator video partnerships, marketing reviews, or tech swaps—or tap <strong>✨ Example</strong> in the top bar to see 5 cross-industry collaborations.</p>
+              <div class="flex justify-center gap-2 pt-1">
+                <button onclick="window.app.openNewCollabModal()" class="h-8 px-3.5 rounded-lg bg-gradient-to-r from-[#D4AF37] to-[#F3E5AB] text-[#090A0F] font-bold text-xs">+ Post Collab</button>
+                <button onclick="window.app.toggleExampleMode()" class="h-8 px-3 rounded-lg bg-[#171A26] border border-[#D4AF37]/40 text-[#F3E5AB] text-xs font-semibold">✨ Turn On Example</button>
+              </div>
+            </div>
+          `;
+          return;
+        }
+
+        body.innerHTML = `
+          <div class="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-3">
+            ${list.map(c => `
+              <div class="p-4 rounded-2xl vip-surface flex flex-col justify-between gap-3">
+                <div class="space-y-1.5">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="px-2 py-0.5 text-[10px] font-mono rounded bg-[#D4AF37]/15 text-[#F3E5AB]">${this.esc(c.type)}</span>
+                    <span class="text-[11px] font-mono font-bold text-emerald-300">${this.esc(c.terms)}</span>
+                  </div>
+                  <h3 class="text-xs sm:text-sm font-bold text-white leading-snug">${this.esc(c.title)}</h3>
+                  <p class="text-xs text-slate-300 leading-relaxed">${this.esc(c.desc)}</p>
+                </div>
+                <div class="pt-2.5 border-t border-white/10 flex items-center justify-between gap-2">
+                  <div class="min-w-0">
+                    <div class="text-xs font-semibold text-white truncate">${this.esc(c.authorName)}</div>
+                    <span class="inline-block px-1.5 py-0.2 text-[9px] rounded-full ${this.trackBadge(c.authorTrack)}">${this.esc(c.authorTrack)}</span>
+                  </div>
+                  <button onclick="window.app.openConnectCollabModal('${c.id}')" class="h-8 px-3 rounded-lg bg-gradient-to-r from-[#D4AF37] to-[#F3E5AB] text-[#090A0F] font-bold text-xs shrink-0">
+                    🤝 Connect (${c.connects || 0})
+                  </button>
+                </div>
+              </div>
+            `).join("")}
+          </div>
+        `;
+      }
+
+      openNewCollabModal() {
+        this.openModal(`
+          <div class="p-4 sm:p-5 space-y-3.5">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-white">Post a Give &amp; Get Collab or Referral</h3>
+              <button onclick="window.app.closeModal()" class="text-slate-400 hover:text-white">✕</button>
+            </div>
+            <input id="ncTitle" type="text" placeholder="Opportunity headline..." class="w-full h-9 px-3 rounded-xl bg-[#090A0F] border border-white/15 text-xs text-white" />
+            <div class="grid grid-cols-2 gap-2">
+              <select id="ncType" class="h-9 px-2.5 rounded-xl bg-[#090A0F] border border-white/15 text-xs text-white">
+                <option>Client Referral</option>
+                <option>Creator Partnership</option>
+                <option>Creative & Brand</option>
+                <option>Marketing Swap</option>
+                <option>Tech & Automation</option>
+              </select>
+              <input id="ncTerms" type="text" placeholder="Budget / 0% Intro / 1:1 Swap" class="h-9 px-3 rounded-xl bg-[#090A0F] border border-white/15 text-xs text-white" />
+            </div>
+            <textarea id="ncDesc" rows="3" placeholder="Who is this ideal for and what are you offering/seeking?" class="w-full p-3 rounded-xl bg-[#090A0F] border border-white/15 text-xs text-white"></textarea>
+            <div class="flex justify-end gap-2">
+              <button onclick="window.app.closeModal()" class="h-9 px-3.5 rounded-xl bg-[#171A26] text-xs text-slate-400">Cancel</button>
+              <button onclick="window.app.createCollab()" class="h-9 px-4 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#F3E5AB] text-[#090A0F] font-bold text-xs">Post</button>
+            </div>
+          </div>
+        `);
+      }
+
+      createCollab() {
+        const title = document.getElementById("ncTitle").value.trim();
+        const type = document.getElementById("ncType").value;
+        const terms = document.getElementById("ncTerms").value.trim() || "VIP Collaboration";
+        const desc = document.getElementById("ncDesc").value.trim();
+        if (!title || !desc) {
+          this.toast("Add a headline and details.", "gold");
+          return;
+        }
+        const item = {
+          id: "cb-" + Date.now(),
+          title,
+          type,
+          terms,
+          desc,
+          authorName: this.state.myProfile.displayName || "You",
+          authorTrack: this.state.myProfile.track,
+          connects: 0
+        };
+        if (this.state.exampleMode) EXAMPLE_COLLABS.unshift(item);
+        else {
+          this.state.liveCollabs.unshift(item);
+          this.persistState();
+        }
+        this.closeModal();
+        this.renderAll();
+        this.toast("Collab posted!", "emerald");
+      }
+
+      openConnectCollabModal(id) {
+        const source = this.state.exampleMode ? EXAMPLE_COLLABS : this.state.liveCollabs;
+        const c = source.find(x => x.id === id);
+        if (!c) return;
+        this.openModal(`
+          <div class="p-4 sm:p-5 space-y-3.5">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-white">🤝 Connect on Collaboration</h3>
+              <button onclick="window.app.closeModal()" class="text-slate-400 hover:text-white">✕</button>
+            </div>
+            <div class="p-3 rounded-xl bg-[#090A0F] border border-white/10 space-y-1 text-xs">
+              <div class="font-bold text-[#F3E5AB]">${this.esc(c.title)}</div>
+              <div class="text-slate-400">Posted by ${this.esc(c.authorName)} (${this.esc(c.authorTrack)})</div>
+            </div>
+            <textarea id="collabIntroNote" rows="3" placeholder="Send a quick intro note (posts handshake to #general-lounge)..." class="w-full p-3 rounded-xl bg-[#090A0F] border border-white/15 text-xs text-white">Interested in connecting on "${this.esc(c.title)}" — let's coordinate details!</textarea>
+            <div class="flex justify-end gap-2">
+              <button onclick="window.app.closeModal()" class="h-9 px-3.5 rounded-xl bg-[#171A26] text-xs text-slate-400">Cancel</button>
+              <button onclick="window.app.confirmCollabConnect('${c.id}')" class="h-9 px-4 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#F3E5AB] text-[#090A0F] font-bold text-xs">Send Handshake</button>
+            </div>
+          </div>
+        `);
+      }
+
+      confirmCollabConnect(id) {
+        const source = this.state.exampleMode ? EXAMPLE_COLLABS : this.state.liveCollabs;
+        const c = source.find(x => x.id === id);
+        const note = document.getElementById("collabIntroNote")?.value.trim();
+        if (!c) return;
+        c.connects = (c.connects || 0) + 1;
+        if (note) {
+          const msg = {
+            id: "m-" + Date.now(),
+            channelId: "general-lounge",
+            authorName: this.state.myProfile.displayName || "You",
+            authorTrack: this.state.myProfile.track,
+            initials: this.myInitials(),
+            createdAt: Date.now(),
+            body: `🤝 **Collab Handshake (${c.authorName}):** ${note}`,
+            reactions: { "🤝": 1 }
+          };
+          if (this.state.exampleMode) EXAMPLE_MESSAGES.push(msg);
+          else this.state.liveMessages.push(msg);
+        }
+        this.closeModal();
+        this.renderAll();
+        if (!this.state.exampleMode) this.persistState();
+        this.toast("Handshake sent & posted to #general-lounge!", "emerald");
+      }
+
+      // =========================================================================
+      // VIEW 5: MULTI-TRACK VIP MEMBER DIRECTORY & PROFILE EDITOR
+      // =========================================================================
+      setDirectoryTrackFilter(tr) {
+        this.state.directoryTrackFilter = tr;
+        this.renderDirectoryView();
+      }
+
+      setDirectorySearch(q) {
+        this.state.directorySearch = q;
+        this.renderDirectoryView();
+      }
+
+      renderDirectoryView() {
+        const filterOpts = ["All", ...TRACKS.filter(t => t.id !== "Community Host").map(t => t.id)];
+        document.getElementById("directoryTrackChips").innerHTML = filterOpts.map(tr => `
+          <button onclick="window.app.setDirectoryTrackFilter('${tr}')" class="h-[26px] px-2.5 rounded-md text-[11px] font-medium whitespace-nowrap shrink-0 transition ${
+            this.state.directoryTrackFilter === tr ? "bg-[#D4AF37] text-[#090A0F] font-bold" : "bg-[#171A26] text-slate-400 border border-white/10"
+          }">${this.esc(tr)}</button>
+        `).join("");
+
+        const p = this.state.myProfile;
+        const q = (this.state.directorySearch || "").trim().toLowerCase();
+
+        const entries = [
+          {
+            code: "CA",
+            displayName: "Community Admin",
+            track: "Community Host",
+            refs: 0,
+            isHost: true,
+            helpsWith: "Personalized engagement posts, 3 lead-gen posts, 7-day marketing plans & 14-day business growth sprints",
+            lookingFor: "Feedback on our Growth Rewards Program & introductions to genuine owners, creators & builders"
+          }
+        ];
+
+        if (this.state.exampleMode) {
+          EXAMPLE_ARCHETYPES.forEach(a => entries.push(a));
+        } else {
+          entries.push({
+            code: this.myInitials(),
+            displayName: p.displayName || "You",
+            track: p.track,
+            refs: p.referrals,
+            isSelf: true,
+            helpsWith: p.helpsWith || "Tap '✏️ My Card' to list how you help fellow members",
+            lookingFor: p.lookingFor || "Tap '✏️ My Card' to share who you'd love to connect with"
+          });
+          this.state.liveMembers.filter(m => m.id !== p.id).forEach(m => entries.push(m));
+        }
+
+        const filtered = entries.filter(e => {
+          const trackOk = this.state.directoryTrackFilter === "All" || e.track === this.state.directoryTrackFilter || e.isHost;
+          const textOk = !q || `${e.displayName} ${e.track} ${e.helpsWith} ${e.lookingFor}`.toLowerCase().includes(q);
+          return trackOk && textOk;
+        });
+
+        document.getElementById("directoryCardsGrid").innerHTML = filtered.map(e => `
+          <div class="p-3.5 rounded-2xl ${e.isHost ? "vip-surface-gold" : "vip-surface"} flex flex-col justify-between gap-3">
+            <div class="space-y-2">
+              <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl ${e.isHost ? "bg-gradient-to-br from-[#F3E5AB] to-[#D4AF37] text-[#090A0F]" : "bg-[#171A26] border border-[#D4AF37]/35 text-[#F3E5AB]"} font-mono font-bold text-xs flex items-center justify-center shrink-0">
+                  ${this.esc(e.code || "VIP")}
+                </div>
+                <div class="min-w-0">
+                  <div class="text-xs sm:text-sm font-bold text-white truncate">${this.esc(e.displayName)}</div>
+                  <span class="inline-block px-2 py-0.2 text-[10px] rounded-full ${this.trackBadge(e.track)}">${this.esc(e.track)}</span>
+                </div>
+              </div>
+              <div class="text-xs text-slate-300"><strong class="text-emerald-300">Can Help With:</strong> ${this.esc(e.helpsWith)}</div>
+              <div class="text-xs text-slate-400"><strong class="text-[#F3E5AB]">Looking For:</strong> ${this.esc(e.lookingFor)}</div>
+            </div>
+            <div class="pt-2 border-t border-white/10 flex items-center justify-between text-[11px] font-mono">
+              <span class="text-slate-400">${e.isHost ? "Official Host" : `${e.refs || 0} Referrals`}</span>
+              ${e.isSelf ? `<button onclick="window.app.openProfileModal()" class="text-[#F3E5AB] font-sans font-semibold underline">Edit Card</button>` : ""}
+            </div>
+          </div>
+        `).join("");
+      }
+
+      openProfileModal() {
+        const p = this.state.myProfile;
+        this.openModal(`
+          <div class="p-4 sm:p-5 space-y-3.5">
+            <div class="flex items-center justify-between">
+              <div>
+                <span class="text-[10px] font-mono uppercase text-[#F3E5AB]">Your VIP Member Card</span>
+                <h3 class="text-sm font-bold text-white">Customize Profile &amp; Discipline Track</h3>
+              </div>
+              <button onclick="window.app.closeModal()" class="text-slate-400 hover:text-white">✕</button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label class="text-[11px] text-slate-300 block mb-1">Display Handle or Role Title</label>
+                <input id="pfName" type="text" value="${this.esc(p.displayName)}" placeholder="e.g., You or Roastery Owner" class="w-full h-9 px-3 rounded-xl bg-[#090A0F] border border-white/15 text-xs text-white" />
+              </div>
+              <div>
+                <label class="text-[11px] text-slate-300 block mb-1">Discipline Track</label>
+                <select id="pfTrack" class="w-full h-9 px-2.5 rounded-xl bg-[#090A0F] border border-white/15 text-xs text-white">
+                  ${TRACKS.filter(t => t.id !== "Community Host").map(t => `<option ${p.track === t.id ? "selected" : ""}>${t.id}</option>`).join("")}
+                </select>
+              </div>
+            </div>
+            <div>
+              <label class="text-[11px] text-slate-300 block mb-1">What I Can Help Other Members With</label>
+              <input id="pfHelps" type="text" value="${this.esc(p.helpsWith)}" placeholder="e.g., Retail margins, short-form video hooks, funnel copy, or web apps" class="w-full h-9 px-3 rounded-xl bg-[#090A0F] border border-white/15 text-xs text-white" />
+            </div>
+            <div>
+              <label class="text-[11px] text-slate-300 block mb-1">What I'm Looking For</label>
+              <input id="pfLooking" type="text" value="${this.esc(p.lookingFor)}" placeholder="e.g., Content creators, warm B2B intros, or workflow automation" class="w-full h-9 px-3 rounded-xl bg-[#090A0F] border border-white/15 text-xs text-white" />
+            </div>
+            <div class="flex justify-between items-center pt-1">
+              <button onclick="window.app.closeModal();window.app.openBriefModal();" class="text-xs text-[#F3E5AB] underline">Edit Customer Brief →</button>
+              <div class="flex gap-2">
+                <button onclick="window.app.closeModal()" class="h-9 px-3.5 rounded-xl bg-[#171A26] text-xs text-slate-400">Cancel</button>
+                <button onclick="window.app.saveProfile()" class="h-9 px-4 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#F3E5AB] text-[#090A0F] font-bold text-xs">Save Card</button>
+              </div>
+            </div>
+          </div>
+        `);
+      }
+
+      saveProfile() {
+        const p = this.state.myProfile;
+        p.displayName = document.getElementById("pfName").value.trim() || "You";
+        p.track = document.getElementById("pfTrack").value;
+        p.helpsWith = document.getElementById("pfHelps").value.trim();
+        p.lookingFor = document.getElementById("pfLooking").value.trim();
+        p.isCustomized = true;
+        this.syncMyDirectoryCard();
+        this.closeModal();
+        this.renderAll();
+        this.persistState();
+        this.toast("VIP Member Card updated!", "emerald");
+      }
+
+      syncMyDirectoryCard() {
+        const p = this.state.myProfile;
+        const card = {
+          id: p.id,
+          code: this.myInitials(),
+          displayName: p.displayName || "You",
+          track: p.track,
+          refs: p.referrals,
+          helpsWith: p.helpsWith || "Peer collaboration & introductions",
+          lookingFor: p.lookingFor || "Owners, creators, marketers & builders"
+        };
+        const idx = this.state.liveMembers.findIndex(m => m.id === p.id);
+        if (idx >= 0) this.state.liveMembers[idx] = card;
+        else this.state.liveMembers.push(card);
+      }
+
+      // =========================================================================
+      // DESKTOP RIGHT CONTEXT / LEADERBOARD DRAWER
+      // =========================================================================
+      renderRightDrawer() {
+        const box = document.getElementById("rightDrawerBody");
+        if (!box) return;
+        const p = this.state.myProfile;
+        const nextTier = REWARD_TIERS.find(t => t.req > p.referrals);
+        const pct = nextTier ? Math.min(100, Math.round((p.referrals / nextTier.req) * 100)) : 100;
+        const lb = this.getLeaderboardList().slice(0, 6);
+
+        box.innerHTML = `
+          <div class="p-3 rounded-xl vip-surface-gold space-y-2">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-bold text-[#F3E5AB]">Your Progress</span>
+              <span class="font-mono font-bold text-white">${p.referrals} Refs</span>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-[#090A0F] overflow-hidden">
+              <div class="h-full bg-gradient-to-r from-[#D4AF37] to-[#F3E5AB]" style="width:${pct}%"></div>
+            </div>
+            <div class="text-[11px] text-slate-300">
+              ${nextTier ? `Next (${nextTier.req} refs): <strong class="text-white">${this.esc(nextTier.title)}</strong>` : `<strong class="text-emerald-300">All 4 Tiers Unlocked!</strong>`}
+            </div>
+            <button onclick="window.app.switchTab('rewards')" class="w-full h-7 rounded-lg bg-[#090A0F] border border-[#D4AF37]/40 text-[11px] text-[#F3E5AB] font-semibold">
+              Open Rewards &amp; Poll →
+            </button>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400">4 Growth Tiers</div>
+            ${REWARD_TIERS.map(t => {
+              const ok = p.referrals >= t.req;
+              return `
+                <div class="px-2.5 py-2 rounded-lg bg-[#090A0F] border ${ok ? "border-[#D4AF37]/50" : "border-white/5"} flex items-center justify-between gap-2 text-[11px]">
+                  <span class="truncate ${ok ? "text-white font-semibold" : "text-slate-400"}">${t.icon} ${t.req}: ${this.esc(t.title)}</span>
+                  <span class="font-mono text-[10px] ${ok ? "text-emerald-300" : "text-slate-500"}">${ok ? "✓" : `${t.req}r`}</span>
+                </div>
+              `;
+            }).join("")}
+          </div>
+
+          <div class="space-y-1.5 pt-1 border-t border-white/10">
+            <div class="flex items-center justify-between text-[10px] font-mono uppercase tracking-wider text-slate-400">
+              <span>Monthly Leaderboard</span>
+              <span class="text-[#F3E5AB]">${this.state.exampleMode ? "Example" : "Live"}</span>
+            </div>
+            ${lb.length === 0 ? `
+              <div class="p-3 rounded-lg bg-[#090A0F] border border-white/5 text-[11px] text-slate-400 text-center">
+                Tap <strong>+1 Ref</strong> or <strong>✨ Example</strong> to populate standings.
+              </div>
+            ` : lb.map((r, i) => `
+              <div class="px-2.5 py-1.5 rounded-lg bg-[#090A0F] border border-white/5 flex items-center justify-between gap-2 text-[11px]">
+                <span class="truncate"><strong class="text-[#F3E5AB] font-mono mr-1">#${i + 1}</strong>${this.esc(r.displayName)}</span>
+                <span class="font-mono text-emerald-300 shrink-0">${r.refs}</span>
+              </div>
+            `).join("")}
+          </div>
+        `;
+      }
+
+      // =========================================================================
+      // FEATURE 4: COMMAND MODAL (Ctrl+K) & MULTI-FORMAT LEDGER EXPORT
+      // =========================================================================
+      bindKeyboardShortcuts() {
+        window.addEventListener("keydown", (e) => {
+          if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+            e.preventDefault();
+            this.openCommandModal();
+          } else if (e.key === "Escape") {
+            this.closeCommandModal();
+            this.closeModal();
+          }
+        });
+      }
+
+      openCommandModal() {
+        const ov = document.getElementById("commandOverlay");
+        ov.classList.remove("hidden");
+        ov.classList.add("flex");
+        const inp = document.getElementById("commandSearchInput");
+        inp.value = "";
+        this.renderCommandList("");
+        setTimeout(() => inp.focus(), 20);
+      }
+
+      closeCommandModal() {
+        const ov = document.getElementById("commandOverlay");
+        ov.classList.add("hidden");
+        ov.classList.remove("flex");
+      }
+
+      renderCommandList(q = "") {
+        const query = q.trim().toLowerCase();
+        const cmds = [
+          { tag: "Mode", label: `✨ Toggle Populated Example Mode (Currently ${this.state.exampleMode ? "ON" : "OFF"})`, run: () => this.toggleExampleMode() },
+          { tag: "Pinned", label: "📌 Read Full Pinned Community Growth Rewards Announcement", run: () => this.openPinnedModal() },
+          { tag: "Simulate", label: "➕ Add +1 Verified Referral Toward Milestones", run: () => this.quickAddRef() },
+          { tag: "Rewards", label: "🎁 Open Growth Rewards, Sample Deliverables & Poll", run: () => this.switchTab("rewards") },
+          { tag: "Admin", label: "🛠️ Open Admin Reward Fulfillment Queue", run: () => { this.state.adminQueueMode = true; this.switchTab("rewards"); } },
+          { tag: "Profile", label: "🪪 Customize My VIP Card & Ideal Customer Brief", run: () => this.openProfileModal() },
+          { tag: "Export", label: "📊 Export Admin Ledger (.CSV, .TXT, .TOML)", run: () => this.openExportModal("csv") },
+          ...CHANNELS.map(c => ({ tag: "Room", label: `#${c.name} — ${c.desc}`, run: () => this.selectChannel(c.id) }))
+        ];
+        this.filteredCmds = cmds.filter(c => !query || `${c.tag} ${c.label}`.toLowerCase().includes(query));
+        document.getElementById("commandResultsList").innerHTML = this.filteredCmds.map((c, idx) => `
+          <button onclick="window.app.execCommand(${idx})" class="w-full px-3 py-2 rounded-xl hover:bg-[#171A26] flex items-center justify-between gap-2 text-left">
+            <span class="text-xs text-white truncate">${this.esc(c.label)}</span>
+            <span class="px-1.5 py-0.5 text-[10px] font-mono rounded bg-[#090A0F] text-[#F3E5AB] shrink-0">${this.esc(c.tag)}</span>
+          </button>
+        `).join("");
+      }
+
+      execCommand(idx) {
+        const cmd = this.filteredCmds?.[idx];
+        this.closeCommandModal();
+        if (cmd?.run) cmd.run();
+      }
+
+      buildExportText(fmt = "csv") {
+        const p = this.state.myProfile;
+        if (fmt === "csv") {
+          const cell = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+          const rows = [["Category", "Actor_or_Role", "Track", "Detail", "Status_or_Votes"]];
+          this.state.liveReferralsLog.forEach(r => rows.push(["Referral", r.referrer, r.track, r.peer, r.status]));
+          this.state.liveClaimedTickets.forEach(tk => rows.push(["Reward_Claim", tk.memberName, tk.memberTrack, tk.rewardTitle, tk.status]));
+          this.state.livePoll.rewardIdeas.forEach(ri => rows.push(["Poll_Idea", "Community", "All Tracks", ri.text, `${ri.votes} votes`]));
+          return rows.map(r => r.map(cell).join(",")).join("\n");
+        }
+
+        if (fmt === "toml") {
+          const q = (v) => JSON.stringify(String(v ?? ""));
+          let out = `# THE VIP COLLECTIVE — ADMIN GROWTH REWARDS LEDGER (.TOML)\n`;
+          out += `generated_at = ${q(new Date().toISOString())}\n`;
+          out += `active_member_handle = ${q(p.displayName)}\n`;
+          out += `active_member_track = ${q(p.track)}\n`;
+          out += `verified_referrals = ${p.referrals}\n\n`;
+          this.state.liveClaimedTickets.forEach(tk => {
+            out += `[[reward_claims]]\nid = ${q(tk.id)}\nmember = ${q(tk.memberName)}\ntrack = ${q(tk.memberTrack)}\nreward = ${q(tk.rewardTitle)}\nstatus = ${q(tk.status)}\n\n`;
+          });
+          this.state.livePoll.rewardIdeas.forEach(ri => {
+            out += `[[poll_ideas]]\nidea = ${q(ri.text)}\nvotes = ${ri.votes}\n\n`;
+          });
+          return out;
+        }
+
+        // Plain-English .TXT
+        let txt = `THE VIP COLLECTIVE — ADMIN GROWTH REWARDS SUMMARY\n`;
+        txt += `Generated: ${new Date().toLocaleString()}\n`;
+        txt += `-------------------------------------------------\n`;
+        txt += `Active Member: ${p.displayName} (${p.track}) | Referrals: ${p.referrals}\n\n`;
+        txt += `CLAIMED REWARDS (${this.state.liveClaimedTickets.length}):\n`;
+        if (!this.state.liveClaimedTickets.length) txt += `  - None claimed yet.\n`;
+        this.state.liveClaimedTickets.forEach(tk => {
+          txt += `  - ${tk.memberName} [${tk.memberTrack}]: ${tk.rewardTitle} (${tk.status})\n`;
+        });
+        txt += `\nCOMMUNITY REWARD IDEAS:\n`;
+        this.state.livePoll.rewardIdeas.forEach(ri => {
+          txt += `  - (${ri.votes} votes) ${ri.text}\n`;
+        });
+        return txt;
+      }
+
+      openExportModal(fmt = "csv") {
+        const text = this.buildExportText(fmt);
+        this.openModal(`
+          <div class="p-4 sm:p-5 space-y-3.5">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-white">📊 Admin Ledger Export</h3>
+              <button onclick="window.app.closeModal()" class="text-slate-400 hover:text-white">✕</button>
+            </div>
+            <div class="flex gap-1.5">
+              ${["csv", "txt", "toml"].map(f => `
+                <button onclick="window.app.openExportModal('${f}')" class="h-8 px-3 rounded-lg text-xs font-bold uppercase ${
+                  fmt === f ? "bg-[#D4AF37] text-[#090A0F]" : "bg-[#171A26] text-slate-300"
+                }">.${f}</button>
+              `).join("")}
+            </div>
+            <pre class="p-3 rounded-xl bg-[#090A0F] border border-white/10 text-[11px] font-mono text-slate-200 max-h-56 overflow-auto whitespace-pre-wrap">${this.esc(text)}</pre>
+            <div class="flex justify-end gap-2">
+              <button onclick="window.app.copy(window.app.buildExportText('${fmt}'),'Ledger copied!')" class="h-9 px-3.5 rounded-xl bg-[#171A26] text-xs text-white font-semibold">Copy</button>
+              <button onclick="window.app.downloadLedger('${fmt}')" class="h-9 px-4 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#F3E5AB] text-[#090A0F] font-bold text-xs">Download .${fmt.toUpperCase()}</button>
+            </div>
+          </div>
+        `);
+      }
+
+      downloadLedger(fmt) {
+        const content = this.buildExportText(fmt);
+        const mime = fmt === "csv" ? "text/csv;charset=utf-8" : "text/plain;charset=utf-8";
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `vip-collective-ledger.${fmt}`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        this.toast(`Downloaded vip-collective-ledger.${fmt}`, "emerald");
+      }
+
+      // =========================================================================
+      // UNIVERSAL MODAL CONTROLLER
+      // =========================================================================
+      openModal(html) {
+        const ov = document.getElementById("modalOverlay");
+        document.getElementById("modalContent").innerHTML = html;
+        ov.classList.remove("hidden");
+        ov.classList.add("flex");
+        ov.onclick = (e) => {
+          if (e.target === ov) this.closeModal();
+        };
+      }
+
+      closeModal() {
+        const ov = document.getElementById("modalOverlay");
+        ov.classList.add("hidden");
+        ov.classList.remove("flex");
+      }
+    }
+
+    window.app = new VipPlatform();
+    window.addEventListener("DOMContentLoaded", () => {
+      window.app.init();
+    });
+  </script>
+</body>
+</html>
