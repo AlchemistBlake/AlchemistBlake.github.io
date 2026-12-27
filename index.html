@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-4uK1Auql51fWufuyfOAij+21IjYVaHHA+sigbAgnkTc=' blob:; script-src-attr 'none'; style-src 'self' 'sha256-7jK25N5FdrbzA8wMZwhYPuzcuHh4QjosKA9+Uw45XXo=' 'sha256-ql0NmMDzyhGzo7xNxxKuEvno4libi5hOME9FMHOpvv0=' 'unsafe-hashes' 'sha256-7uP4UMn0lzlm+J1RYqmY7+9oGVF+O/z16924/Q7zptE=' 'sha256-AjBtu7p/VTSkniVMlQp2MhWsTMLl2k4DiDezUfuTGZo=' 'sha256-kd75JvWH+a5C+/g+px319zEtjOb1hrNPUAZciPF8piM=' 'sha256-wSfIFW9XQ+UuuL8jfHj5y9jFNOGKQXM3eojdDcJKBTk=' 'sha256-M7HWqTJs6C/3M07iDNpTsIWZCl10ZKz2/zjig3fHBn0=' 'sha256-WFElF9NvDIeDRIf9SljDSRMYrPA8b7q/zK8662IZ7Qs=' 'sha256-zKEqF0UXmq03h0jpUkaNj6ZxM/r5FXsSjVUZ2PFhlss='; style-src-attr 'unsafe-hashes' 'sha256-7uP4UMn0lzlm+J1RYqmY7+9oGVF+O/z16924/Q7zptE=' 'sha256-AjBtu7p/VTSkniVMlQp2MhWsTMLl2k4DiDezUfuTGZo=' 'sha256-kd75JvWH+a5C+/g+px319zEtjOb1hrNPUAZciPF8piM=' 'sha256-wSfIFW9XQ+UuuL8jfHj5y9jFNOGKQXM3eojdDcJKBTk=' 'sha256-M7HWqTJs6C/3M07iDNpTsIWZCl10ZKz2/zjig3fHBn0=' 'sha256-WFElF9NvDIeDRIf9SljDSRMYrPA8b7q/zK8662IZ7Qs=' 'sha256-zKEqF0UXmq03h0jpUkaNj6ZxM/r5FXsSjVUZ2PFhlss='; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Blake Allcorn | AI Systems Architect: Neuro-symbolic &amp; Multi-Agent Systems, Simulation Engines</title>
 <meta name="description" content="Blake Allcorn: AI systems architect specializing in neuro-symbolic and multi-agent LLM architectures, deterministic simulation and game engines, design-by-contract, zero-trust architecture, JavaScript and Python.">
@@ -1170,18 +1171,6 @@ void main(){ float d=length(gl_PointCoord-0.5)*2.0; float a=1.0-smoothstep(0.15,
 </script>
 <script src="assets/light.js?v=e6fb7cc5" defer></script>
 <script src="assets/site.js?v=eb79c15b" defer></script>
-<script id="hx-fx-gate">
-/* local preview only: the old fx.js neural lattice canvas is display:none in this hero but its rAF loop still draws it.
-   Drop only that loop's animation-frame requests (identified by its source marker); production would gate this inside fx.js instead. */
-(function () {
-  var raf = window.requestAnimationFrame;
-  window.__fxSkipped = 0;
-  window.requestAnimationFrame = function (cb) {
-    if (typeof cb === 'function' && Function.prototype.toString.call(cb).indexOf('no hunting bolt') !== -1) { window.__fxSkipped++; return 0; }
-    return raf.call(window, cb);
-  };
-})();
-</script>
-<script src="assets/fx.js?v=b49b8cbe" defer></script>
+<script src="assets/fx.js?v=d944f298" defer></script>
 </body>
 </html>

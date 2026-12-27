@@ -51,6 +51,9 @@
   //    Nodes and edges are suppressed inside a keep-out zone around every text block, so nothing draws over text.
   const hero = $('.hero'); if (!hero) return;
   const cv = document.createElement('canvas'); cv.className = 'neural'; cv.setAttribute('aria-hidden', 'true'); hero.prepend(cv);
+  // Hidden lattice (.hero canvas.neural is display:none in the WebGL hero): skip allocating and animating it.
+  // Replaces the former inline requestAnimationFrame toString gate on index.html.
+  if (getComputedStyle(cv).display === 'none') { cv.remove(); return; }
   const g = cv.getContext('2d');
   const MAXN = 90, D = 170, D2 = D * D, PATH = 7;
   const nx = new Float32Array(MAXN), ny = new Float32Array(MAXN), vx = new Float32Array(MAXN), vy = new Float32Array(MAXN);

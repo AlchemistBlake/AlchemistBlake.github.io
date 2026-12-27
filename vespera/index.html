@@ -14,8 +14,15 @@
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <script type="module" crossorigin src="./assets/index-M069CObh.js"></script>
     <link rel="stylesheet" crossorigin href="./assets/index-Btk8l-Pc.css">
+    <style>
+      /* Portfolio return link: fixed, outside #root so the React bundle never replaces it. */
+      .hub-return{position:fixed;top:max(8px,env(safe-area-inset-top));left:max(8px,env(safe-area-inset-left));z-index:2147483000;display:inline-flex;align-items:center;min-height:36px;padding:4px 12px;border-radius:999px;border:1px solid rgba(212,166,86,.45);background:rgba(8,7,12,.72);color:#d4a656;font:600 12px/1 "JetBrains Mono",ui-monospace,monospace;text-decoration:none;letter-spacing:.04em;backdrop-filter:blur(4px)}
+      .hub-return:hover,.hub-return:focus-visible{color:#f1d299;border-color:#d4a656;outline:none}
+      @media (pointer:coarse){.hub-return{min-height:44px}}
+    </style>
   </head>
   <body data-state="title" data-theme="obsidian">
+    <a class="hub-return" href="../" title="Back to Blake Allcorn's portfolio">← Portfolio</a>
     <div id="root"></div>
     <script id="vespera-embedded-save" type="application/octet-stream"></script>
   </body>
