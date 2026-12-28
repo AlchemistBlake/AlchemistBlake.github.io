@@ -27,6 +27,9 @@ Production repository for **[alchemistblake.github.io](https://alchemistblake.gi
 | **Aethelgard: Chronicles of Lore** | [/play/aethelgard/](https://alchemistblake.github.io/play/aethelgard/) | Single-file turn-based RPG with seeded-RNG combat, v1→v3 local saves, and WebRTC PvP duels |
 | **Super Crab: Campaign** | [/play/super-crab/](https://alchemistblake.github.io/play/super-crab/) | Single-file twin-stick action campaign with WebRTC co-op, invite links, and shareable save codes |
 | **The Velvet Brokerage: Deal Room v2.0.0** | [/velvet-brokerage/](https://alchemistblake.github.io/velvet-brokerage/) | Single-file services and deal-room page with embedded narration tracks, a WebGL2 worker renderer, and an AudioWorklet telemetry processor |
+| **Vespera: Convergence of Alchemistia** | [/vespera/](https://alchemistblake.github.io/vespera/) | 3rd-person action RPG on a custom WebGL 2.0 engine with dual-quaternion skinning and PNG kbWa save cartridges |
+| **Alchemic Master 967** | [/AlchemicMaster967-MPC-Gen1/](https://alchemistblake.github.io/AlchemicMaster967-MPC-Gen1/) | Browser audition of the 96.70 Hz 8-stage mastering chain, with Akai MPC Gen 1 (armhf) and Gen 2 (aarch64) VST 2.4 downloads |
+| **The VIP Collective** | [/vip-collective/](https://alchemistblake.github.io/vip-collective/) | Client-requested single-file community workspace: channel chat, playbooks, growth rewards, collabs and a member directory |
 
 ---
 
@@ -54,7 +57,9 @@ AlchemistBlake.github.io/
 │   ├── aethelgard/             # Single-file HTML5 RPG
 │   ├── as-cve/                 # Redirect page to /as-cve/ (former AS-CVE v3.0.0 path)
 │   └── super-crab/             # Single-file HTML5 twin-stick co-op campaign
-└── velvet-brokerage/           # The Velvet Brokerage: Deal Room v2.0.0 (single-file services page)
+├── velvet-brokerage/           # The Velvet Brokerage: Deal Room v2.0.0 (single-file services page)
+├── vespera/                    # Vespera: Convergence of Alchemistia (custom WebGL 2.0 action RPG, static bundle)
+└── vip-collective/             # The VIP Collective (client-requested single-file community workspace)
 ```
 
 ## Local Preview (Zero Build Step)
