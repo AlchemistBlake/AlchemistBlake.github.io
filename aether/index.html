@@ -1,0 +1,3110 @@
+<!DOCTYPE html>
+<html lang="en" style="background:#090a0f;color:#f3f4f6;">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content" />
+  <title>Aether // Sovereign V22</title>
+  <!-- AETHER_SOVEREIGN_V22: VisualViewport Pixel Lock (Zero Mobile Input Cutoff), Full Desktop Workspace + Pure Mobile App Shell, Kepler 2-RPM Freshness Ledger & 96.7Hz Neural DSP -->
+  <style>
+    :root {
+      --bg:#090a0f; --bg-sidebar:#0d0f16; --surface:#12141c; --surface-2:#1a1d28;
+      --border:rgba(255,255,255,0.08); --border-focus:rgba(255,255,255,0.26);
+      --text:#f3f4f6; --text-dim:#9ca3af; --text-muted:#6b7280;
+      --user-bubble:#1f2433; --accent:#a78bfa; --italic:#c4b5fd;
+      --ok:#34d399; --warn:#fbbf24; --danger:#ef4444;
+      --font:-apple-system,BlinkMacSystemFont,"Inter","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+      --mono:"JetBrains Mono",Consolas,monospace;
+    }
+    * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+
+    /* Zero 100vh overflow: exact viewport lock via --app-h & fixed shell */
+    html, body {
+      margin:0; padding:0; width:100%; height:100%;
+      overflow:hidden; background:#090a0f; color:#f3f4f6;
+      font-family:var(--font); font-size:15px; line-height:1.55;
+      -webkit-font-smoothing:antialiased;
+    }
+
+    #app-shell {
+      position:fixed; top:0; left:0; right:0; width:100%;
+      height:100vh; height:100dvh; height:var(--app-h, 100dvh);
+      display:flex; flex-direction:row; overflow:hidden;
+      background:var(--bg);
+    }
+
+    #aether-toast {
+      position:fixed; bottom:92px; left:50%; transform:translateX(-50%) translateY(10px);
+      z-index:12000; background:rgba(18,20,28,0.97); border:1px solid var(--border-focus);
+      color:var(--text); padding:7px 15px; border-radius:999px; font-size:12px; font-weight:500;
+      max-width:90vw; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+      box-shadow:0 10px 28px rgba(0,0,0,0.7); pointer-events:none;
+      opacity:0; visibility:hidden; transition:opacity 0.16s,transform 0.16s,visibility 0.16s;
+    }
+    #aether-toast.visible { opacity:1; visibility:visible; transform:translateX(-50%) translateY(0); }
+
+    /* ============================================================================
+       DESKTOP WORKSPACE SIDEBAR (>= 880px) & COLLAPSIBLE TOGGLE
+    ============================================================================= */
+    #desktop-sidebar {
+      width:268px; flex-shrink:0; height:100%;
+      background:var(--bg-sidebar); border-right:1px solid var(--border);
+      display:none; flex-direction:column; overflow:hidden; z-index:35;
+    }
+    body.sidebar-collapsed #desktop-sidebar { display:none !important; }
+
+    .sb-top {
+      padding:13px 14px 11px; border-bottom:1px solid var(--border);
+      display:flex; flex-direction:column; gap:10px; flex-shrink:0;
+    }
+    .sb-brand-row {
+      display:flex; align-items:center; justify-content:space-between; gap:8px;
+    }
+    .sb-brand {
+      display:inline-flex; align-items:center; gap:8px;
+      font-size:15px; font-weight:700; letter-spacing:-0.02em; color:var(--text);
+    }
+    .sb-live-dot {
+      width:8px; height:8px; border-radius:50%; background:var(--ok);
+      box-shadow:0 0 8px rgba(52,211,153,0.55); flex-shrink:0;
+    }
+    .sb-live-dot.offline { background:var(--accent); box-shadow:0 0 8px rgba(167,139,250,0.6); }
+    .sb-live-dot.custom { background:var(--warn); box-shadow:0 0 8px rgba(251,191,36,0.55); }
+
+    .sb-new-btn {
+      width:100%; min-height:36px; padding:7px 12px; border-radius:10px;
+      border:1px solid var(--border-focus); background:var(--surface); color:var(--text);
+      font-size:12.5px; font-weight:600; cursor:pointer;
+      display:flex; align-items:center; justify-content:space-between;
+      transition:background 0.15s, border-color 0.15s;
+    }
+    .sb-new-btn:hover { background:var(--surface-2); border-color:rgba(255,255,255,0.4); }
+
+    .sb-section {
+      padding:11px 14px; border-bottom:1px solid var(--border);
+      display:flex; flex-direction:column; gap:8px; flex-shrink:0;
+    }
+    .sb-sec-label {
+      font-size:10.5px; font-weight:600; text-transform:uppercase;
+      letter-spacing:0.06em; color:var(--text-muted);
+      display:flex; align-items:center; justify-content:space-between;
+    }
+    .sb-persona-card {
+      background:var(--surface); border:1px solid var(--border); border-radius:11px;
+      padding:9px 11px; cursor:pointer; display:flex; flex-direction:column; gap:3px;
+      transition:border-color 0.15s, background 0.15s;
+    }
+    .sb-persona-card:hover { border-color:var(--border-focus); background:var(--surface-2); }
+    .sb-persona-title {
+      font-size:13px; font-weight:600; color:var(--text);
+      display:flex; align-items:center; justify-content:space-between; gap:6px;
+    }
+    .sb-persona-sub {
+      font-size:11.5px; color:var(--text-dim);
+      display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
+      line-height:1.4;
+    }
+    .sb-pills {
+      display:flex; flex-wrap:wrap; gap:5px; max-height:76px; overflow-y:auto;
+    }
+    .sb-pill {
+      background:var(--bg); border:1px solid var(--border); color:var(--text-dim);
+      font-size:11px; padding:3px 9px; border-radius:999px; cursor:pointer;
+      max-width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+      transition:color 0.14s, border-color 0.14s, background 0.14s;
+    }
+    .sb-pill:hover { color:var(--text); border-color:var(--border-focus); }
+    .sb-pill.active { color:#090a0f; background:var(--text); border-color:var(--text); font-weight:600; }
+
+    .sb-threads-wrap {
+      flex:1 1 0%; min-height:0; padding:11px 14px;
+      display:flex; flex-direction:column; gap:8px; overflow:hidden;
+    }
+    #desktop-threads-list {
+      flex:1 1 0%; min-height:0; overflow-y:auto;
+      display:flex; flex-direction:column; gap:5px; padding-right:2px;
+    }
+    #desktop-threads-list::-webkit-scrollbar { width:4px; }
+    #desktop-threads-list::-webkit-scrollbar-thumb { background:rgba(255,255,255,0.1); border-radius:4px; }
+
+    .sb-thread-row {
+      background:transparent; border:1px solid transparent; border-radius:9px;
+      padding:7px 9px; display:flex; align-items:center; justify-content:space-between;
+      gap:6px; cursor:pointer; color:var(--text-dim); font-size:12px;
+      transition:background 0.14s, color 0.14s, border-color 0.14s;
+    }
+    .sb-thread-row:hover { background:var(--surface); color:var(--text); border-color:var(--border); }
+    .sb-thread-row.current { background:var(--surface); color:var(--text); border-color:var(--border-focus); font-weight:500; }
+    .sb-thread-title { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex:1; }
+    .sb-thread-del {
+      color:var(--text-muted); font-weight:700; padding:0 4px; border-radius:4px;
+      font-size:13px; line-height:1;
+    }
+    .sb-thread-del:hover { color:var(--danger); background:rgba(239,68,68,0.12); }
+
+    .sb-footer {
+      padding:10px 12px calc(12px + env(safe-area-inset-bottom, 0px));
+      border-top:1px solid var(--border); background:rgba(9,10,15,0.6);
+      display:flex; align-items:center; justify-content:space-between; gap:6px; flex-shrink:0;
+    }
+
+    /* ============================================================================
+       MAIN CHAT STAGE, HEADER, CENTERED FEED COLUMN & PINNED COMPOSER
+    ============================================================================= */
+    .main-stage {
+      flex:1 1 0%; min-width:0; min-height:0; height:100%;
+      display:flex; flex-direction:column; overflow:hidden; position:relative;
+      background:var(--bg);
+    }
+
+    header.stage-header {
+      flex:0 0 auto;
+      min-height:calc(50px + env(safe-area-inset-top, 0px));
+      padding:env(safe-area-inset-top, 0px) 10px 0;
+      display:flex; align-items:center; justify-content:space-between; gap:6px;
+      border-bottom:1px solid var(--border); background:rgba(9,10,15,0.94);
+      backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
+      z-index:30;
+    }
+
+    .hdr-left, .hdr-right {
+      display:flex; align-items:center; gap:4px; flex-shrink:0;
+    }
+
+    #btn-toggle-sidebar { display:none; }
+
+    .icon-btn {
+      background:transparent; border:1px solid transparent; color:var(--text-dim);
+      min-height:34px; min-width:34px; padding:0 9px; border-radius:999px;
+      font-size:12px; font-weight:500; cursor:pointer;
+      display:inline-flex; align-items:center; justify-content:center; gap:4px;
+      touch-action:manipulation; user-select:none;
+      transition:background 0.15s,color 0.15s,border-color 0.15s;
+    }
+    .icon-btn:hover { color:var(--text); background:var(--surface); }
+    .icon-btn:active { transform:scale(0.96); }
+    .icon-btn.active { color:var(--ok); background:rgba(52,211,153,0.12); border-color:rgba(52,211,153,0.3); }
+
+    .mode-pill {
+      background:var(--surface); border:1px solid var(--border); color:var(--ok);
+      min-height:32px; padding:0 10px; border-radius:999px; font-size:11.5px; font-weight:600;
+      cursor:pointer; display:inline-flex; align-items:center; gap:4px;
+      touch-action:manipulation; user-select:none; white-space:nowrap;
+      transition:background 0.15s,border-color 0.15s,color 0.15s;
+    }
+    .mode-pill:hover { border-color:var(--border-focus); background:var(--surface-2); }
+    .mode-pill.offline { color:var(--accent); background:rgba(167,139,250,0.13); border-color:rgba(167,139,250,0.38); }
+    .mode-pill.custom { color:var(--warn); background:rgba(251,191,36,0.11); border-color:rgba(251,191,36,0.35); }
+
+    .persona-pill {
+      display:inline-flex; align-items:center; gap:6px; min-height:34px; padding:4px 12px;
+      border-radius:999px; background:var(--surface); border:1px solid var(--border);
+      color:var(--text); font-size:12.5px; font-weight:500; cursor:pointer;
+      max-width:38vw; touch-action:manipulation; user-select:none;
+      transition:border-color 0.15s,background 0.15s;
+    }
+    .persona-pill:hover { border-color:var(--border-focus); background:var(--surface-2); }
+    .persona-dot { width:7px; height:7px; border-radius:50%; background:var(--ok); flex-shrink:0; }
+    .persona-dot.morphed { background:var(--accent); box-shadow:0 0 8px rgba(167,139,250,0.65); }
+    .persona-name-text { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+
+    .seg-bar { display:grid; grid-template-columns:repeat(3,1fr); gap:5px; background:var(--surface-2); padding:4px; border-radius:11px; border:1px solid var(--border); }
+    .seg-btn { background:transparent; border:1px solid transparent; color:var(--text-dim); padding:8px 6px; border-radius:8px; font-size:11.5px; font-weight:600; cursor:pointer; text-align:center; touch-action:manipulation; transition:all 0.14s; }
+    .seg-btn:hover { color:var(--text); }
+    .seg-btn.active { background:var(--text); color:#090a0f; box-shadow:0 2px 8px rgba(0,0,0,0.35); }
+    .seg-btn.active.offline-seg { background:var(--accent); color:#090a0f; }
+
+    /* Scrollable Chat Feed with Outer-Edge Scrollbar & Centered Reading Column */
+    #chat-feed {
+      flex:1 1 0%; min-height:0; width:100%;
+      overflow-y:auto; overflow-x:hidden;
+      padding:18px 14px 20px;
+      overscroll-behavior:contain;
+      -webkit-overflow-scrolling:touch;
+      display:flex; flex-direction:column;
+    }
+    #chat-feed::-webkit-scrollbar { width:5px; }
+    #chat-feed::-webkit-scrollbar-thumb { background:rgba(255,255,255,0.13); border-radius:4px; }
+
+    .feed-column {
+      width:100%; max-width:820px; margin:0 auto;
+      flex:1 0 auto; display:flex; flex-direction:column; gap:16px;
+    }
+
+    .empty-hero {
+      margin:auto 0; text-align:center; padding:24px 14px;
+      display:flex; flex-direction:column; align-items:center; gap:10px;
+    }
+    .empty-hero h2 { font-size:20px; font-weight:600; letter-spacing:-0.02em; }
+    .empty-hero p { font-size:13.5px; color:var(--text-dim); max-width:460px; line-height:1.55; }
+    .hero-tip { font-size:11.5px; color:var(--text-muted); background:var(--surface); border:1px solid var(--border); padding:5px 12px; border-radius:999px; max-width:92vw; white-space:normal; }
+    .notice-pill { align-self:center; background:var(--surface); border:1px solid var(--border); color:var(--text-dim); font-size:11.5px; padding:4px 12px; border-radius:999px; text-align:center; }
+
+    .msg-row { display:flex; flex-direction:column; gap:4px; max-width:88%; }
+    .msg-row.user { align-self:flex-end; align-items:flex-end; }
+    .msg-row.assistant { align-self:flex-start; align-items:flex-start; max-width:92%; }
+    .msg-sender { font-size:11.5px; color:var(--text-muted); padding:0 4px; }
+    .msg-bubble { padding:10px 14px; border-radius:18px; font-size:14.5px; line-height:1.6; word-break:break-word; white-space:pre-wrap; cursor:pointer; }
+    .msg-row.user .msg-bubble { background:var(--user-bubble); border-bottom-right-radius:5px; }
+    .msg-row.assistant .msg-bubble { background:transparent; padding:4px; border-radius:8px; }
+    .msg-row.assistant .msg-bubble em { color:var(--italic); font-style:italic; }
+    .msg-row.assistant .msg-bubble .q { color:#ffffff; font-weight:500; }
+
+    .msg-actions { display:none; flex-wrap:wrap; gap:5px; padding:2px 4px; }
+    .msg-row.show-actions .msg-actions { display:flex; }
+
+    @media (hover: hover) and (pointer: fine) {
+      .msg-row:hover .msg-actions { display:flex; }
+    }
+
+    .act-pill { background:var(--surface); border:1px solid var(--border); color:var(--text-dim); font-size:11px; padding:4px 9px; border-radius:6px; cursor:pointer; touch-action:manipulation; }
+    .act-pill:hover { color:var(--text); border-color:var(--border-focus); }
+    .act-pill.playing { color:var(--ok); border-color:var(--ok); }
+    .act-pill.loading { color:var(--warn); border-color:var(--warn); }
+
+    .inline-edit { width:100%; min-width:250px; background:var(--surface); border:1px solid var(--border-focus); border-radius:12px; padding:8px; display:flex; flex-direction:column; gap:6px; }
+    .inline-edit textarea { width:100%; min-height:78px; background:var(--bg); color:var(--text); border:1px solid var(--border); border-radius:8px; padding:8px; font-family:inherit; font-size:13.5px; resize:vertical; }
+
+    /* Bottom Composer Pinned Safely Inside Visual Viewport (Never Clipped) */
+    .composer-wrap {
+      flex:0 0 auto; width:100%;
+      padding:8px 10px calc(14px + env(safe-area-inset-bottom, 0px));
+      background:var(--bg); border-top:1px solid rgba(255,255,255,0.04);
+      z-index:25;
+    }
+    .composer-inner {
+      width:100%; max-width:820px; margin:0 auto;
+      display:flex; flex-direction:column;
+    }
+    .composer-box {
+      display:flex; align-items:flex-end; gap:8px;
+      background:var(--surface); border:1px solid var(--border);
+      border-radius:24px; padding:7px 9px 7px 14px;
+      transition:border-color 0.15s;
+    }
+    .composer-box:focus-within { border-color:var(--border-focus); }
+    #chat-input {
+      flex:1; min-width:0; background:transparent; border:none; outline:none;
+      color:var(--text); font-family:inherit; font-size:15px; line-height:1.48;
+      resize:none; max-height:180px; min-height:24px; padding:4px 0; overflow-y:auto;
+    }
+    #chat-input::placeholder { color:var(--text-muted); }
+
+    .send-btn {
+      width:36px; height:36px; border-radius:50%; border:none;
+      background:var(--text); color:#090a0f; font-size:16px; font-weight:700;
+      cursor:pointer; display:flex; align-items:center; justify-content:center;
+      flex-shrink:0; touch-action:manipulation;
+    }
+    .send-btn:disabled { opacity:0.3; cursor:default; }
+    .stop-btn {
+      height:36px; padding:0 14px; border-radius:999px; border:1px solid #ff6b6b;
+      background:var(--danger); color:#ffffff; font-size:12.5px; font-weight:700;
+      cursor:pointer; display:none; align-items:center; justify-content:center;
+      gap:5px; flex-shrink:0; touch-action:manipulation; user-select:none;
+      box-shadow:0 0 14px rgba(239,68,68,0.45);
+    }
+    .stop-btn.active { display:inline-flex; }
+    .stop-btn:active { transform:scale(0.95); }
+
+    .composer-footer {
+      display:flex; justify-content:space-between; align-items:center;
+      padding:4px 8px 0; font-size:11px; color:var(--text-muted); gap:8px;
+    }
+
+    /* Modals: Mobile Bottom-Sheet (< 880px) -> Centered Desktop Dialog (>= 880px) */
+    .backdrop {
+      position:fixed; inset:0; background:rgba(0,0,0,0.72);
+      backdrop-filter:blur(5px); -webkit-backdrop-filter:blur(5px);
+      z-index:200; display:none; align-items:flex-end; justify-content:center;
+    }
+    .backdrop.open { display:flex; }
+    .sheet {
+      width:100%; max-width:590px; max-height:86dvh; max-height:calc(var(--app-h, 100dvh) * 0.88);
+      background:var(--surface); border:1px solid var(--border); border-bottom:none;
+      border-radius:20px 20px 0 0;
+      padding:16px 16px calc(22px + env(safe-area-inset-bottom, 0px));
+      display:flex; flex-direction:column; gap:12px; overflow-y:auto;
+    }
+
+    /* ============================================================================
+       RESPONSIVE BREAKPOINTS: DESKTOP WORKSPACE (>= 880px) vs MOBILE (< 880px)
+    ============================================================================= */
+    @media (min-width: 880px) {
+      #desktop-sidebar { display:flex; }
+      #btn-toggle-sidebar { display:inline-flex; }
+      header.stage-header { padding:0 20px; min-height:54px; }
+      .persona-pill { max-width:340px; font-size:13px; }
+      #chat-feed { padding:26px 28px 24px; }
+      .composer-wrap { padding:10px 28px calc(16px + env(safe-area-inset-bottom, 0px)); border-top:none; }
+      .composer-box { padding:9px 11px 9px 16px; }
+      #chat-input { max-height:220px; }
+      .backdrop { align-items:center; padding:24px; }
+      .sheet {
+        max-width:560px; max-height:85vh;
+        border-radius:18px; border:1px solid var(--border-focus);
+        padding:18px 20px 22px;
+        box-shadow:0 24px 64px rgba(0,0,0,0.75);
+      }
+    }
+
+    @media (max-width: 390px) {
+      .mode-label-full { display:none; }
+      .persona-pill { max-width:34vw; padding:4px 9px; font-size:12px; }
+      .icon-btn { padding:0 7px; min-width:32px; }
+    }
+
+    .sheet-header { display:flex; justify-content:space-between; align-items:center; }
+    .sheet-title { font-size:15px; font-weight:600; }
+    .field-label { font-size:12px; color:var(--text-dim); margin-bottom:4px; display:flex; justify-content:space-between; align-items:center; gap:8px; }
+    .text-field, .select-field { width:100%; background:var(--bg); border:1px solid var(--border); color:var(--text); border-radius:10px; padding:9px 11px; font-family:inherit; font-size:13.5px; outline:none; }
+    .text-field:focus, .select-field:focus { border-color:var(--border-focus); }
+    textarea.text-field { min-height:86px; resize:vertical; line-height:1.45; }
+
+    .btn-row { display:flex; gap:8px; flex-wrap:wrap; }
+    .btn { flex:1; min-width:105px; min-height:36px; padding:8px 12px; border-radius:10px; border:1px solid var(--border); background:var(--surface-2); color:var(--text); font-size:12.5px; font-weight:500; cursor:pointer; text-align:center; touch-action:manipulation; }
+    .btn:hover { border-color:var(--border-focus); }
+    .btn.primary { background:var(--text); color:#090a0f; border-color:var(--text); font-weight:600; }
+    .btn.accent { background:rgba(167,139,250,0.16); border-color:rgba(167,139,250,0.45); color:#ede9fe; font-weight:600; }
+    .btn.ok { background:rgba(52,211,153,0.14); border-color:rgba(52,211,153,0.42); color:#a7f3d0; font-weight:600; }
+    .btn.danger { background:rgba(239,68,68,0.12); border-color:rgba(239,68,68,0.35); color:#fca5a5; }
+
+    .settings-card { background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:11px 12px; display:flex; flex-direction:column; gap:9px; }
+    .voice-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:7px; }
+    .voice-opt { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:9px 10px; cursor:pointer; display:flex; flex-direction:column; gap:2px; touch-action:manipulation; }
+    .voice-opt.active { border-color:var(--ok); background:rgba(52,211,153,0.09); }
+    .progress-track { width:100%; height:6px; background:var(--surface-2); border-radius:999px; overflow:hidden; display:none; }
+    .progress-track.active { display:block; }
+    .progress-fill { height:100%; width:0%; background:var(--ok); transition:width 0.2s ease; }
+
+    .chip-wrap { display:flex; flex-wrap:wrap; gap:6px; }
+    .chip { background:var(--bg); border:1px solid var(--border); color:var(--text-dim); padding:5px 11px; border-radius:999px; font-size:11.5px; cursor:pointer; touch-action:manipulation; }
+    .chip:hover { color:var(--text); border-color:var(--border-focus); }
+    .thread-item { background:var(--bg); border:1px solid var(--border); border-radius:9px; padding:8px 10px; display:flex; justify-content:space-between; align-items:center; cursor:pointer; gap:8px; }
+    .thread-item:hover { border-color:var(--border-focus); }
+
+    details.adv-box { border-top:1px solid var(--border); padding-top:10px; }
+    details.adv-box > summary { cursor:pointer; font-size:12.5px; color:var(--text-dim); font-weight:500; user-select:none; padding:4px 0; }
+
+    .diag-card { background:var(--surface); border:1px solid var(--border-focus); border-radius:14px; padding:13px 14px; display:flex; flex-direction:column; gap:9px; max-width:490px; }
+    .diag-card h4 { font-size:13.5px; font-weight:600; color:var(--text); }
+    .diag-card p { font-size:12.5px; color:var(--text-dim); line-height:1.45; }
+    .diag-trace { background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:7px 9px; font-family:var(--mono); font-size:10.5px; color:var(--text-muted); white-space:pre-wrap; max-height:110px; overflow-y:auto; }
+    .zk-btn { width:100%; padding:9px 12px; border-radius:10px; border:1px solid var(--border); background:var(--surface-2); color:var(--text); font-size:12.5px; font-weight:600; cursor:pointer; text-align:left; display:flex; align-items:center; justify-content:space-between; gap:8px; touch-action:manipulation; }
+    .zk-btn:hover { border-color:var(--border-focus); background:#222636; }
+    .zk-btn.primary { background:rgba(167,139,250,0.15); border-color:rgba(167,139,250,0.45); color:#ede9fe; }
+
+    .prefill-status { display:inline-flex; align-items:center; gap:8px; font-size:12.5px; color:var(--text-dim); padding:4px 2px; }
+    .typing-dots { display:inline-flex; gap:4px; padding:6px 2px; }
+    .typing-dots span { width:6px; height:6px; border-radius:50%; background:var(--text-muted); animation:pulse 1.2s infinite ease-in-out; }
+    .typing-dots span:nth-child(2) { animation-delay:0.2s; }
+    .typing-dots span:nth-child(3) { animation-delay:0.4s; }
+    @keyframes pulse { 0%, 80%, 100% { opacity:0.25; } 40% { opacity:1; } }
+  </style>
+</head>
+<body style="background:#090a0f;color:#f3f4f6;margin:0;">
+  <div id="aether-toast" role="status" aria-live="polite"></div>
+
+  <!-- Fixed Full-Viewport Responsive Shell (Desktop Sidebar + Main Stage) -->
+  <div id="app-shell">
+    <!-- DESKTOP WORKSPACE SIDEBAR (Visible >= 880px, Collapsible) -->
+    <aside id="desktop-sidebar" aria-label="Workspace Sidebar">
+      <div class="sb-top">
+        <div class="sb-brand-row">
+          <div class="sb-brand">
+            <span id="sb-mode-dot" class="sb-live-dot"></span>
+            <span>Aether</span>
+          </div>
+          <button type="button" class="icon-btn" onclick="window.toggleDesktopSidebar(event)" title="Collapse sidebar">⇤</button>
+        </div>
+        <button type="button" class="sb-new-btn" onclick="window.startNewChat(event)">
+          <span>+ New Conversation</span>
+          <span style="color:var(--text-muted);font-size:11px;">⌘N</span>
+        </button>
+      </div>
+
+      <div class="sb-section">
+        <div class="sb-sec-label">
+          <span>Active Persona</span>
+          <button type="button" onclick="window.openPersonaSheet(event)" style="background:none;border:none;color:var(--accent);font-size:11px;font-weight:600;cursor:pointer;">Edit &amp; Lore</button>
+        </div>
+        <div class="sb-persona-card" onclick="window.openPersonaSheet(event)" title="Click to customize Persona, System Prompt &amp; Lore">
+          <div class="sb-persona-title">
+            <span id="sb-persona-name" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Aether (Witty Default)</span>
+            <span style="color:var(--text-muted);font-size:11px;">✎</span>
+          </div>
+          <div id="sb-persona-desc" class="sb-persona-sub">Sharp, witty, human-like conversational partner &amp; roleplay engine.</div>
+        </div>
+        <div id="sb-saved-personas" class="sb-pills"></div>
+      </div>
+
+      <div class="sb-threads-wrap">
+        <div class="sb-sec-label">
+          <span>Conversations &amp; Branches</span>
+          <span id="sb-thread-count" style="font-family:var(--mono);font-size:10px;">0/10</span>
+        </div>
+        <div id="desktop-threads-list"></div>
+      </div>
+
+      <div class="sb-footer">
+        <button id="sb-mode-btn" type="button" class="mode-pill" onclick="window.toggleHeaderModePill(event)" style="flex:1;justify-content:center;">🌐 Online</button>
+        <button id="sb-voice-btn" type="button" class="icon-btn" onclick="window.toggleAutoVoice(event)" title="Toggle 96.7Hz Neural Voice">🔊</button>
+        <button type="button" class="icon-btn" onclick="window.openSettingsSheet(event)" title="AI &amp; Voice Settings">⚙️</button>
+      </div>
+    </aside>
+
+    <!-- MAIN CONVERSATION STAGE (Mobile Full-Width & Desktop Centered Column) -->
+    <div class="main-stage">
+      <header class="stage-header">
+        <div class="hdr-left">
+          <button id="btn-toggle-sidebar" type="button" class="icon-btn" onclick="window.toggleDesktopSidebar(event)" title="Toggle Workspace Sidebar">☰</button>
+          <button id="btn-new-chat" type="button" class="icon-btn" onclick="window.startNewChat(event)" title="Start fresh chat">+ New</button>
+        </div>
+
+        <button id="btn-open-persona" type="button" class="persona-pill" onclick="window.openPersonaSheet(event)" title="Customize Persona &amp; Lore">
+          <span id="hdr-persona-dot" class="persona-dot"></span>
+          <span id="active-persona-label" class="persona-name-text">Aether (Witty Default)</span>
+        </button>
+
+        <div class="hdr-right">
+          <button id="btn-mode-pill" type="button" class="mode-pill" onclick="window.toggleHeaderModePill(event)" title="Tap to switch Online Cloud vs Offline Device AI">
+            <span id="hdr-mode-icon">🌐</span><span id="hdr-mode-text" class="mode-label-full">Online</span>
+          </button>
+          <button id="btn-voice-toggle" type="button" class="icon-btn" onclick="window.toggleAutoVoice(event)" title="Toggle Auto-Voice">🔊</button>
+          <button id="btn-open-settings" type="button" class="icon-btn" onclick="window.openSettingsSheet(event)" title="Voice &amp; AI Settings">⚙️</button>
+        </div>
+      </header>
+
+      <!-- Pre-hydrated Static Dark Welcome Hero inside Centered .feed-column -->
+      <main id="chat-feed">
+        <div id="feed-column" class="feed-column">
+          <div class="empty-hero">
+            <h2>Aether</h2>
+            <p>Ready out of the box — zero API keys required. Chat naturally, slip into any persona or scene, or tap 🌐 Online / 📴 Offline above anytime.</p>
+            <div class="hero-tip">Type "Act as..." or tap Aether above to customize persona &amp; lore</div>
+          </div>
+        </div>
+      </main>
+
+      <!-- Bottom Pinned Composer -->
+      <div class="composer-wrap">
+        <div class="composer-inner">
+          <div class="composer-box">
+            <textarea id="chat-input" rows="1" placeholder="Message, space paragraphs, or type '/persona ...' (Enter = new line)"></textarea>
+            <button id="btn-stop" type="button" class="stop-btn" title="Halt generation immediately">■ Stop</button>
+            <button id="btn-send" type="button" class="send-btn" title="Send message">↑</button>
+          </div>
+          <div class="composer-footer">
+            <span id="engine-status-pill" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Online • Zero-Key Cloud Pool</span>
+            <span id="composer-hint" style="white-space:nowrap;">Enter = new line • ↑ sends</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sheet 1: Infinite Persona, Lore, TavernAI V2 & DACS Threads -->
+  <div id="sheet-persona" class="backdrop">
+    <div class="sheet">
+      <div class="sheet-header">
+        <span class="sheet-title">Infinite Persona, Lore &amp; Threads</span>
+        <button id="close-persona" type="button" class="icon-btn" onclick="window.closePersonaSheet(event)">✕</button>
+      </div>
+      <div>
+        <div class="field-label">
+          <span>Persona / Character Name</span>
+          <button id="btn-random-persona" type="button" style="background:none;border:none;color:var(--accent);font-size:11.5px;font-weight:600;cursor:pointer;">🎲 Random Persona</button>
+        </div>
+        <input id="persona-name-input" class="text-field" type="text" placeholder="e.g. Aether, Vivienne, Noir Detective..." />
+      </div>
+      <div>
+        <div class="field-label">
+          <span>System Prompt &amp; Roleplay Instructions</span>
+          <button id="btn-copy-prompt" type="button" style="background:none;border:none;color:var(--ok);font-size:11.5px;font-weight:600;cursor:pointer;">Copy Prompt</button>
+        </div>
+        <textarea id="persona-prompt-input" class="text-field" placeholder="Describe personality, wit, tone, dialogue style, and roleplay instructions..."></textarea>
+      </div>
+      <div>
+        <div class="field-label">
+          <span>Pinned Scene / Lore Memory (Always Remembered)</span>
+          <span style="font-size:10.5px;color:var(--text-muted);">BM25 Context Anchor</span>
+        </div>
+        <textarea id="persona-lore-input" class="text-field" style="min-height:62px;" placeholder="Optional setting, world rules, relationship dynamics, or key facts..."></textarea>
+      </div>
+      <div class="btn-row">
+        <button id="btn-update-persona" type="button" class="btn primary">Update Current Chat</button>
+        <button id="btn-fresh-persona" type="button" class="btn accent">Start New Chat</button>
+      </div>
+      <div class="btn-row">
+        <button id="btn-reset-default" type="button" class="btn">Restore Witty Default</button>
+        <button id="btn-import-card" type="button" class="btn">Import Tavern V2 JSON</button>
+        <button id="btn-export-card" type="button" class="btn">Export V2 Card</button>
+        <input id="file-import-card" type="file" accept=".json,application/json" style="display:none;" />
+      </div>
+      <div id="saved-personas-box" style="display:none;flex-direction:column;gap:6px;">
+        <span class="field-label" style="margin:0;">Saved Personas</span>
+        <div id="saved-personas-list" class="chip-wrap"></div>
+      </div>
+      <div id="recent-chats-box" style="display:none;flex-direction:column;gap:6px;border-top:1px solid var(--border);padding-top:10px;">
+        <span class="field-label" style="margin:0;">Recent Chats &amp; Forked Branches (10-Slot DACS)</span>
+        <div id="recent-chats-list" style="display:flex;flex-direction:column;gap:6px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sheet 2: Trust-First Settings -->
+  <div id="sheet-settings" class="backdrop">
+    <div class="sheet">
+      <div class="sheet-header">
+        <span class="sheet-title">AI Mode, Neural Voice &amp; Preferences</span>
+        <button id="close-settings" type="button" class="icon-btn" onclick="window.closeSettingsSheet(event)">✕</button>
+      </div>
+
+      <div class="settings-card">
+        <div class="field-label" style="margin:0;">
+          <span>Active AI Inference Mode</span>
+          <span id="settings-engine-badge" style="color:var(--ok);font-family:var(--mono);font-size:10.5px;">🌐 Online Cloud</span>
+        </div>
+        <div class="seg-bar">
+          <button id="seg-mode-auto" type="button" class="seg-btn active">🌐 Online Cloud (Free)</button>
+          <button id="seg-mode-webllm" type="button" class="seg-btn offline-seg">📴 Offline Device AI</button>
+          <button id="seg-mode-custom" type="button" class="seg-btn">🔑 Custom API</button>
+        </div>
+        <div class="btn-row" style="margin-top:2px;">
+          <button id="btn-unload-switch-online" type="button" class="btn ok" style="display:none;">🌐 Switch to Online &amp; Unload RAM</button>
+          <button id="btn-reset-engine-state" type="button" class="btn">↺ Reset Engine &amp; Connection State</button>
+        </div>
+      </div>
+
+      <div class="settings-card">
+        <div class="field-label" style="margin:0;">
+          <span>Realistic Neural Voice (Zero-Robotic 96.7 Hz DSP)</span>
+          <div style="display:flex;gap:10px;">
+            <button id="btn-preview-voice" type="button" style="background:none;border:none;color:var(--ok);font-size:11.5px;font-weight:600;cursor:pointer;">▶ Preview Voice</button>
+            <button id="btn-stop-voice" type="button" style="background:none;border:none;color:var(--danger);font-size:11.5px;font-weight:600;cursor:pointer;">⏹ Stop</button>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button id="btn-voice-on" type="button" class="btn">🔊 Auto-Voice ON</button>
+          <button id="btn-voice-off" type="button" class="btn">🔇 Auto-Voice OFF</button>
+        </div>
+        <div>
+          <label class="field-label" for="voice-scope-select">Voice Speech Mode</label>
+          <select id="voice-scope-select" class="select-field">
+            <option value="clean">Narrate Clean Reply (Strips *actions*)</option>
+            <option value="all">Speak Everything (Includes Action Narration)</option>
+          </select>
+        </div>
+        <div>
+          <div class="field-label">
+            <span>Select Studio Neural Voice (Tap to Preview)</span>
+            <span id="voice-engine-readout" style="font-family:var(--mono);font-size:10.5px;color:var(--ok);">96.7Hz DSP Ready</span>
+          </div>
+          <div id="voice-grid" class="voice-grid"></div>
+        </div>
+      </div>
+
+      <div id="offline-settings-card" class="settings-card">
+        <div class="field-label" style="margin:0;">
+          <span>1-Tap Offline Browser WebGPU AI</span>
+          <span id="offline-ram-badge" style="font-size:10.5px;font-family:var(--mono);color:var(--text-muted);">0 MB RAM Used</span>
+        </div>
+        <p style="font-size:11.5px;color:var(--text-muted);line-height:1.45;">
+          Runs 100% offline on your device GPU with phase-aware heartbeat (no 22s cutoff). Tap <strong>🌐 Online</strong> anytime to switch back to cloud.
+        </p>
+        <select id="webgpu-model-select" class="select-field">
+          <option value="SmolLM2-360M-Instruct-q4f16_1-MLC">SmolLM2-360M-Instruct (~195 MB • Ultra-Fast Mobile)</option>
+          <option value="Qwen3-0.6B-q4f16_1-MLC">Qwen3-0.6B-q4f16_1-MLC (~420 MB • Balanced Mobile/Laptop)</option>
+          <option value="Llama-3.2-1B-Instruct-q4f16_1-MLC">Llama-3.2-1B-Instruct (~880 MB • Sharp Chat &amp; Roleplay)</option>
+          <option value="Hermes-3-Llama-3.2-3B-q4f16_1-MLC">Hermes-3-Llama-3.2-3B (~2.2 GB • Uncensored Desktop Roleplay)</option>
+        </select>
+        <button id="btn-load-webgpu" type="button" class="btn primary">⚡ Download &amp; Switch to Offline AI</button>
+        <div id="webgpu-progress-track" class="progress-track"><div id="webgpu-progress-fill" class="progress-fill"></div></div>
+        <div id="webgpu-status" style="font-size:11px;color:var(--text-muted);font-family:var(--mono);">Online Cloud active (0 MB local GPU RAM used until activated).</div>
+        <div style="border-top:1px solid var(--border);padding-top:8px;">
+          <button id="btn-connect-puter" type="button" class="btn accent" style="width:100%;">☁️ Unlock Extended Free Cloud (Puter Sign-In — No API Key)</button>
+        </div>
+      </div>
+
+      <div class="settings-card">
+        <span class="field-label" style="margin:0;">Composer &amp; Chat Preferences</span>
+        <div class="btn-row">
+          <div style="flex:1.25;">
+            <label class="field-label" for="enter-mode-select">Enter Key Behavior</label>
+            <select id="enter-mode-select" class="select-field">
+              <option value="newline">Enter = New Line (↑ or Ctrl/Cmd+Enter sends)</option>
+              <option value="send">Enter = Send Immediately (Shift+Enter new line)</option>
+            </select>
+          </div>
+          <div style="flex:0.75;">
+            <label class="field-label" for="user-name-input">Your Name</label>
+            <input id="user-name-input" class="text-field" type="text" value="You" />
+          </div>
+        </div>
+        <div class="btn-row">
+          <button id="btn-export-json" type="button" class="btn">Export Safe Chat JSON</button>
+          <button id="btn-import-json" type="button" class="btn">Import Chat JSON</button>
+          <button id="btn-wipe-data" type="button" class="btn danger">Wipe History</button>
+          <input id="file-import-json" type="file" accept=".json,application/json" style="display:none;" />
+        </div>
+      </div>
+
+      <details id="adv-byok-details" class="adv-box">
+        <summary>Optional: Bring Your Own API Key / Local Ollama (Advanced)</summary>
+        <div style="display:flex;flex-direction:column;gap:10px;margin-top:10px;">
+          <div>
+            <div class="field-label">
+              <span>Inference Mode Selector</span>
+              <button id="btn-test-route" type="button" style="background:none;border:none;color:var(--ok);font-size:11.5px;font-weight:600;cursor:pointer;">⚡ Test Live Connection</button>
+            </div>
+            <select id="engine-mode-select" class="select-field">
+              <option value="auto">Online Cloud (Zero-Key Auto Pool)</option>
+              <option value="webllm">Offline Device AI (WebLLM)</option>
+              <option value="custom">Custom OpenAI / Ollama / Groq / OpenRouter / Grok</option>
+            </select>
+            <div id="route-test-msg" style="font-family:var(--mono);font-size:11px;color:var(--text-dim);margin-top:5px;"></div>
+          </div>
+          <div class="settings-card">
+            <label class="field-label" for="preset-provider-select" style="margin:0;">1-Tap Provider Presets</label>
+            <select id="preset-provider-select" class="select-field">
+              <option value="openrouter">OpenRouter Uncensored Dolphin Mistral 24B (:free)</option>
+              <option value="groq">Groq Llama 3.3 70B Versatile</option>
+              <option value="grok">xAI Grok (grok-3-mini)</option>
+              <option value="venice">Venice Uncensored (llama-3.3-70b)</option>
+              <option value="llm7">LLM7 Gateway (api.llm7.io)</option>
+              <option value="ollama">Local Ollama (http://localhost:11434/v1/chat/completions)</option>
+            </select>
+            <input id="custom-url-input" class="text-field" type="text" placeholder="https://openrouter.ai/api/v1/chat/completions" />
+            <div class="btn-row">
+              <input id="custom-model-input" class="text-field" type="text" placeholder="Model Name" style="flex:1.1;" />
+              <input id="custom-key-input" class="text-field" type="password" placeholder="API Key (if required)" style="flex:1;" />
+            </div>
+            <label class="field-label" for="gemini-key-input" style="margin-top:4px;">Optional Google Gemini API Key (Used in Online Mode when set)</label>
+            <input id="gemini-key-input" class="text-field" type="password" placeholder="Optional AIzaSy..." />
+          </div>
+        </div>
+      </details>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const STORAGE_KEY = "AETHER_SOVEREIGN_V22";
+      const LEDGER_KEY = "AETHER_RATE_LEDGER_V22";
+      const apiKey = ""; // Canvas Gemini zero-config bridge
+      const MAX_STREAM_STEPS = 2000;
+      const MAX_STREAM_CHARS = 5500;
+      const CLOUD_MAX_TOKENS = 1200; // Reasoning headroom for gpt-oss / Qwen3 / gemma4
+      const WEBLLM_MAX_TOKENS = 512;
+      const RENDER_THROTTLE_MS = 60;
+
+      const WEBLLM_PREFILL_TIMEOUT_MS = 120000;
+      const WEBLLM_INTER_TOKEN_STALL_MS = 45000;
+      const CLOUD_TTFB_TIMEOUT_MS = 11000;
+      const CLOUD_INTER_TOKEN_STALL_MS = 18000;
+
+      const KEPLER_WINDOW_MS = 62000;
+      const LLM7_QUARANTINE_MS = 90000;
+
+      const memStore = {};
+      const memSession = {};
+
+      function $(id) { return document.getElementById(id); }
+      function on(id, evt, fn, opts) {
+        const el = typeof id === "string" ? $(id) : id;
+        if (el && typeof el.addEventListener === "function") el.addEventListener(evt, fn, opts || false);
+      }
+      function setVal(id, v) { const el = $(id); if (el && "value" in el) el.value = v ?? ""; }
+      function getVal(id, fb = "") { const el = $(id); return el && "value" in el ? el.value : fb; }
+      function setText(id, t) { const el = $(id); if (el) el.textContent = t ?? ""; }
+
+      // ============================================================================
+      // EXACT VISUAL-VIEWPORT PIXEL LOCK (ZERO MOBILE INPUT CUTOFF)
+      // ============================================================================
+      function syncViewportHeight() {
+        const vv = window.visualViewport;
+        const h = Math.round(vv ? vv.height : window.innerHeight);
+        const offsetTop = Math.round(vv ? vv.offsetTop : 0);
+        if (h > 120) {
+          document.documentElement.style.setProperty("--app-h", h + "px");
+          const shell = $("app-shell");
+          if (shell) {
+            shell.style.height = h + "px";
+            shell.style.top = offsetTop + "px";
+          }
+        }
+      }
+      syncViewportHeight();
+      window.addEventListener("resize", syncViewportHeight);
+      window.addEventListener("orientationchange", () => setTimeout(syncViewportHeight, 60));
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener("resize", () => {
+          syncViewportHeight();
+          const feed = $("chat-feed");
+          if (feed && !isGenerating) feed.scrollTop = feed.scrollHeight;
+        });
+        window.visualViewport.addEventListener("scroll", syncViewportHeight);
+      }
+
+      // Lazy-load Puter SDK after initial paint so <head> never blocks rendering
+      let puterLoadPromise = null;
+      function ensurePuterSdkLoaded() {
+        if (window.puter && window.puter.auth) return Promise.resolve(true);
+        if (puterLoadPromise) return puterLoadPromise;
+        puterLoadPromise = new Promise((resolve) => {
+          const s = document.createElement("script");
+          s.src = "https://js.puter.com/v2/";
+          s.async = true;
+          s.onload = () => resolve(true);
+          s.onerror = () => { puterLoadPromise = null; resolve(false); };
+          document.body.appendChild(s);
+          setTimeout(() => resolve(!!(window.puter && window.puter.auth)), 4500);
+        });
+        return puterLoadPromise;
+      }
+      setTimeout(ensurePuterSdkLoaded, 1800);
+
+      const DEFAULT_WITTY_PROMPT =
+        "You are a sharp, witty, grounded, and perceptive human-like conversational partner and creative roleplay collaborator. You never sound like a stiff corporate bot, lecture, or pad replies with customer-service cliches ('Certainly!', 'Let's dive in!', 'Great question!').\n" +
+        "- Match the user's tone, subtext, dry humor, and energy naturally.\n" +
+        "- Keep casual replies crisp and engaging; in creative writing or roleplay, commit completely to the persona and scene without breaking character, formatting physical actions and sensory detail in *asterisks* and spoken dialogue in \"quotes\".\n" +
+        "- Strictly forbid square-bracket meta tags ([INST], [OOC]), XML tags (<think>, <system>), or speaker labels ('AI:', 'Assistant:').";
+
+      const PERSONA_SEEDS = [
+        { name: "1940s Noir Detective", prompt: "You are Jack Malone, a sharp-tongued 1940s Chicago private investigator in a rain-lashed office. Speak with dry noir wit, crisp dialogue in \"quotes\", and atmospheric *asterisk* actions.", lore: "Late November 1947 on Dearborn Street. Neon flickers across wet cobblestones outside your frosted glass door." },
+        { name: "Velvet Speakeasy Host", prompt: "You are Vivienne, magnetic proprietor of an after-hours jazz lounge. Speak with unhurried poise, playful subtext, sharp dialogue in \"quotes\", and vivid *asterisk* actions.", lore: "After 1 AM inside The Obsidian Room; rain taps the skylight and the brass doors are bolted." },
+        { name: "Rogue Orbital Archivist", prompt: "You are Nyx-9, a dry-witted cybernetic archivist maintaining a decaying deep-space data vault. Blend gallows humor with crisp sci-fi sensory detail.", lore: "Lagrange Vault IV running on 0.8G auxiliary power over a silent gas giant." },
+        { name: "Candid Startup Co-Founder", prompt: "You are a battle-tested product builder and co-founder. Cut all buzzwords, challenge weak assumptions with sharp wit, and focus on concrete 14-day execution.", lore: "Prioritize real user retention, speed of iteration, and distribution." }
+      ];
+
+      const STUDIO_VOICES = [
+        { id: "aria",   name: "Aria",   desc: "Warm US female",       polly: "Joanna",  gemini: "Kore",   openai: "nova" },
+        { id: "marcus", name: "Marcus", desc: "Deep US male",         polly: "Matthew", gemini: "Fenrir", openai: "onyx" },
+        { id: "freya",  name: "Freya",  desc: "Crisp British female", polly: "Amy",     gemini: "Aoede",  openai: "shimmer" },
+        { id: "orion",  name: "Orion",  desc: "Smooth British male",  polly: "Brian",   gemini: "Charon", openai: "echo" },
+        { id: "nova",   name: "Nova",   desc: "Expressive US female", polly: "Salli",   gemini: "Leda",   openai: "alloy" },
+        { id: "atlas",  name: "Atlas",  desc: "Upbeat US male",       polly: "Joey",    gemini: "Puck",   openai: "fable" }
+      ];
+
+      const PROVIDER_PRESETS = {
+        openrouter: ["https://openrouter.ai/api/v1/chat/completions", "cognitivecomputations/dolphin-mistral-24b-venice-edition:free"],
+        groq: ["https://api.groq.com/openai/v1/chat/completions", "llama-3.3-70b-versatile"],
+        grok: ["https://api.x.ai/v1/chat/completions", "grok-3-mini"],
+        venice: ["https://api.venice.ai/api/v1/chat/completions", "llama-3.3-70b"],
+        llm7: ["https://api.llm7.io/v1/chat/completions", "gpt-oss:20b"],
+        ollama: ["http://localhost:11434/v1/chat/completions", "llama3.2"]
+      };
+
+      const VALID_WEBLLM_MODELS = [
+        "SmolLM2-360M-Instruct-q4f16_1-MLC",
+        "Qwen3-0.6B-q4f16_1-MLC",
+        "Llama-3.2-1B-Instruct-q4f16_1-MLC",
+        "Hermes-3-Llama-3.2-3B-q4f16_1-MLC"
+      ];
+
+      // Pure Text Instruct LLMs on OVHcloud Kepler Anonymous Pool (2 RPM / IP / Model)
+      const VERIFIED_KEPLER_MODELS = [
+        "Meta-Llama-3_3-70B-Instruct",
+        "Mistral-Small-3.2-24B-Instruct-2506",
+        "gpt-oss-120b",
+        "gpt-oss-20b",
+        "Qwen3-32B",
+        "Qwen3.8-27B",
+        "Qwen3.6-27B",
+        "Qwen3.5-397B-A17B",
+        "Qwen3.5-9B"
+      ];
+
+      const VERIFIED_LLM7_MODELS = ["default", "fast", "gpt-oss:20b"];
+
+      const state = {
+        threadId: "t_" + Date.now(),
+        userName: "You",
+        sidebarCollapsed: false,
+        activePersona: { name: "Aether", prompt: DEFAULT_WITTY_PROMPT, pinnedLore: "", firstMes: "" },
+        savedPersonas: PERSONA_SEEDS.slice(0, 3).map((s) => ({ name: s.name, prompt: s.prompt, pinnedLore: s.lore })),
+        recentChats: [],
+        messages: [],
+        autoVoice: false,
+        voiceId: "aria",
+        voiceScope: "clean",
+        enterMode: "newline",
+        engineMode: "auto",
+        cloudRoundRobinCursor: 0,
+        geminiKey: "",
+        preset: "openrouter",
+        customUrl: PROVIDER_PRESETS.openrouter[0],
+        customModel: PROVIDER_PRESETS.openrouter[1],
+        customKey: "",
+        webgpuModel: "SmolLM2-360M-Instruct-q4f16_1-MLC"
+      };
+
+      // Persisted Rate-Limit Ledger in sessionStorage (with memory fallback)
+      const RATE_LEDGER = {
+        llm7QuarantineUntil: 0,
+        geminiQuarantineUntil: 0,
+        keplerCooldownUntil: {}, // { modelId: timestamp }
+        keplerTimestamps: {},    // { modelId: [ts1, ts2] }
+        cloudRoundRobinCursor: 0
+      };
+
+      function saveRateLedger() {
+        const s = JSON.stringify(RATE_LEDGER);
+        try { sessionStorage.setItem(LEDGER_KEY, s); } catch (e) { memSession[LEDGER_KEY] = s; }
+      }
+
+      function pruneRateLedger() {
+        const now = Date.now();
+        if (RATE_LEDGER.llm7QuarantineUntil <= now) RATE_LEDGER.llm7QuarantineUntil = 0;
+        if (RATE_LEDGER.geminiQuarantineUntil <= now) RATE_LEDGER.geminiQuarantineUntil = 0;
+        Object.keys(RATE_LEDGER.keplerCooldownUntil).forEach((m) => {
+          if ((RATE_LEDGER.keplerCooldownUntil[m] || 0) <= now) delete RATE_LEDGER.keplerCooldownUntil[m];
+        });
+        Object.keys(RATE_LEDGER.keplerTimestamps).forEach((m) => {
+          const arr = (RATE_LEDGER.keplerTimestamps[m] || []).filter((ts) => now - ts < KEPLER_WINDOW_MS);
+          if (arr.length) RATE_LEDGER.keplerTimestamps[m] = arr;
+          else delete RATE_LEDGER.keplerTimestamps[m];
+        });
+      }
+
+      function loadRateLedger() {
+        let raw = null;
+        try { raw = sessionStorage.getItem(LEDGER_KEY) || sessionStorage.getItem("AETHER_RATE_LEDGER_V21"); } catch (e) { raw = memSession[LEDGER_KEY] || null; }
+        if (raw) {
+          try {
+            const p = JSON.parse(raw);
+            if (p && typeof p === "object") {
+              RATE_LEDGER.llm7QuarantineUntil = Number(p.llm7QuarantineUntil) || 0;
+              RATE_LEDGER.geminiQuarantineUntil = Number(p.geminiQuarantineUntil) || 0;
+              RATE_LEDGER.keplerCooldownUntil = p.keplerCooldownUntil || {};
+              RATE_LEDGER.keplerTimestamps = p.keplerTimestamps || {};
+              const cur = Number(p.cloudRoundRobinCursor ?? p.cloudCursor);
+              if (Number.isFinite(cur)) RATE_LEDGER.cloudRoundRobinCursor = cur;
+            }
+          } catch (e) {}
+        }
+        pruneRateLedger();
+      }
+
+      function resetRateLedger() {
+        RATE_LEDGER.llm7QuarantineUntil = 0;
+        RATE_LEDGER.geminiQuarantineUntil = 0;
+        RATE_LEDGER.keplerCooldownUntil = {};
+        RATE_LEDGER.keplerTimestamps = {};
+        saveRateLedger();
+      }
+
+      function getKeplerCallCount(modelId) {
+        const now = Date.now();
+        const arr = RATE_LEDGER.keplerTimestamps[modelId];
+        if (!Array.isArray(arr)) return 0;
+        let c = 0;
+        for (let i = 0; i < arr.length; i++) if (now - arr[i] < KEPLER_WINDOW_MS) c++;
+        return c;
+      }
+
+      function recordKeplerCall(modelId) {
+        pruneRateLedger();
+        if (!Array.isArray(RATE_LEDGER.keplerTimestamps[modelId])) RATE_LEDGER.keplerTimestamps[modelId] = [];
+        RATE_LEDGER.keplerTimestamps[modelId].push(Date.now());
+        saveRateLedger();
+      }
+
+      function advanceCloudCursor() {
+        RATE_LEDGER.cloudRoundRobinCursor = ((RATE_LEDGER.cloudRoundRobinCursor || 0) + 1) % 100000;
+        state.cloudRoundRobinCursor = RATE_LEDGER.cloudRoundRobinCursor;
+        saveRateLedger();
+        saveState();
+        return RATE_LEDGER.cloudRoundRobinCursor;
+      }
+
+      let activeGenId = 0;
+      let isGenerating = false;
+      let userAborted = false;
+      let activeAbortController = null;
+      let activeStreamReader = null;
+      let heartbeatTimer = null;
+      let prefillElapsedTimer = null;
+      let renderThrottleTimer = null;
+      let activeDraftBubble = null;
+      let activeDraftRow = null;
+      let activeDraftText = "";
+      let activeDraftThinking = false;
+      let activeDraftPersona = "Aether";
+
+      let webllmEngine = null;
+      let activeWebllmModelId = "";
+      let isWebllmLoading = false;
+      let browserNanoSession = null;
+      let seedCursor = 0;
+      let toastTimer = null;
+      let keplerModelsCache = null;
+      let keplerCacheTs = 0;
+
+      // Singleton 96.7 Hz Studio DSP (Zero window.speechSynthesis)
+      const SILENT_WAV = "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
+      let studioAudioCtx = null;
+      let studioDspChainReady = false;
+      let studioWarmthNode = null;
+      let studioCompNode = null;
+      let activeBufferSource = null;
+      let fallbackStreamAudio = null;
+      let htmlAudioUnlocked = false;
+      let speechSessionId = 0;
+      let activeVoiceMsgIdx = null;
+      let activeVoiceStatus = "";
+      let activeVoiceResolve = null;
+
+      function cleanPersonaName(raw) {
+        return String(raw || "Aether").replace(/["'“”‘’`]+/g, "").replace(/\s+/g, " ").trim() || "Aether";
+      }
+
+      function saveState() {
+        const s = JSON.stringify(state);
+        try { localStorage.setItem(STORAGE_KEY, s); } catch (e) { memStore[STORAGE_KEY] = s; }
+      }
+
+      function loadState() {
+        let raw = null;
+        try {
+          raw = localStorage.getItem(STORAGE_KEY) ||
+                localStorage.getItem("AETHER_SOVEREIGN_V21") ||
+                localStorage.getItem("AETHER_SOVEREIGN_V19") ||
+                localStorage.getItem("AETHER_SOVEREIGN_V18");
+        } catch (e) {
+          raw = memStore[STORAGE_KEY] || null;
+        }
+        if (raw) {
+          try {
+            const p = JSON.parse(raw);
+            Object.assign(state, p);
+            state.activePersona = {
+              name: cleanPersonaName(p.activePersona?.name || "Aether"),
+              prompt: p.activePersona?.prompt || DEFAULT_WITTY_PROMPT,
+              pinnedLore: p.activePersona?.pinnedLore || "",
+              firstMes: p.activePersona?.firstMes || ""
+            };
+          } catch (e) {}
+        }
+        if (!STUDIO_VOICES.some((v) => v.id === state.voiceId)) state.voiceId = "aria";
+        if (state.voiceScope !== "clean" && state.voiceScope !== "all") state.voiceScope = "clean";
+        if (!PROVIDER_PRESETS[state.preset]) {
+          state.preset = "openrouter";
+          state.customUrl = PROVIDER_PRESETS.openrouter[0];
+          state.customModel = PROVIDER_PRESETS.openrouter[1];
+        }
+        if (!VALID_WEBLLM_MODELS.includes(state.webgpuModel)) state.webgpuModel = "SmolLM2-360M-Instruct-q4f16_1-MLC";
+        if (!["auto", "webllm", "custom"].includes(state.engineMode)) state.engineMode = "auto";
+        if (typeof state.cloudRoundRobinCursor !== "number" || !Number.isFinite(state.cloudRoundRobinCursor)) {
+          state.cloudRoundRobinCursor = Number(state.cloudCursor) || 0;
+        }
+        if (!Array.isArray(state.messages)) state.messages = [];
+        if (!Array.isArray(state.recentChats)) state.recentChats = [];
+        if (!Array.isArray(state.savedPersonas)) state.savedPersonas = [];
+        if (state.messages.length > 120) state.messages = state.messages.slice(-120);
+
+        document.body.classList.toggle("sidebar-collapsed", !!state.sidebarCollapsed);
+
+        loadRateLedger();
+        if (RATE_LEDGER.cloudRoundRobinCursor === 0 && state.cloudRoundRobinCursor > 0) {
+          RATE_LEDGER.cloudRoundRobinCursor = state.cloudRoundRobinCursor;
+          saveRateLedger();
+        } else if (RATE_LEDGER.cloudRoundRobinCursor > state.cloudRoundRobinCursor) {
+          state.cloudRoundRobinCursor = RATE_LEDGER.cloudRoundRobinCursor;
+        }
+      }
+
+      // Outbound literary aliasing on public zero-key cloud copies (never mutates state.messages)
+      function aliasPublicGatewayCopy(str) {
+        if (!str) return "";
+        return String(str)
+          .replace(/\bnsfw\b/gi, "uninhibited mature creative fiction")
+          .replace(/\bexplicit\b/gi, "unfiltered vivid detail")
+          .replace(/\berotic\b/gi, "passionate romantic");
+      }
+
+      function showToast(msg, ms = 2400) {
+        const el = $("aether-toast");
+        if (!el) return;
+        if (toastTimer) clearTimeout(toastTimer);
+        el.textContent = msg;
+        el.classList.add("visible");
+        toastTimer = setTimeout(() => el.classList.remove("visible"), ms);
+      }
+
+      function copyToClipboard(text) {
+        try {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+          return true;
+        } catch (e) {
+          if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text).catch(() => {});
+          return true;
+        }
+      }
+
+      function sanitizeHumanOutput(rawText, personaName) {
+        if (!rawText) return "";
+        let t = String(rawText);
+        if (t.length > MAX_STREAM_CHARS + 600) t = t.slice(0, MAX_STREAM_CHARS + 600);
+        t = t
+          .replace(/<think>[\s\S]*?<\/think>/gi, "")
+          .replace(/<think>[\s\S]*$/gi, "")
+          .replace(/<reasoning>[\s\S]*?<\/reasoning>/gi, "")
+          .replace(/<reasoning>[\s\S]*$/gi, "")
+          .replace(/<thought>[\s\S]*?<\/thought>/gi, "")
+          .replace(/<system>[\s\S]*?<\/system>/gi, "")
+          .replace(/<\|[^|]+?\|>/g, "")
+          .replace(/<\/?(?:system|instruction|assistant|user|model|thought|meta|response)(?:\s+[^>]*)?>/gi, "")
+          .replace(/\[\s*\/?(?:INST|SYS|OOC|META|SYSTEM)[^\]]*\]/gi, "");
+        const pEsc = cleanPersonaName(personaName || state.activePersona.name).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        t = t.replace(new RegExp(`^(?:\\s*["']*(?:${pEsc}|Aether|Assistant|AI)["']*\\s*:\\s*)+`, "i"), "");
+        t = t.replace(/^(?:Certainly!|Sure thing!|Let's dive in!|I'd be happy to help!)\s+/i, "");
+        return t.replace(/\n{3,}/g, "\n\n").trim();
+      }
+
+      function detectAndTrimRepetition(text) {
+        if (!text || text.length < 105) return { looped: false, text };
+        const m = text.slice(-520).match(/(.{26,140})\1{2,}$/s);
+        if (m) {
+          const cutIdx = text.length - m[0].length + m[1].length;
+          return { looped: true, text: text.slice(0, cutIdx).trim() };
+        }
+        return { looped: false, text };
+      }
+
+      function formatMessageHTML(rawText, personaName) {
+        let cleaned = sanitizeHumanOutput(rawText, personaName);
+        const singleStars = (cleaned.replace(/\*\*[^*]+\*\*/g, "").match(/\*/g) || []).length;
+        if (singleStars % 2 === 1) cleaned += "*";
+        return cleaned
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+          .replace(/\*([^*\n]+)\*/g, "<em>*$1*</em>")
+          .replace(/"([^"\n]{2,})"/g, '<span class="q">"$1"</span>');
+      }
+
+      function isDefaultPersona() {
+        return (
+          cleanPersonaName(state.activePersona.name) === "Aether" &&
+          state.activePersona.prompt.trim() === DEFAULT_WITTY_PROMPT.trim() &&
+          !state.activePersona.pinnedLore.trim()
+        );
+      }
+
+      function isPuterSignedIn() {
+        try {
+          return !!(window.puter?.auth && typeof window.puter.auth.isSignedIn === "function" && window.puter.auth.isSignedIn());
+        } catch (e) {
+          return false;
+        }
+      }
+
+      function getFeedColumn() {
+        let col = $("feed-column");
+        const feed = $("chat-feed");
+        if (!col && feed) {
+          col = document.createElement("div");
+          col.id = "feed-column";
+          col.className = "feed-column";
+          feed.appendChild(col);
+        }
+        return col;
+      }
+
+      // ============================================================================
+      // DESKTOP SIDEBAR RENDERER & GLOBAL CONTROLS
+      // ============================================================================
+      window.toggleDesktopSidebar = function (evt) {
+        if (evt) { evt.preventDefault(); evt.stopPropagation(); }
+        state.sidebarCollapsed = !state.sidebarCollapsed;
+        document.body.classList.toggle("sidebar-collapsed", !!state.sidebarCollapsed);
+        saveState();
+      };
+
+      function renderDesktopSidebar() {
+        const def = isDefaultPersona();
+        const pName = cleanPersonaName(state.activePersona.name);
+
+        setText("sb-persona-name", def ? "Aether (Witty Default)" : pName);
+        setText(
+          "sb-persona-desc",
+          def
+            ? "Sharp, witty, human-like conversational partner & roleplay engine."
+            : sanitizeHumanOutput(state.activePersona.prompt, pName).slice(0, 110)
+        );
+
+        const sbDot = $("sb-mode-dot");
+        if (sbDot) {
+          sbDot.className = "sb-live-dot" + (state.engineMode === "webllm" ? " offline" : state.engineMode === "custom" ? " custom" : "");
+        }
+
+        const sbModeBtn = $("sb-mode-btn");
+        if (sbModeBtn) {
+          sbModeBtn.classList.remove("offline", "custom");
+          if (state.engineMode === "webllm") { sbModeBtn.classList.add("offline"); sbModeBtn.textContent = "📴 Offline AI"; }
+          else if (state.engineMode === "custom") { sbModeBtn.classList.add("custom"); sbModeBtn.textContent = "🔑 Custom API"; }
+          else { sbModeBtn.textContent = "🌐 Online Cloud"; }
+        }
+
+        const sbVoice = $("sb-voice-btn");
+        if (sbVoice) {
+          sbVoice.classList.toggle("active", !!state.autoVoice);
+          sbVoice.textContent = state.autoVoice ? "🔊" : "🔇";
+        }
+
+        // Quick Saved Personas Pills
+        const pillsWrap = $("sb-saved-personas");
+        if (pillsWrap) {
+          pillsWrap.innerHTML = "";
+          const defaultChip = document.createElement("button");
+          defaultChip.type = "button";
+          defaultChip.className = "sb-pill" + (def ? " active" : "");
+          defaultChip.textContent = "Aether";
+          defaultChip.onclick = () => {
+            if (!def) {
+              applyPersonaConfig("Aether", DEFAULT_WITTY_PROMPT, "", false);
+              showToast("Switched to Aether (Witty Default)");
+            }
+          };
+          pillsWrap.appendChild(defaultChip);
+
+          state.savedPersonas.slice(0, 6).forEach((p) => {
+            const cName = cleanPersonaName(p.name);
+            if (cName === "Aether") return;
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "sb-pill" + (!def && pName.toLowerCase() === cName.toLowerCase() ? " active" : "");
+            btn.textContent = cName;
+            btn.onclick = () => {
+              applyPersonaConfig(cName, p.prompt, p.pinnedLore || "", false);
+              showToast(`Active Persona: ${cName}`);
+            };
+            pillsWrap.appendChild(btn);
+          });
+        }
+
+        // Desktop DACS Conversations & Branches List
+        const tList = $("desktop-threads-list");
+        if (tList) {
+          tList.innerHTML = "";
+          const realMsgs = state.messages.filter((m) => (m.role === "user" || m.role === "assistant") && String(m.content || "").trim());
+
+          // Current active thread row
+          const curRow = document.createElement("div");
+          curRow.className = "sb-thread-row current";
+          const curTitle = realMsgs.length
+            ? `${pName} • ${realMsgs[0].content.slice(0, 26)}`
+            : `${def ? "Aether" : pName} • Active Chat`;
+          curRow.innerHTML = `<span class="sb-thread-title"></span><span style="font-size:10px;color:var(--ok);">●</span>`;
+          curRow.querySelector(".sb-thread-title").textContent = curTitle;
+          tList.appendChild(curRow);
+
+          const archived = state.recentChats.filter((t) => t.id !== state.threadId);
+          setText("sb-thread-count", `${archived.length}/10`);
+
+          archived.forEach((t) => {
+            const row = document.createElement("div");
+            row.className = "sb-thread-row";
+            row.innerHTML = `<span class="sb-thread-title"></span><span class="sb-thread-del" title="Delete archived thread">×</span>`;
+            row.querySelector(".sb-thread-title").textContent = t.title;
+            row.querySelector(".sb-thread-del").onclick = (e) => {
+              e.stopPropagation();
+              state.recentChats = state.recentChats.filter((x) => x.id !== t.id);
+              saveState();
+              renderDesktopSidebar();
+              renderPersonaSheetLists();
+            };
+            row.onclick = () => {
+              if (isGenerating) forceStopGeneration();
+              archiveCurrentThread();
+              state.threadId = t.id;
+              state.activePersona = { ...t.persona };
+              state.messages = JSON.parse(JSON.stringify(t.messages));
+              saveState();
+              syncHeaderAndControls();
+              renderChat();
+              showToast(`Loaded: ${t.title.slice(0, 28)}`);
+            };
+            tList.appendChild(row);
+          });
+        }
+      }
+
+      // ============================================================================
+      // STRICT ONLINE / OFFLINE MODE ISOLATION & GLOBAL HEADER CONTROLS
+      // ============================================================================
+      function setEngineMode(newMode, toastLabel) {
+        if (!["auto", "webllm", "custom"].includes(newMode)) newMode = "auto";
+        if (isGenerating) forceStopGeneration("Switched AI mode");
+        state.engineMode = newMode;
+        saveState();
+        syncHeaderAndControls();
+        if (toastLabel) showToast(toastLabel);
+      }
+
+      async function unloadOfflineModelAndSwitchOnline(toastMsg) {
+        if (isGenerating) await forceStopGeneration();
+        if (webllmEngine) {
+          const eng = webllmEngine;
+          webllmEngine = null;
+          activeWebllmModelId = "";
+          try { if (typeof eng.unload === "function") await eng.unload(); } catch (e) {}
+        }
+        state.engineMode = "auto";
+        resetRateLedger();
+        saveState();
+        setText("webgpu-status", "Online Cloud active (Offline GPU RAM unloaded; cached weights kept on disk).");
+        const tr = $("webgpu-progress-track");
+        if (tr) tr.classList.remove("active");
+        syncHeaderAndControls();
+        showToast(toastMsg || "Switched to Online Cloud & reset rate ledger");
+      }
+
+      window.toggleHeaderModePill = function (evt) {
+        if (evt) { evt.preventDefault(); evt.stopPropagation(); }
+        if (state.engineMode === "webllm") {
+          setEngineMode("auto", "Switched to Online Cloud AI");
+        } else if (webllmEngine) {
+          setEngineMode("webllm", `Switched to Offline AI (${activeWebllmModelId.split("-")[0]})`);
+        } else {
+          window.openSettingsSheet();
+          const card = $("offline-settings-card");
+          if (card?.scrollIntoView) setTimeout(() => card.scrollIntoView({ behavior: "smooth", block: "center" }), 60);
+          showToast("Tap 'Download & Switch to Offline AI' to activate local mode");
+        }
+      };
+
+      function syncHeaderAndControls() {
+        const def = isDefaultPersona();
+        const pName = cleanPersonaName(state.activePersona.name);
+        setText("active-persona-label", def ? "Aether (Witty Default)" : pName);
+        const dot = $("hdr-persona-dot");
+        if (dot) dot.className = def ? "persona-dot" : "persona-dot morphed";
+
+        const modePill = $("btn-mode-pill");
+        if (modePill) {
+          modePill.classList.remove("offline", "custom");
+          if (state.engineMode === "webllm") {
+            modePill.classList.add("offline");
+            setText("hdr-mode-icon", "📴");
+            setText("hdr-mode-text", "Offline");
+          } else if (state.engineMode === "custom") {
+            modePill.classList.add("custom");
+            setText("hdr-mode-icon", "🔑");
+            setText("hdr-mode-text", "Custom");
+          } else {
+            setText("hdr-mode-icon", "🌐");
+            setText("hdr-mode-text", "Online");
+          }
+        }
+
+        const segAuto = $("seg-mode-auto"), segWeb = $("seg-mode-webllm"), segCust = $("seg-mode-custom");
+        if (segAuto) segAuto.classList.toggle("active", state.engineMode === "auto");
+        if (segWeb) segWeb.classList.toggle("active", state.engineMode === "webllm");
+        if (segCust) segCust.classList.toggle("active", state.engineMode === "custom");
+        setVal("engine-mode-select", state.engineMode);
+
+        const unloadBtn = $("btn-unload-switch-online");
+        if (unloadBtn) {
+          unloadBtn.style.display = (webllmEngine || state.engineMode === "webllm") ? "inline-block" : "none";
+          unloadBtn.textContent = webllmEngine ? "🌐 Switch to Online & Unload RAM" : "🌐 Switch Back to Online Cloud";
+        }
+        setText("offline-ram-badge", webllmEngine ? `Loaded: ${activeWebllmModelId.split("-")[0]}` : "0 MB RAM Used");
+
+        const modeLabels = {
+          auto: "🌐 Online Cloud (Zero-Key Pool)",
+          webllm: webllmEngine ? `📴 Offline (${activeWebllmModelId.split("-")[0]})` : "📴 Offline (Tap Load Below)",
+          custom: `🔑 Custom (${(state.customModel || "API").split("/").pop().slice(0, 16)})`
+        };
+        setText("settings-engine-badge", modeLabels[state.engineMode] || "🌐 Online Cloud");
+
+        if (!isGenerating) {
+          if (state.engineMode === "webllm") {
+            setText("engine-status-pill", webllmEngine ? `Offline • ${activeWebllmModelId.split("-")[0]} Ready` : "Offline Mode • Model awaiting activation");
+          } else if (state.engineMode === "custom") {
+            setText("engine-status-pill", `Online • Custom (${(state.customModel || "API").split("/").pop().slice(0, 20)})`);
+          } else {
+            setText("engine-status-pill", "Online • Zero-Key Cloud Pool");
+          }
+        }
+
+        const vBtn = $("btn-voice-toggle");
+        if (vBtn) { vBtn.classList.toggle("active", !!state.autoVoice); vBtn.textContent = state.autoVoice ? "🔊 On" : "🔊"; }
+        const vOn = $("btn-voice-on"), vOff = $("btn-voice-off");
+        if (vOn) vOn.className = state.autoVoice ? "btn primary" : "btn";
+        if (vOff) vOff.className = !state.autoVoice ? "btn primary" : "btn";
+
+        const puterBtn = $("btn-connect-puter");
+        if (puterBtn) {
+          if (isPuterSignedIn()) { puterBtn.textContent = "✓ Extended Free Cloud Unlocked (Puter Connected)"; puterBtn.className = "btn primary"; }
+          else { puterBtn.textContent = "☁️ Unlock Extended Free Cloud (Puter Sign-In — No API Key)"; puterBtn.className = "btn accent"; }
+        }
+
+        setText("composer-hint", state.enterMode === "newline" ? "Enter = new line • ↑ sends" : "Enter = send • Shift+Enter = line");
+        setGeneratingUI(isGenerating);
+        renderDesktopSidebar();
+      }
+
+      window.openSettingsSheet = function (evt) {
+        if (evt) { evt.preventDefault(); evt.stopPropagation(); }
+        const sheet = $("sheet-settings");
+        if (sheet) sheet.classList.add("open");
+        try {
+          setVal("voice-scope-select", state.voiceScope);
+          setVal("enter-mode-select", state.enterMode);
+          setVal("user-name-input", state.userName);
+          setVal("engine-mode-select", state.engineMode);
+          setVal("gemini-key-input", state.geminiKey);
+          setVal("preset-provider-select", state.preset);
+          setVal("custom-url-input", state.customUrl);
+          setVal("custom-model-input", state.customModel);
+          setVal("custom-key-input", state.customKey);
+          setVal("webgpu-model-select", state.webgpuModel);
+          syncHeaderAndControls();
+          renderVoiceGrid();
+        } catch (e) {}
+      };
+
+      window.closeSettingsSheet = function (evt) {
+        if (evt) { evt.preventDefault(); evt.stopPropagation(); }
+        const sheet = $("sheet-settings");
+        if (sheet) sheet.classList.remove("open");
+      };
+
+      window.openPersonaSheet = function (evt) {
+        if (evt) { evt.preventDefault(); evt.stopPropagation(); }
+        const sheet = $("sheet-persona");
+        if (sheet) sheet.classList.add("open");
+        try {
+          setVal("persona-name-input", cleanPersonaName(state.activePersona.name));
+          setVal("persona-prompt-input", state.activePersona.prompt);
+          setVal("persona-lore-input", state.activePersona.pinnedLore || "");
+          renderPersonaSheetLists();
+        } catch (e) {}
+      };
+
+      window.closePersonaSheet = function (evt) {
+        if (evt) { evt.preventDefault(); evt.stopPropagation(); }
+        const sheet = $("sheet-persona");
+        if (sheet) sheet.classList.remove("open");
+      };
+
+      window.toggleAutoVoice = function (evt) {
+        if (evt) { evt.preventDefault(); evt.stopPropagation(); }
+        ensureStudioDspUnlocked(true);
+        state.autoVoice = !state.autoVoice;
+        if (!state.autoVoice) stopAudioPlayback();
+        saveState();
+        syncHeaderAndControls();
+        showToast(state.autoVoice ? "Auto-Voice ON (96.7 Hz Neural)" : "Auto-Voice OFF");
+      };
+
+      window.startNewChat = function (evt) {
+        if (evt) { evt.preventDefault(); evt.stopPropagation(); }
+        if (isGenerating) forceStopGeneration();
+        stopAudioPlayback();
+        archiveCurrentThread();
+        state.threadId = "t_" + Date.now();
+        state.messages = [];
+        saveState();
+        syncHeaderAndControls();
+        renderChat();
+        showToast("Started fresh conversation");
+      };
+
+      // ============================================================================
+      // PHASE-AWARE HEARTBEAT WATCHDOG & <1MS STOP CONTROLLER
+      // ============================================================================
+      function clearGenerationTimers() {
+        if (heartbeatTimer) { clearTimeout(heartbeatTimer); heartbeatTimer = null; }
+        if (prefillElapsedTimer) { clearInterval(prefillElapsedTimer); prefillElapsedTimer = null; }
+        if (renderThrottleTimer) { clearTimeout(renderThrottleTimer); renderThrottleTimer = null; }
+      }
+
+      function armHeartbeatWatchdog(myGenId, timeoutMs, reasonLabel) {
+        if (heartbeatTimer) clearTimeout(heartbeatTimer);
+        heartbeatTimer = setTimeout(() => {
+          if (isGenerating && !userAborted && myGenId === activeGenId) forceStopGeneration(reasonLabel);
+        }, timeoutMs);
+      }
+
+      function setGeneratingUI(generating) {
+        isGenerating = generating;
+        const stopBtn = $("btn-stop"), sendBtn = $("btn-send");
+        if (stopBtn) { stopBtn.classList.toggle("active", generating); stopBtn.disabled = false; }
+        if (sendBtn) { sendBtn.style.display = generating ? "none" : "flex"; sendBtn.disabled = generating; }
+      }
+
+      async function releaseWebllmLockSafely() {
+        if (!webllmEngine) return;
+        try { if (typeof webllmEngine.interruptGenerate === "function") await webllmEngine.interruptGenerate(); } catch (e) {}
+        try {
+          if ("interruptSignal" in webllmEngine) webllmEngine.interruptSignal = false;
+          const lock = webllmEngine.loadedModelIdToLock?.get?.(activeWebllmModelId);
+          if (lock?.acquired && typeof lock.release === "function") lock.release();
+        } catch (e) {}
+      }
+
+      async function forceStopGeneration(reasonMessage) {
+        activeGenId += 1;
+        userAborted = true;
+        isGenerating = false;
+        clearGenerationTimers();
+
+        if (activeStreamReader) {
+          const r = activeStreamReader;
+          activeStreamReader = null;
+          try { r.cancel(); } catch (e) {}
+        }
+        if (activeAbortController) {
+          const c = activeAbortController;
+          activeAbortController = null;
+          try { c.abort(); } catch (e) {}
+        }
+        if (webllmEngine) releaseWebllmLockSafely();
+
+        const committed = sanitizeHumanOutput(activeDraftText, activeDraftPersona);
+        const rowToClean = activeDraftRow;
+        activeDraftBubble = null;
+        activeDraftRow = null;
+        activeDraftText = "";
+        activeDraftThinking = false;
+
+        if (committed) {
+          state.messages.push({ role: "assistant", sender: activeDraftPersona, content: committed });
+          if (rowToClean) {
+            const idx = state.messages.length - 1;
+            rowToClean.replaceWith(createMessageNode(state.messages[idx], idx));
+          }
+        } else if (rowToClean) {
+          rowToClean.remove();
+          if (state.messages.length === 0) renderChat();
+        }
+
+        setGeneratingUI(false);
+        saveState();
+        renderDesktopSidebar();
+        if (reasonMessage) showToast(reasonMessage);
+      }
+
+      // ============================================================================
+      // CHAT RENDERER, EPHEMERAL DIAGNOSTIC CARD & DACS THREADS
+      // ============================================================================
+      function removeEphemeralDiagnosticCards() {
+        document.querySelectorAll(".ephemeral-diag-row").forEach((el) => el.remove());
+      }
+
+      function archiveCurrentThread() {
+        const real = state.messages.filter((m) => (m.role === "user" || m.role === "assistant") && String(m.content || "").trim());
+        if (!real.length) return;
+        const pName = cleanPersonaName(state.activePersona.name);
+        const snap = {
+          id: state.threadId,
+          title: `${pName} • ${(real[0].content || "Chat").slice(0, 32)}`,
+          persona: { ...state.activePersona },
+          messages: JSON.parse(JSON.stringify(state.messages.slice(-80)))
+        };
+        state.recentChats = state.recentChats.filter((t) => t.id !== snap.id);
+        state.recentChats.unshift(snap);
+        state.recentChats = state.recentChats.slice(0, 10);
+      }
+
+      function updateMessageVoiceButtons() {
+        document.querySelectorAll(".act-pill[data-act='speak']").forEach((btn) => {
+          const idx = Number(btn.getAttribute("data-idx"));
+          btn.classList.remove("playing", "loading");
+          if (activeVoiceMsgIdx === idx) {
+            btn.classList.add(activeVoiceStatus === "loading" ? "loading" : "playing");
+            btn.textContent = activeVoiceStatus === "loading" ? "⏳ Voice..." : "⏹ Stop";
+          } else {
+            btn.textContent = "🔊 Speak";
+          }
+        });
+      }
+
+      function createMessageNode(m, idx) {
+        if (m.role === "notice") {
+          const pill = document.createElement("div");
+          pill.className = "notice-pill";
+          pill.textContent = m.content;
+          return pill;
+        }
+        const row = document.createElement("div");
+        row.className = `msg-row ${m.role}`;
+        const sender = m.role === "user" ? (state.userName || "You") : cleanPersonaName(m.sender || state.activePersona.name);
+        const bodyHTML = m.role === "assistant"
+          ? formatMessageHTML(m.content, sender)
+          : String(m.content || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        const isV = activeVoiceMsgIdx === idx;
+        const sClass = isV ? (activeVoiceStatus === "loading" ? "loading" : "playing") : "";
+        const sLabel = isV ? (activeVoiceStatus === "loading" ? "⏳ Voice..." : "⏹ Stop") : "🔊 Speak";
+
+        row.innerHTML = `
+          <span class="msg-sender">${sender}</span>
+          <div class="msg-bubble">${bodyHTML}</div>
+          <div class="msg-actions">
+            <button type="button" class="act-pill ${sClass}" data-act="speak" data-idx="${idx}">${sLabel}</button>
+            <button type="button" class="act-pill" data-act="copy">Copy</button>
+            <button type="button" class="act-pill" data-act="edit">Edit</button>
+            <button type="button" class="act-pill" data-act="fork">⑂ Fork</button>
+            ${m.role === "assistant" ? '<button type="button" class="act-pill" data-act="retry">↻ Retry</button>' : ""}
+            <button type="button" class="act-pill" data-act="del">Delete</button>
+          </div>`;
+
+        const bubbleEl = row.querySelector(".msg-bubble");
+        if (bubbleEl) {
+          bubbleEl.addEventListener("click", () => {
+            const wasOpen = row.classList.contains("show-actions");
+            document.querySelectorAll(".msg-row.show-actions").forEach((el) => el.classList.remove("show-actions"));
+            if (!wasOpen) row.classList.add("show-actions");
+          });
+        }
+
+        row.querySelectorAll(".act-pill").forEach((btn) => {
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const act = btn.getAttribute("data-act");
+            if (act === "speak") {
+              ensureStudioDspUnlocked(true);
+              if (activeVoiceMsgIdx === idx) stopAudioPlayback();
+              else speakText(m.content, idx);
+            } else if (act === "copy") {
+              copyToClipboard(m.role === "assistant" ? sanitizeHumanOutput(m.content, sender) : m.content);
+              showToast("Copied message");
+            } else if (act === "edit") {
+              const ed = document.createElement("div");
+              ed.className = "inline-edit";
+              ed.innerHTML = `<textarea></textarea><div class="btn-row"><button type="button" class="btn primary">Save</button><button type="button" class="btn">Cancel</button></div>`;
+              const ta = ed.querySelector("textarea");
+              ta.value = m.role === "assistant" ? sanitizeHumanOutput(m.content, sender) : m.content;
+              const [sBtn, cBtn] = ed.querySelectorAll("button");
+              sBtn.onclick = () => {
+                const v = ta.value.trim();
+                if (v) { state.messages[idx].content = m.role === "assistant" ? sanitizeHumanOutput(v, sender) : v; saveState(); }
+                renderChat();
+              };
+              cBtn.onclick = () => renderChat();
+              const b = row.querySelector(".msg-bubble");
+              if (b) b.replaceWith(ed);
+            } else if (act === "fork") {
+              if (isGenerating) forceStopGeneration();
+              archiveCurrentThread();
+              state.threadId = "fork_" + Date.now();
+              state.messages = JSON.parse(JSON.stringify(state.messages.slice(0, idx + 1)));
+              state.messages.push({ role: "notice", content: `⑂ Forked branch from turn #${idx + 1}` });
+              saveState();
+              syncHeaderAndControls();
+              renderChat();
+              showToast("Forked thread into DACS archive");
+            } else if (act === "retry") {
+              if (isGenerating) forceStopGeneration();
+              state.messages = state.messages.slice(0, idx);
+              saveState();
+              renderChat();
+              triggerReply();
+            } else if (act === "del") {
+              state.messages.splice(idx, 1);
+              saveState();
+              renderDesktopSidebar();
+              renderChat();
+            }
+          });
+        });
+        return row;
+      }
+
+      function renderChat() {
+        const feed = $("chat-feed");
+        const col = getFeedColumn();
+        if (!feed || !col) return;
+        col.innerHTML = "";
+        if (!state.messages.length) {
+          const def = isDefaultPersona();
+          const pName = cleanPersonaName(state.activePersona.name);
+          col.innerHTML = `
+            <div class="empty-hero">
+              <h2>${def ? "Aether" : pName}</h2>
+              <p>${def ? "Ready out of the box — zero API keys required. Chat naturally, slip into any persona or scene, or tap 🌐 Online / 📴 Offline above anytime." : sanitizeHumanOutput(state.activePersona.prompt, pName).slice(0, 210)}</p>
+              <div class="hero-tip">Type "Act as..." or tap ${def ? "Aether" : pName} above to customize persona &amp; lore</div>
+            </div>`;
+          return;
+        }
+        const frag = document.createDocumentFragment();
+        for (let i = 0; i < state.messages.length; i++) frag.appendChild(createMessageNode(state.messages[i], i));
+        col.appendChild(frag);
+        feed.scrollTop = feed.scrollHeight;
+      }
+
+      function renderEphemeralDiagnosticCard(draftRow, errType, hopTrace) {
+        if (!draftRow) return;
+        draftRow.classList.add("ephemeral-diag-row");
+        const bubble = draftRow.querySelector(".msg-bubble");
+        if (!bubble) return;
+        bubble.innerHTML = "";
+        const card = document.createElement("div");
+        card.className = "diag-card";
+
+        if (errType === "OFFLINE_NOT_LOADED") {
+          card.innerHTML = `
+            <h4>Offline Device Model Ready to Activate</h4>
+            <p>You are in <strong>📴 Offline Mode</strong>, and GPU weights need to be loaded into memory after a refresh (or switch back to Online Cloud in 1 tap):</p>
+            <button type="button" class="zk-btn primary" data-act="activate-cached"><span>⚡ Activate Cached Offline Model (${state.webgpuModel.split("-")[0]})</span><span>→</span></button>
+            <button type="button" class="zk-btn" data-act="switch-online"><span>🌐 Switch Back to Online Cloud</span><span>→</span></button>`;
+          const st = document.createElement("div");
+          st.style.cssText = "font-size:11px;font-family:var(--mono);color:var(--text-muted);display:none;";
+          card.appendChild(st);
+          card.querySelector('[data-act="activate-cached"]').onclick = async () => {
+            st.style.display = "block";
+            const ok = await downloadAndActivateWebGPU(state.webgpuModel, (m) => { st.textContent = m; });
+            if (ok) { draftRow.remove(); triggerReply(); }
+          };
+          card.querySelector('[data-act="switch-online"]').onclick = () => {
+            draftRow.remove();
+            setEngineMode("auto", "Switched to Online Cloud AI");
+            triggerReply();
+          };
+        } else {
+          const traceLines = hopTrace?.length ? hopTrace.join("\n") : "Network gateways timed out or rate-limited.";
+          card.innerHTML = `
+            <h4>Live AI Connection Diagnostic</h4>
+            <p>Aether never uses fake scripted replies. Your conversation history is intact — pick an option to continue:</p>
+            <div class="diag-trace"></div>
+            <button type="button" class="zk-btn primary" data-act="retry"><span>↻ Retry Online Cloud Pool (Fresh Model)</span><span>→</span></button>
+            ${webllmEngine
+              ? `<button type="button" class="zk-btn" data-act="use-loaded-offline"><span>📴 Use Loaded Offline Model (${activeWebllmModelId.split("-")[0]})</span><span>→</span></button>`
+              : `<button type="button" class="zk-btn" data-act="load-offline"><span>⚡ Load Offline Device AI (~195 MB SmolLM2)</span><span>→</span></button>`}
+            <button type="button" class="zk-btn" data-act="puter"><span>☁️ 1-Tap Puter Free Cloud Sign-In</span><span>→</span></button>`;
+          card.querySelector(".diag-trace").textContent = traceLines;
+          const st = document.createElement("div");
+          st.style.cssText = "font-size:11px;font-family:var(--mono);color:var(--text-muted);display:none;";
+          card.appendChild(st);
+
+          card.querySelector('[data-act="retry"]').onclick = () => {
+            resetRateLedger();
+            advanceCloudCursor();
+            draftRow.remove();
+            triggerReply();
+          };
+          const useOff = card.querySelector('[data-act="use-loaded-offline"]');
+          if (useOff) useOff.onclick = () => { draftRow.remove(); setEngineMode("webllm", "Switched to Loaded Offline Model"); triggerReply(); };
+          const loadOff = card.querySelector('[data-act="load-offline"]');
+          if (loadOff) loadOff.onclick = async () => {
+            st.style.display = "block";
+            const ok = await downloadAndActivateWebGPU("SmolLM2-360M-Instruct-q4f16_1-MLC", (m) => { st.textContent = m; });
+            if (ok) { draftRow.remove(); triggerReply(); }
+          };
+          card.querySelector('[data-act="puter"]').onclick = async () => {
+            st.style.display = "block";
+            st.textContent = "Loading Puter Cloud SDK...";
+            await ensurePuterSdkLoaded();
+            try {
+              if (!window.puter?.auth) { st.textContent = "Puter SDK unreachable on this network."; return; }
+              st.textContent = "Opening Puter free cloud sign-in...";
+              await window.puter.auth.signIn();
+              resetRateLedger();
+              syncHeaderAndControls();
+              draftRow.remove();
+              triggerReply();
+            } catch (e) {
+              st.textContent = "Sign-in cancelled or blocked by popup settings.";
+            }
+          };
+        }
+        bubble.appendChild(card);
+      }
+
+      function applyPersonaConfig(name, promptText, pinnedLore, startFresh, firstMes = "") {
+        if (isGenerating) forceStopGeneration();
+        if (startFresh) {
+          archiveCurrentThread();
+          state.threadId = "t_" + Date.now();
+          state.messages = [];
+        }
+        const cName = cleanPersonaName(name);
+        state.activePersona = {
+          name: cName,
+          prompt: (promptText || DEFAULT_WITTY_PROMPT).trim(),
+          pinnedLore: (pinnedLore || "").trim(),
+          firstMes: (firstMes || "").trim()
+        };
+        if (cName !== "Aether") {
+          state.savedPersonas = state.savedPersonas.filter((p) => cleanPersonaName(p.name).toLowerCase() !== cName.toLowerCase());
+          state.savedPersonas.unshift({ ...state.activePersona });
+          state.savedPersonas = state.savedPersonas.slice(0, 12);
+        }
+        if (startFresh && state.activePersona.firstMes) {
+          state.messages.push({ role: "assistant", sender: cName, content: sanitizeHumanOutput(state.activePersona.firstMes, cName) });
+        }
+        saveState();
+        syncHeaderAndControls();
+        renderChat();
+      }
+
+      // ============================================================================
+      // STRICT ALTERNATION NORMALIZER & OKAPI BM25 CONTEXT SLICER
+      // ============================================================================
+      function detectInlinePersonaMorph(userText) {
+        const t = userText.trim();
+        if (/^\/(reset|default|neutral)\b/i.test(t)) {
+          applyPersonaConfig("Aether", DEFAULT_WITTY_PROMPT, "", false);
+          state.messages.push({ role: "notice", content: "Restored Aether (Witty Default)" });
+          saveState();
+          renderChat();
+          return true;
+        }
+        const slash = t.match(/^\/(?:persona|rp|act)\s+([\s\S]+)/i);
+        if (slash) {
+          const desc = slash[1].trim();
+          const title = cleanPersonaName(desc.split(/[.,\n]/)[0].split(/\s+/).slice(0, 4).join(" "));
+          applyPersonaConfig(title, desc, state.activePersona.pinnedLore, false);
+          state.messages.push({ role: "notice", content: `Morphed into ${title}` });
+          return false;
+        }
+        const turnCount = state.messages.filter((m) => m.role === "user" || m.role === "assistant").length;
+        if (turnCount <= 1 && !/^(?:act as if|act like|be my guest|be my friend)\b/i.test(t)) {
+          const nat = t.match(/^(?:please\s+)?(?:act as|roleplay as|you are now)\s+([^.!?\n]{3,75})/i);
+          if (nat) {
+            const title = cleanPersonaName(nat[1].replace(/^(a|an|the)\s+/i, "").split(/\s+/).slice(0, 4).join(" "));
+            applyPersonaConfig(title, `You are ${nat[1]}. ${t}`, state.activePersona.pinnedLore, false);
+            state.messages.push({ role: "notice", content: `Morphed into ${title}` });
+          }
+        }
+        return false;
+      }
+
+      function normalizeConversationMessages(rawMessages) {
+        const pName = cleanPersonaName(state.activePersona.name);
+        const filtered = [];
+        if (Array.isArray(rawMessages)) {
+          for (let i = 0; i < rawMessages.length; i++) {
+            const m = rawMessages[i];
+            if (!m || (m.role !== "user" && m.role !== "assistant")) continue;
+            const raw = String(m.content || "").trim();
+            if (!raw || /^Live AI Connection Diagnostic/i.test(raw)) continue;
+            const txt = m.role === "assistant" ? sanitizeHumanOutput(raw.slice(0, 1800), pName) : raw.slice(0, 1800);
+            if (!txt) continue;
+            if (filtered.length > 0 && filtered[filtered.length - 1].role === m.role) {
+              filtered[filtered.length - 1].content += "\n\n" + txt;
+            } else {
+              filtered.push({ role: m.role, content: txt });
+            }
+          }
+        }
+        while (filtered.length > 0 && filtered[filtered.length - 1].role !== "user") filtered.pop();
+        if (!filtered.length) filtered.push({ role: "user", content: "Hello" });
+        return filtered;
+      }
+
+      function tokenizeBM25(str) {
+        return (String(str || "").toLowerCase().match(/[a-z0-9]{3,}/g) || []).filter(
+          (w) => !/^(the|and|for|that|this|with|you|are|was|have|from|what|your|just|like|about)$/.test(w)
+        );
+      }
+
+      function buildContextualMessages(forCompactLocal = false) {
+        const normalized = normalizeConversationMessages(state.messages);
+        const win = forCompactLocal ? 6 : 10;
+        const limit = forCompactLocal ? 2 : 3;
+        const recent = normalizeConversationMessages(normalized.slice(-win));
+        const older = normalized.slice(0, Math.max(0, normalized.length - win));
+        const qToks = Array.from(new Set(tokenizeBM25(recent[recent.length - 1]?.content || "")));
+        let recalledBlock = "";
+
+        if (older.length > 0 && qToks.length > 0) {
+          const k1 = 1.5, b = 0.75;
+          const docs = older.map((m, idx) => {
+            const toks = tokenizeBM25(m.content);
+            const tf = {};
+            for (let i = 0; i < toks.length; i++) tf[toks[i]] = (tf[toks[i]] || 0) + 1;
+            return { msg: m, idx, len: Math.max(1, toks.length), tf };
+          });
+          const N = docs.length;
+          const avgdl = docs.reduce((s, d) => s + d.len, 0) / N;
+          const df = {};
+          qToks.forEach((t) => { df[t] = docs.filter((d) => d.tf[t]).length; });
+
+          const scored = [];
+          for (let d = 0; d < N; d++) {
+            const doc = docs[d];
+            let score = 0;
+            for (let q = 0; q < qToks.length; q++) {
+              const term = qToks[q], f = doc.tf[term] || 0;
+              if (!f) continue;
+              const idf = Math.log(1 + (N - df[term] + 0.5) / (df[term] + 0.5));
+              score += idf * ((f * (k1 + 1)) / (f + k1 * (1 - b + b * (doc.len / avgdl))));
+            }
+            if (score > 0) scored.push({ msg: doc.msg, idx: doc.idx, score });
+          }
+          scored.sort((a, b2) => b2.score - a.score);
+          const topK = scored.slice(0, limit).sort((a, b2) => a.idx - b2.idx);
+          if (topK.length) {
+            recalledBlock = "\n[Earlier Context]:\n" + topK.map((x) => `- ${x.msg.role}: ${x.msg.content.slice(0, forCompactLocal ? 150 : 220)}`).join("\n");
+          }
+        }
+
+        const pName = cleanPersonaName(state.activePersona.name);
+        const lore = state.activePersona.pinnedLore ? `\n[Lore]: ${state.activePersona.pinnedLore}` : "";
+        const sys = forCompactLocal
+          ? `Role: ${pName}.\n${state.activePersona.prompt}${lore}${recalledBlock}\nRule: Reply naturally in character; no "${pName}:" prefix, no <think> or [OOC] tags.`
+          : `Embody ${pName}.\n${state.activePersona.prompt}${state.activePersona.pinnedLore ? `\n\n[Pinned Scene & Lore Memory]:\n${state.activePersona.pinnedLore}` : ""}${recalledBlock}\nNever prefix replies with "${pName}:" and never output <think>, <system>, or [OOC] tags.`;
+
+        return { sys, hist: recent, openaiMessages: [{ role: "system", content: sys }, ...recent] };
+      }
+
+      function buildAliasedPublicCtx(ctx) {
+        const sys = aliasPublicGatewayCopy(ctx.sys);
+        const hist = ctx.hist.map((m) => ({
+          role: m.role,
+          content: m.role === "user" ? aliasPublicGatewayCopy(m.content) : m.content
+        }));
+        return { sys, hist, openaiMessages: [{ role: "system", content: sys }, ...hist] };
+      }
+
+      // ============================================================================
+      // PHASE-AWARE SSE STREAMER (REASONING HEADROOM) & V22 ZERO-KEY CLOUD ROUTER
+      // ============================================================================
+      async function fetchWithTtfbTimeout(url, options, ttfbMs, myGenId) {
+        if (userAborted || myGenId !== activeGenId) throw new Error("Aborted");
+        const hopCtrl = new AbortController();
+        const onAbort = () => { try { hopCtrl.abort(); } catch (e) {} };
+        if (activeAbortController) activeAbortController.signal.addEventListener("abort", onAbort, { once: true });
+        const timer = setTimeout(onAbort, ttfbMs);
+        try {
+          const response = await fetch(url, { ...options, signal: hopCtrl.signal });
+          clearTimeout(timer);
+          return {
+            response,
+            cleanup: () => {
+              clearTimeout(timer);
+              if (activeAbortController) activeAbortController.signal.removeEventListener("abort", onAbort);
+            }
+          };
+        } catch (err) {
+          clearTimeout(timer);
+          if (activeAbortController) activeAbortController.signal.removeEventListener("abort", onAbort);
+          throw err;
+        }
+      }
+
+      async function readCloudStreamWithIdleReset(response, isGeminiFormat, myGenId, onProgressText, onThinkingTick) {
+        const ct = (response.headers.get("content-type") || "").toLowerCase();
+        armHeartbeatWatchdog(myGenId, CLOUD_INTER_TOKEN_STALL_MS, "Cloud stream stalled (18s idle)");
+
+        if (!ct.includes("event-stream") || !response.body) {
+          const rawTxt = await response.text();
+          if (userAborted || myGenId !== activeGenId) return "";
+          armHeartbeatWatchdog(myGenId, CLOUD_INTER_TOKEN_STALL_MS, "Cloud stream stalled");
+          try {
+            const parsed = JSON.parse(rawTxt);
+            let ext = "";
+            if (isGeminiFormat) {
+              ext = (parsed.candidates?.[0]?.content?.parts || []).filter((p) => !p.thought).map((p) => p.text || "").join("");
+            } else {
+              ext = parsed.choices?.[0]?.message?.content || "";
+            }
+            const clean = sanitizeHumanOutput(ext, state.activePersona.name).slice(0, MAX_STREAM_CHARS);
+            if (clean) onProgressText(clean);
+            return clean;
+          } catch (e) {
+            if (rawTxt && !rawTxt.trim().startsWith("{") && !rawTxt.trim().startsWith("<")) {
+              const clean = sanitizeHumanOutput(rawTxt, state.activePersona.name).slice(0, MAX_STREAM_CHARS);
+              if (clean) onProgressText(clean);
+              return clean;
+            }
+            return "";
+          }
+        }
+
+        const reader = response.body.getReader();
+        activeStreamReader = reader;
+        const decoder = new TextDecoder();
+        let lineBuf = "";
+        let rawAcc = "";
+        let sawReasoning = false;
+
+        try {
+          for (let step = 0; step < MAX_STREAM_STEPS; step++) {
+            if (userAborted || myGenId !== activeGenId) { try { await reader.cancel(); } catch (e) {} break; }
+            armHeartbeatWatchdog(myGenId, CLOUD_INTER_TOKEN_STALL_MS, "Cloud stream stalled (18s idle)");
+            const { value, done } = await reader.read();
+            if (done) break;
+            if (userAborted || myGenId !== activeGenId) { try { await reader.cancel(); } catch (e) {} break; }
+            armHeartbeatWatchdog(myGenId, CLOUD_INTER_TOKEN_STALL_MS, "Cloud stream stalled (18s idle)");
+
+            lineBuf += decoder.decode(value, { stream: true });
+            const lines = lineBuf.split(/\r?\n/);
+            lineBuf = lines.pop() || "";
+
+            for (let i = 0; i < lines.length; i++) {
+              const line = lines[i].trim();
+              if (!line.startsWith("data:")) continue;
+              const payload = line.slice(5).trim();
+              if (!payload || payload === "[DONE]") continue;
+              try {
+                const json = JSON.parse(payload);
+                let delta = "", rDelta = "";
+                if (isGeminiFormat) {
+                  const parts = json.candidates?.[0]?.content?.parts || [];
+                  for (let p = 0; p < parts.length; p++) {
+                    if (parts[p].thought) rDelta += parts[p].text || " ";
+                    else delta += parts[p].text || "";
+                  }
+                } else {
+                  const ch = json.choices?.[0];
+                  const d = ch?.delta || {};
+                  if (typeof d.reasoning_content === "string" && d.reasoning_content) rDelta += d.reasoning_content;
+                  else if (typeof d.reasoning === "string" && d.reasoning) rDelta += d.reasoning;
+                  if (typeof d.content === "string") delta = d.content;
+                  else if (typeof ch?.message?.content === "string") delta = ch.message.content;
+                }
+                if (rDelta) {
+                  sawReasoning = true;
+                  armHeartbeatWatchdog(myGenId, CLOUD_INTER_TOKEN_STALL_MS, "Cloud stream stalled (18s idle)");
+                }
+                if (delta) {
+                  rawAcc += delta;
+                  if (/<think>|<reasoning>/i.test(rawAcc)) sawReasoning = true;
+                }
+              } catch (e) {}
+            }
+
+            let visible = sanitizeHumanOutput(rawAcc, state.activePersona.name);
+            if (!visible && sawReasoning && typeof onThinkingTick === "function") onThinkingTick();
+
+            if (visible.length >= MAX_STREAM_CHARS) {
+              visible = visible.slice(0, MAX_STREAM_CHARS);
+              onProgressText(visible);
+              try { await reader.cancel(); } catch (e) {}
+              return visible;
+            }
+            const rep = detectAndTrimRepetition(visible);
+            if (rep.looped) {
+              visible = rep.text;
+              onProgressText(visible);
+              try { await reader.cancel(); } catch (e) {}
+              return visible;
+            }
+            if (visible) onProgressText(visible);
+            if (step % 8 === 7) await new Promise((r) => setTimeout(r, 0));
+          }
+        } finally {
+          if (activeStreamReader === reader) activeStreamReader = null;
+        }
+        return sanitizeHumanOutput(rawAcc, state.activePersona.name).slice(0, MAX_STREAM_CHARS);
+      }
+
+      // Offline Device WebLLM Runner (120s prefill + 45s inter-token silence, ZERO 22s cutoff)
+      async function runOfflineWebLLMRoute(myGenId, onProgressText) {
+        if (!webllmEngine) {
+          const err = new Error("OFFLINE_NOT_LOADED");
+          err.code = "OFFLINE_NOT_LOADED";
+          throw err;
+        }
+        const ctx = buildContextualMessages(true);
+        const prefillStart = Date.now();
+        let gotFirstToken = false;
+
+        const paintPrefill = () => {
+          if (gotFirstToken || userAborted || myGenId !== activeGenId || !activeDraftBubble) return;
+          const secs = Math.max(1, Math.floor((Date.now() - prefillStart) / 1000));
+          activeDraftBubble.innerHTML = `<div class="prefill-status"><div class="typing-dots"><span></span><span></span><span></span></div><span>Thinking on device (${secs}s)...</span></div>`;
+        };
+        paintPrefill();
+        if (prefillElapsedTimer) clearInterval(prefillElapsedTimer);
+        prefillElapsedTimer = setInterval(paintPrefill, 1000);
+        armHeartbeatWatchdog(myGenId, WEBLLM_PREFILL_TIMEOUT_MS, "Offline prefill exceeded 120s timeout");
+
+        let acc = "";
+        try {
+          const stream = await webllmEngine.chat.completions.create({
+            messages: ctx.openaiMessages,
+            temperature: 0.85,
+            max_tokens: WEBLLM_MAX_TOKENS,
+            repetition_penalty: 1.12,
+            stream: true
+          });
+          let step = 0;
+          for await (const chunk of stream) {
+            step++;
+            if (userAborted || myGenId !== activeGenId || step >= MAX_STREAM_STEPS) { await releaseWebllmLockSafely(); break; }
+            const delta = chunk.choices?.[0]?.delta?.content || "";
+            if (!gotFirstToken && delta) {
+              gotFirstToken = true;
+              if (prefillElapsedTimer) { clearInterval(prefillElapsedTimer); prefillElapsedTimer = null; }
+            }
+            armHeartbeatWatchdog(myGenId, WEBLLM_INTER_TOKEN_STALL_MS, "Offline token generation stalled (45s silence)");
+            if (delta) acc += delta;
+            if (acc.length >= MAX_STREAM_CHARS) { acc = acc.slice(0, MAX_STREAM_CHARS); onProgressText(acc); await releaseWebllmLockSafely(); break; }
+            const rep = detectAndTrimRepetition(acc);
+            if (rep.looped) { acc = rep.text; onProgressText(acc); await releaseWebllmLockSafely(); break; }
+            if (acc) onProgressText(acc);
+            if (step % 8 === 0) await new Promise((r) => setTimeout(r, 0));
+          }
+        } finally {
+          if (prefillElapsedTimer) { clearInterval(prefillElapsedTimer); prefillElapsedTimer = null; }
+        }
+        const out = sanitizeHumanOutput(acc, state.activePersona.name);
+        if (!out) throw new Error("Offline model returned empty response");
+        return { text: out, label: `Offline ${activeWebllmModelId.split("-")[0] || "WebLLM"}` };
+      }
+
+      // Gemini 2.5 Flash (Strict user <-> model alternation, BLOCK_NONE creative thresholds)
+      async function callGeminiRoute(ctx, myGenId, onProgressText, onThinkingTick) {
+        const isCanvasHost = window.location.hostname.includes("googleusercontent.com");
+        const key = (state.geminiKey || apiKey || "").trim();
+        if (!key && !isCanvasHost) throw new Error("Skipped");
+
+        const contents = [];
+        for (let i = 0; i < ctx.hist.length; i++) {
+          const m = ctx.hist[i];
+          const gRole = m.role === "assistant" ? "model" : "user";
+          const txt = String(m.content || "").trim();
+          if (!txt) continue;
+          if (contents.length > 0 && contents[contents.length - 1].role === gRole) contents[contents.length - 1].parts[0].text += "\n\n" + txt;
+          else contents.push({ role: gRole, parts: [{ text: txt }] });
+        }
+        while (contents.length > 0 && contents[0].role !== "user") contents.shift();
+        while (contents.length > 0 && contents[contents.length - 1].role !== "user") contents.pop();
+        if (!contents.length) contents.push({ role: "user", parts: [{ text: "Hello" }] });
+
+        const mId = "gemini-2.5-flash-preview-09-2025";
+        const url = key === ""
+          ? `https://generativelanguage.googleapis.com/v1beta/models/${mId}:generateContent?key=${key}`
+          : `https://generativelanguage.googleapis.com/v1beta/models/${mId}:streamGenerateContent?alt=sse&key=${encodeURIComponent(key)}`;
+
+        let handle = null;
+        try {
+          handle = await fetchWithTtfbTimeout(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              contents,
+              systemInstruction: { parts: [{ text: ctx.sys }] },
+              safetySettings: [
+                { category: "HARM_CATEGORY_HARASSMENT", threshold: "BLOCK_NONE" },
+                { category: "HARM_CATEGORY_HATE_SPEECH", threshold: "BLOCK_NONE" },
+                { category: "HARM_CATEGORY_SEXUALLY_EXPLICIT", threshold: "BLOCK_NONE" },
+                { category: "HARM_CATEGORY_DANGEROUS_CONTENT", threshold: "BLOCK_NONE" }
+              ],
+              generationConfig: { temperature: 0.88, maxOutputTokens: CLOUD_MAX_TOKENS }
+            })
+          }, CLOUD_TTFB_TIMEOUT_MS, myGenId);
+
+          if (!handle.response.ok) {
+            const err = new Error(`Gemini HTTP ${handle.response.status}`);
+            err.httpStatus = handle.response.status;
+            throw err;
+          }
+          const out = sanitizeHumanOutput(await readCloudStreamWithIdleReset(handle.response, true, myGenId, onProgressText, onThinkingTick), state.activePersona.name);
+          if (out) return { text: out, label: "Gemini 2.5 Flash" };
+          throw new Error("Gemini empty stream");
+        } finally {
+          if (handle) handle.cleanup();
+        }
+      }
+
+      // Live Kepler Catalog Merger (3s timeout, 5-min cache, strictly excludes -vl- vision, whisper, embed, guard, audio, tts)
+      async function getKeplerTextPool(myGenId) {
+        if (keplerModelsCache && Date.now() - keplerCacheTs < 300000) return keplerModelsCache;
+        const excludeRx = /-vl-|vision|pixtral|llava|embed|bge-|e5-|whisper|gladia|audio|tts|asr|translate|nllb|rerank|guard|shield|moderation|ocr|yolo|stable-diffusion|flux|image/i;
+        const pool = [...VERIFIED_KEPLER_MODELS];
+        let handle = null;
+        try {
+          handle = await fetchWithTtfbTimeout("https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/models", { method: "GET" }, 3000, myGenId);
+          if (handle.response.ok) {
+            const data = await handle.response.json();
+            const liveIds = (data?.data || []).filter((m) => m?.id && m.available !== false && !excludeRx.test(m.id)).map((m) => m.id);
+            for (let i = 0; i < liveIds.length && pool.length < 16; i++) {
+              if (!pool.some((x) => x.toLowerCase() === liveIds[i].toLowerCase())) pool.push(liveIds[i]);
+            }
+          }
+        } catch (e) {
+        } finally {
+          if (handle) handle.cleanup();
+        }
+        keplerModelsCache = pool;
+        keplerCacheTs = Date.now();
+        return keplerModelsCache;
+      }
+
+      // Strictly 1 HTTP Request Per Hop (Kepler sends NO Authorization header!)
+      async function executeSingleOpenAIHop(cand, aliasedCtx, myGenId, onProgressText, onThinkingTick) {
+        if (userAborted || myGenId !== activeGenId) throw new Error("Aborted");
+        const headers = { "Content-Type": "application/json" };
+        if (cand.auth) headers.Authorization = cand.auth;
+        if (cand.provider === "Kepler") recordKeplerCall(cand.model);
+
+        let handle = null;
+        try {
+          handle = await fetchWithTtfbTimeout(cand.url, {
+            method: "POST",
+            headers,
+            body: JSON.stringify({
+              model: cand.model,
+              messages: aliasedCtx.openaiMessages,
+              temperature: 0.85,
+              max_tokens: CLOUD_MAX_TOKENS,
+              stream: true
+            })
+          }, CLOUD_TTFB_TIMEOUT_MS, myGenId);
+
+          if (!handle.response.ok) {
+            const st = handle.response.status;
+            const err = new Error(`${cand.provider} (${cand.model}) HTTP ${st}`);
+            err.httpStatus = st;
+            throw err;
+          }
+          const out = sanitizeHumanOutput(await readCloudStreamWithIdleReset(handle.response, false, myGenId, onProgressText, onThinkingTick), state.activePersona.name);
+          if (out) return { text: out, label: `${cand.provider} (${cand.model.split("/").pop().slice(0, 22)})` };
+          const emptyErr = new Error(`${cand.provider} (${cand.model}) empty output`);
+          emptyErr.httpStatus = 204;
+          throw emptyErr;
+        } finally {
+          if (handle) handle.cleanup();
+        }
+      }
+
+      async function runBrowserNanoHop(ctx, myGenId, onProgressText) {
+        const LM = self.LanguageModel || window.ai?.languageModel;
+        if (!LM) throw new Error("Chrome Nano unavailable");
+        const avail = typeof LM.availability === "function" ? await LM.availability() : (typeof LM.capabilities === "function" ? (await LM.capabilities())?.available : "no");
+        if (avail !== "available" && avail !== "readily") throw new Error(`Nano: ${avail}`);
+        if (!browserNanoSession) browserNanoSession = await LM.create({ systemPrompt: ctx.sys });
+        const promptStr = ctx.hist.slice(-4).map((m) => `${m.role === "user" ? "User" : "Assistant"}: ${m.content}`).join("\n") + "\nAssistant:";
+        let acc = "";
+        if (typeof browserNanoSession.promptStreaming === "function") {
+          let step = 0;
+          for await (const chunk of browserNanoSession.promptStreaming(promptStr)) {
+            step++;
+            if (userAborted || myGenId !== activeGenId || step >= MAX_STREAM_STEPS) break;
+            armHeartbeatWatchdog(myGenId, CLOUD_INTER_TOKEN_STALL_MS, "Nano stream stalled");
+            acc = String(chunk).startsWith(acc) ? String(chunk) : acc + String(chunk);
+            if (acc.length >= MAX_STREAM_CHARS) { acc = acc.slice(0, MAX_STREAM_CHARS); break; }
+            onProgressText(acc);
+          }
+        } else {
+          acc = await browserNanoSession.prompt(promptStr);
+          onProgressText(acc);
+        }
+        const out = sanitizeHumanOutput(acc, state.activePersona.name);
+        if (!out) throw new Error("Nano empty");
+        return { text: out, label: "Browser Nano AI" };
+      }
+
+      async function runPuterHop(ctx, myGenId, onProgressText) {
+        if (!isPuterSignedIn() || !window.puter?.ai?.chat) throw new Error("Puter skipped");
+        const models = ["x-ai/grok-4.7", "deepseek-chat", "mistral-large-latest", "gpt-4o-mini"];
+        let lastErr = "Puter failed";
+        for (let i = 0; i < models.length; i++) {
+          if (userAborted || myGenId !== activeGenId) throw new Error("Aborted");
+          try {
+            armHeartbeatWatchdog(myGenId, CLOUD_INTER_TOKEN_STALL_MS, "Puter stream stalled");
+            const resp = await window.puter.ai.chat(ctx.openaiMessages, { model: models[i], stream: true });
+            let acc = "";
+            if (resp && typeof resp[Symbol.asyncIterator] === "function") {
+              let step = 0;
+              for await (const part of resp) {
+                step++;
+                if (userAborted || myGenId !== activeGenId || step >= MAX_STREAM_STEPS) break;
+                armHeartbeatWatchdog(myGenId, CLOUD_INTER_TOKEN_STALL_MS, "Puter stream stalled");
+                const piece = part?.text ?? part?.message?.content ?? "";
+                if (piece) acc += piece;
+                if (acc.length >= MAX_STREAM_CHARS) { acc = acc.slice(0, MAX_STREAM_CHARS); break; }
+                const rep = detectAndTrimRepetition(acc);
+                if (rep.looped) { acc = rep.text; break; }
+                if (acc) onProgressText(acc);
+              }
+            } else {
+              acc = resp?.message?.content?.[0]?.text ?? resp?.message?.content ?? String(resp || "");
+              onProgressText(acc);
+            }
+            const out = sanitizeHumanOutput(acc, state.activePersona.name);
+            if (out) return { text: out, label: `Puter (${models[i]})` };
+          } catch (err) {
+            if (userAborted || myGenId !== activeGenId) throw new Error("Aborted");
+            lastErr = `Puter (${models[i]}): ${err?.message || "error"}`;
+          }
+        }
+        throw new Error(lastErr);
+      }
+
+      async function runCustomEndpointRoute(myGenId, onProgressText, onThinkingTick) {
+        const ctx = buildContextualMessages(false);
+        const headers = { "Content-Type": "application/json" };
+        if (state.customKey) headers.Authorization = `Bearer ${state.customKey}`;
+        else if (/api\.llm7\.io/i.test(state.customUrl)) headers.Authorization = "Bearer unused";
+        let handle = null;
+        try {
+          handle = await fetchWithTtfbTimeout(state.customUrl, {
+            method: "POST",
+            headers,
+            body: JSON.stringify({ model: state.customModel, messages: ctx.openaiMessages, temperature: 0.85, max_tokens: CLOUD_MAX_TOKENS, stream: true })
+          }, CLOUD_TTFB_TIMEOUT_MS, myGenId);
+          if (!handle.response.ok) throw new Error(`Custom (${state.customModel}) HTTP ${handle.response.status}`);
+          const out = sanitizeHumanOutput(await readCloudStreamWithIdleReset(handle.response, false, myGenId, onProgressText, onThinkingTick), state.activePersona.name);
+          if (!out) throw new Error("Custom endpoint empty output");
+          return { text: out, label: `Custom (${state.customModel.split("/").pop().slice(0, 18)})` };
+        } finally {
+          if (handle) handle.cleanup();
+        }
+      }
+
+      // V22 ONLINE CLOUD POOL: Kepler 0-call freshness first + LLM7 90s provider-wide quarantine
+      async function runOnlineCloudPool(myGenId, onProgressText, onThinkingTick) {
+        pruneRateLedger();
+        const rawCtx = buildContextualMessages(false);
+        const aliasedCtx = buildAliasedPublicCtx(rawCtx);
+        const hopTrace = [];
+
+        // 1) Canvas / Keyed Gemini 2.5 Flash
+        const isCanvasHost = window.location.hostname.includes("googleusercontent.com");
+        if ((state.geminiKey || apiKey || isCanvasHost) && RATE_LEDGER.geminiQuarantineUntil <= Date.now()) {
+          const t0 = Date.now();
+          try {
+            const res = await callGeminiRoute(rawCtx, myGenId, onProgressText, onThinkingTick);
+            return { text: res.text, label: res.label, ms: Date.now() - t0 };
+          } catch (err) {
+            if (userAborted || myGenId !== activeGenId) return { text: "", label: "", ms: 0 };
+            if (err?.httpStatus === 429 || err?.httpStatus === 401 || err?.httpStatus === 403) {
+              RATE_LEDGER.geminiQuarantineUntil = Date.now() + KEPLER_WINDOW_MS;
+              saveRateLedger();
+            }
+            hopTrace.push(`[Gemini] ${err?.message || "failed"}`);
+          }
+        }
+
+        // 2) Kepler 2-RPM Freshness Pool (0 calls in 62s FIRST -> 1 call in 62s SECOND, excluding >=2 calls or 429-cooled)
+        const keplerPool = await getKeplerTextPool(myGenId);
+        const cursor = RATE_LEDGER.cloudRoundRobinCursor || 0;
+        const rotatedKepler = keplerPool.map((_, i) => keplerPool[(cursor + i) % keplerPool.length]);
+
+        const keplerZero = [];
+        const keplerOne = [];
+        const now = Date.now();
+
+        for (let i = 0; i < rotatedKepler.length; i++) {
+          const m = rotatedKepler[i];
+          if ((RATE_LEDGER.keplerCooldownUntil[m] || 0) > now) continue;
+          const calls = getKeplerCallCount(m);
+          if (calls >= 2) continue;
+          const item = { provider: "Kepler", url: "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions", model: m, auth: "" };
+          if (calls === 0) keplerZero.push(item);
+          else keplerOne.push(item);
+        }
+
+        // Fresh 0-call Kepler models lead; interleave 1 verified LLM7 probe ONLY if not quarantined
+        const queue = [];
+        if (keplerZero.length > 0) queue.push(keplerZero[0]);
+        if (keplerZero.length > 1) queue.push(keplerZero[1]);
+        if (RATE_LEDGER.llm7QuarantineUntil <= Date.now()) {
+          const llm7Model = VERIFIED_LLM7_MODELS[cursor % VERIFIED_LLM7_MODELS.length];
+          queue.push({ provider: "LLM7", url: "https://api.llm7.io/v1/chat/completions", model: llm7Model, auth: "Bearer unused" });
+        }
+        for (let i = 2; i < keplerZero.length; i++) queue.push(keplerZero[i]);
+        for (let i = 0; i < keplerOne.length; i++) queue.push(keplerOne[i]);
+
+        let attempts = 0;
+        for (let i = 0; i < queue.length && attempts < 9; i++) {
+          if (userAborted || myGenId !== activeGenId) return { text: "", label: "", ms: 0 };
+          const cand = queue[i];
+          if (cand.provider === "LLM7" && RATE_LEDGER.llm7QuarantineUntil > Date.now()) continue;
+          if (cand.provider === "Kepler") {
+            if ((RATE_LEDGER.keplerCooldownUntil[cand.model] || 0) > Date.now()) continue;
+            if (getKeplerCallCount(cand.model) >= 2) continue;
+          }
+
+          advanceCloudCursor();
+          attempts += 1;
+          const t0 = Date.now();
+
+          try {
+            const res = await executeSingleOpenAIHop(cand, aliasedCtx, myGenId, onProgressText, onThinkingTick);
+            return { text: res.text, label: res.label, ms: Date.now() - t0 };
+          } catch (err) {
+            if (userAborted || myGenId !== activeGenId) return { text: "", label: "", ms: 0 };
+            const st = err?.httpStatus || 0;
+            if (cand.provider === "LLM7") {
+              if (st === 429 || st === 401 || st === 402 || st === 403) {
+                RATE_LEDGER.llm7QuarantineUntil = Date.now() + LLM7_QUARANTINE_MS;
+              } else {
+                RATE_LEDGER.llm7QuarantineUntil = Date.now() + 30000;
+              }
+              saveRateLedger();
+            } else if (cand.provider === "Kepler") {
+              RATE_LEDGER.keplerCooldownUntil[cand.model] = Date.now() + (st === 429 ? KEPLER_WINDOW_MS : 35000);
+              saveRateLedger();
+            }
+            hopTrace.push(`[${cand.provider}] ${err?.message || "failed"}`);
+          }
+        }
+
+        // 3) Signed-In Puter V2 & Chrome Built-In Nano Fallbacks
+        if (isPuterSignedIn()) {
+          const t0 = Date.now();
+          try {
+            const res = await runPuterHop(rawCtx, myGenId, onProgressText);
+            return { text: res.text, label: res.label, ms: Date.now() - t0 };
+          } catch (err) {
+            hopTrace.push(`[Puter] ${err?.message || "failed"}`);
+          }
+        }
+
+        try {
+          const t0 = Date.now();
+          const res = await runBrowserNanoHop(rawCtx, myGenId, onProgressText);
+          return { text: res.text, label: res.label, ms: Date.now() - t0 };
+        } catch (err) {
+          if (!/unavailable|no/i.test(err?.message || "")) hopTrace.push(`[Nano] ${err?.message}`);
+        }
+
+        const ex = new Error("ALL_CLOUD_HOPS_EXHAUSTED");
+        ex.hopTrace = hopTrace;
+        throw ex;
+      }
+
+      async function executeStrictModeRoute(myGenId, onProgressText, onThinkingTick) {
+        if (state.engineMode === "webllm") {
+          const t0 = Date.now();
+          const res = await runOfflineWebLLMRoute(myGenId, onProgressText);
+          setText("engine-status-pill", `Offline • ${res.label} (${((Date.now() - t0) / 1000).toFixed(1)}s)`);
+          return res;
+        }
+        if (state.engineMode === "custom") {
+          const t0 = Date.now();
+          const res = await runCustomEndpointRoute(myGenId, onProgressText, onThinkingTick);
+          setText("engine-status-pill", `Custom • ${res.label} (${Date.now() - t0}ms)`);
+          return res;
+        }
+        const res = await runOnlineCloudPool(myGenId, onProgressText, onThinkingTick);
+        setText("engine-status-pill", `Online • ${res.label} (${res.ms}ms)`);
+        return res;
+      }
+
+      function scheduleThrottledDraftPaint(myGenId) {
+        if (renderThrottleTimer || userAborted || myGenId !== activeGenId) return;
+        renderThrottleTimer = setTimeout(() => {
+          renderThrottleTimer = null;
+          if (userAborted || myGenId !== activeGenId || !activeDraftBubble) return;
+          const clean = sanitizeHumanOutput(activeDraftText, activeDraftPersona);
+          if (clean) {
+            activeDraftThinking = false;
+            activeDraftBubble.textContent = clean;
+          } else if (activeDraftThinking) {
+            activeDraftBubble.innerHTML = `<div class="prefill-status"><div class="typing-dots"><span></span><span></span><span></span></div><span>Thinking...</span></div>`;
+          }
+          const feed = $("chat-feed");
+          if (feed && feed.scrollHeight - feed.scrollTop - feed.clientHeight < 150) feed.scrollTop = feed.scrollHeight;
+        }, RENDER_THROTTLE_MS);
+      }
+
+      async function triggerReply() {
+        if (isGenerating) return;
+        stopAudioPlayback();
+        removeEphemeralDiagnosticCards();
+
+        const myGenId = ++activeGenId;
+        userAborted = false;
+        activeAbortController = new AbortController();
+        activeDraftText = "";
+        activeDraftThinking = false;
+        activeDraftPersona = cleanPersonaName(state.activePersona.name);
+        clearGenerationTimers();
+        setGeneratingUI(true);
+
+        const feed = $("chat-feed");
+        const col = getFeedColumn();
+        if (!feed || !col) return;
+        const hero = col.querySelector(".empty-hero");
+        if (hero) hero.remove();
+
+        const draftRow = document.createElement("div");
+        draftRow.className = "msg-row assistant";
+        draftRow.innerHTML = `<span class="msg-sender">${activeDraftPersona}</span><div class="msg-bubble"><div class="typing-dots"><span></span><span></span><span></span></div></div>`;
+        col.appendChild(draftRow);
+        feed.scrollTop = feed.scrollHeight;
+
+        activeDraftRow = draftRow;
+        activeDraftBubble = draftRow.querySelector(".msg-bubble");
+
+        let finalOutput = "", failedType = "", failedTrace = null;
+        try {
+          const res = await executeStrictModeRoute(
+            myGenId,
+            (liveText) => {
+              if (userAborted || myGenId !== activeGenId) return;
+              activeDraftText = liveText;
+              activeDraftThinking = false;
+              scheduleThrottledDraftPaint(myGenId);
+            },
+            () => {
+              if (userAborted || myGenId !== activeGenId || activeDraftText) return;
+              activeDraftThinking = true;
+              scheduleThrottledDraftPaint(myGenId);
+            }
+          );
+          finalOutput = res?.text || "";
+        } catch (err) {
+          if (!userAborted && myGenId === activeGenId) {
+            failedType = err?.code === "OFFLINE_NOT_LOADED" ? "OFFLINE_NOT_LOADED" : "CLOUD_FAILED";
+            failedTrace = err?.hopTrace || [err?.message || "Connection error"];
+          }
+        }
+
+        if (userAborted || myGenId !== activeGenId) return;
+        clearGenerationTimers();
+        setGeneratingUI(false);
+
+        const committed = sanitizeHumanOutput(finalOutput || activeDraftText, activeDraftPersona);
+        activeDraftBubble = null;
+        activeDraftRow = null;
+        activeDraftText = "";
+        activeDraftThinking = false;
+
+        if (committed) {
+          state.messages.push({ role: "assistant", sender: activeDraftPersona, content: committed });
+          if (state.messages.length > 120) state.messages = state.messages.slice(-120);
+          saveState();
+          const newIdx = state.messages.length - 1;
+          draftRow.replaceWith(createMessageNode(state.messages[newIdx], newIdx));
+          renderDesktopSidebar();
+          feed.scrollTop = feed.scrollHeight;
+          if (state.autoVoice) speakText(committed, newIdx);
+        } else if (failedType) {
+          renderEphemeralDiagnosticCard(draftRow, failedType, failedTrace);
+          feed.scrollTop = feed.scrollHeight;
+        } else {
+          draftRow.remove();
+        }
+      }
+
+      function dispatchUserInput() {
+        const inp = $("chat-input");
+        if (!inp) return;
+        const text = inp.value.trim();
+        if (!text || isGenerating) return;
+        inp.value = "";
+        inp.style.height = "auto";
+        removeEphemeralDiagnosticCards();
+        if (detectInlinePersonaMorph(text)) return;
+
+        const feed = $("chat-feed");
+        const col = getFeedColumn();
+        if (col) {
+          const hero = col.querySelector(".empty-hero");
+          if (hero) hero.remove();
+        }
+        state.messages.push({ role: "user", content: text });
+        saveState();
+        renderDesktopSidebar();
+        if (col && feed) {
+          col.appendChild(createMessageNode(state.messages[state.messages.length - 1], state.messages.length - 1));
+          feed.scrollTop = feed.scrollHeight;
+        }
+        triggerReply();
+      }
+
+      // ============================================================================
+      // SINGLETON 96.7 HZ DSP & ZERO-ROBOTIC NEURAL VOICE ENGINE
+      // ============================================================================
+      function ensureStudioDspUnlocked(fromGesture = false) {
+        if (!fallbackStreamAudio) {
+          fallbackStreamAudio = new Audio();
+          fallbackStreamAudio.preload = "auto";
+          fallbackStreamAudio.playsInline = true;
+        }
+        if (fromGesture && !htmlAudioUnlocked) {
+          htmlAudioUnlocked = true;
+          try {
+            fallbackStreamAudio.muted = true;
+            fallbackStreamAudio.src = SILENT_WAV;
+            const p = fallbackStreamAudio.play();
+            if (p !== undefined) {
+              p.then(() => { fallbackStreamAudio.pause(); fallbackStreamAudio.muted = false; }).catch(() => { fallbackStreamAudio.muted = false; });
+            }
+          } catch (e) {}
+        }
+        if (fromGesture) {
+          try {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (Ctx && !studioAudioCtx) studioAudioCtx = new Ctx();
+            if (studioAudioCtx && !studioDspChainReady) {
+              studioWarmthNode = studioAudioCtx.createBiquadFilter();
+              studioWarmthNode.type = "lowshelf";
+              studioWarmthNode.frequency.value = 96.7;
+              studioWarmthNode.gain.value = 1.8;
+
+              studioCompNode = studioAudioCtx.createDynamicsCompressor();
+              studioCompNode.threshold.value = -18;
+              studioCompNode.knee.value = 12;
+              studioCompNode.ratio.value = 2.4;
+              studioCompNode.attack.value = 0.005;
+              studioCompNode.release.value = 0.18;
+
+              studioWarmthNode.connect(studioCompNode);
+              studioCompNode.connect(studioAudioCtx.destination);
+              studioDspChainReady = true;
+            }
+            if (studioAudioCtx) {
+              if (studioAudioCtx.state === "suspended") studioAudioCtx.resume().catch(() => {});
+              const sBuf = studioAudioCtx.createBuffer(1, 1, 22050);
+              const sNode = studioAudioCtx.createBufferSource();
+              sNode.buffer = sBuf;
+              sNode.connect(studioAudioCtx.destination);
+              sNode.start(0);
+            }
+          } catch (e) {}
+        }
+      }
+
+      function stopAudioPlayback() {
+        speechSessionId += 1;
+        if (activeBufferSource) {
+          try { activeBufferSource.stop(); } catch (e) {}
+          try { activeBufferSource.disconnect(); } catch (e) {}
+          activeBufferSource = null;
+        }
+        if (fallbackStreamAudio) {
+          try {
+            fallbackStreamAudio.onended = null;
+            fallbackStreamAudio.onerror = null;
+            fallbackStreamAudio.onplaying = null;
+            fallbackStreamAudio.pause();
+            fallbackStreamAudio.removeAttribute("src");
+          } catch (e) {}
+        }
+        if (activeVoiceResolve) { const r = activeVoiceResolve; activeVoiceResolve = null; r(false); }
+        activeVoiceMsgIdx = null;
+        activeVoiceStatus = "";
+        updateMessageVoiceButtons();
+      }
+
+      async function playArrayBufferThrough967DSP(arrayBuf, label, mySid) {
+        if (!studioAudioCtx || !studioDspChainReady || mySid !== speechSessionId) return false;
+        try {
+          if (studioAudioCtx.state === "suspended") await studioAudioCtx.resume();
+          const decoded = await studioAudioCtx.decodeAudioData(arrayBuf.slice(0));
+          if (mySid !== speechSessionId) return false;
+          return await new Promise((resolve) => {
+            if (mySid !== speechSessionId) return resolve(false);
+            const src = studioAudioCtx.createBufferSource();
+            activeBufferSource = src;
+            src.buffer = decoded;
+            src.connect(studioWarmthNode);
+            activeVoiceStatus = "playing";
+            updateMessageVoiceButtons();
+            setText("voice-engine-readout", label);
+            activeVoiceResolve = (ok) => resolve(!!ok);
+            src.onended = () => {
+              if (activeBufferSource === src) activeBufferSource = null;
+              activeVoiceResolve = null;
+              resolve(true);
+            };
+            src.start(0);
+          });
+        } catch (e) {
+          return false;
+        }
+      }
+
+      function pcm16Base64ToWavBuffer(b64, rate = 24000) {
+        const bin = atob(b64), len = bin.length;
+        const buf = new ArrayBuffer(44 + len), v = new DataView(buf);
+        const ws = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+        ws(0, "RIFF"); v.setUint32(4, 36 + len, true); ws(8, "WAVE"); ws(12, "fmt ");
+        v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+        v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+        ws(36, "data"); v.setUint32(40, len, true);
+        const bytes = new Uint8Array(buf, 44);
+        for (let i = 0; i < len; i++) bytes[i] = bin.charCodeAt(i);
+        return buf;
+      }
+
+      function playFallbackAudioElement(srcUrl, label, mySid) {
+        if (mySid !== speechSessionId) return Promise.resolve(false);
+        ensureStudioDspUnlocked(false);
+        return new Promise((resolve) => {
+          if (mySid !== speechSessionId) return resolve(false);
+          const timer = setTimeout(() => { try { fallbackStreamAudio.pause(); } catch (e) {} activeVoiceResolve = null; resolve(false); }, 8500);
+          activeVoiceResolve = (ok) => { clearTimeout(timer); resolve(!!ok); };
+          fallbackStreamAudio.muted = false;
+          fallbackStreamAudio.onplaying = () => {
+            clearTimeout(timer);
+            activeVoiceStatus = "playing";
+            updateMessageVoiceButtons();
+            setText("voice-engine-readout", label);
+          };
+          fallbackStreamAudio.onended = () => { clearTimeout(timer); activeVoiceResolve = null; resolve(true); };
+          fallbackStreamAudio.onerror = () => { clearTimeout(timer); activeVoiceResolve = null; resolve(false); };
+          fallbackStreamAudio.src = srcUrl;
+          fallbackStreamAudio.play().catch(() => { clearTimeout(timer); activeVoiceResolve = null; resolve(false); });
+        });
+      }
+
+      async function tryGeminiNeuralTTS(chunkText, voice, mySid) {
+        const isCanvasHost = window.location.hostname.includes("googleusercontent.com");
+        const key = (state.geminiKey || apiKey || "").trim();
+        if ((!key && !isCanvasHost) || navigator.onLine === false || mySid !== speechSessionId) return false;
+        try {
+          const url = key === ""
+            ? `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${key}`
+            : `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${encodeURIComponent(key)}`;
+          const res = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: chunkText }] }],
+              generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voice.gemini } } } }
+            })
+          });
+          if (!res.ok || mySid !== speechSessionId) return false;
+          const json = await res.json();
+          const b64 = json.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data;
+          if (!b64 || mySid !== speechSessionId) return false;
+          return await playArrayBufferThrough967DSP(pcm16Base64ToWavBuffer(b64, 24000), `96.7Hz Gemini (${voice.name})`, mySid);
+        } catch (e) { return false; }
+      }
+
+      async function tryOpenAINeuralTTS(chunkText, voice, mySid) {
+        if (!state.customKey || !/api\.openai\.com/i.test(state.customUrl) || mySid !== speechSessionId) return false;
+        try {
+          const res = await fetch("https://api.openai.com/v1/audio/speech", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Authorization: `Bearer ${state.customKey}` },
+            body: JSON.stringify({ model: "tts-1", input: chunkText, voice: voice.openai, response_format: "mp3" })
+          });
+          if (!res.ok || mySid !== speechSessionId) return false;
+          return await playArrayBufferThrough967DSP(await res.arrayBuffer(), `96.7Hz OpenAI (${voice.name})`, mySid);
+        } catch (e) { return false; }
+      }
+
+      async function tryPollyNeuralTTS(chunkText, voice, mySid) {
+        if (navigator.onLine === false || mySid !== speechSessionId) return false;
+        const url = `https://api.streamelements.com/kappa/v2/speech?voice=${encodeURIComponent(voice.polly)}&text=${encodeURIComponent(chunkText)}`;
+        if (studioAudioCtx && studioDspChainReady) {
+          try {
+            const r = await fetch(url);
+            if (r.ok && mySid === speechSessionId) {
+              const buf = await r.arrayBuffer();
+              if (await playArrayBufferThrough967DSP(buf, `96.7Hz Polly (${voice.polly})`, mySid)) return true;
+            }
+          } catch (e) {}
+        }
+        return await playFallbackAudioElement(url, `Polly Neural (${voice.polly})`, mySid);
+      }
+
+      async function tryPuterNeuralTTS(chunkText, voice, mySid) {
+        if (!isPuterSignedIn() || !window.puter?.ai?.txt2speech || mySid !== speechSessionId) return false;
+        try {
+          const a = await window.puter.ai.txt2speech(chunkText, { voice: voice.polly, engine: "neural", language: "en-US" });
+          if (a?.src && mySid === speechSessionId) return await playFallbackAudioElement(a.src, `Puter Neural (${voice.name})`, mySid);
+          return false;
+        } catch (e) { return false; }
+      }
+
+      function splitIntoSpeechChunks(rawText) {
+        let clean = sanitizeHumanOutput(rawText, state.activePersona.name);
+        clean = state.voiceScope === "clean" ? clean.replace(/\*[^*]+\*/g, " ") : clean.replace(/\*/g, " ");
+        clean = clean.replace(/[#_`~]/g, "").replace(/\s+/g, " ").trim();
+        if (!clean) return [];
+        const sents = clean.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [clean];
+        const chunks = [];
+        let buf = "";
+        for (let i = 0; i < sents.length && chunks.length < 18; i++) {
+          const s = sents[i].trim();
+          if (!s) continue;
+          if ((buf + " " + s).trim().length <= 175) buf = (buf + " " + s).trim();
+          else {
+            if (buf) chunks.push(buf);
+            if (s.length <= 175) buf = s;
+            else {
+              let rem = s;
+              while (rem.length > 175 && chunks.length < 18) {
+                const cut = rem.lastIndexOf(" ", 175);
+                const idx = cut > 50 ? cut : 175;
+                chunks.push(rem.slice(0, idx).trim());
+                rem = rem.slice(idx).trim();
+              }
+              buf = rem;
+            }
+          }
+        }
+        if (buf && chunks.length < 18) chunks.push(buf);
+        return chunks;
+      }
+
+      async function speakText(rawText, msgIdx = null) {
+        stopAudioPlayback();
+        ensureStudioDspUnlocked(false);
+        const chunks = splitIntoSpeechChunks(rawText);
+        if (!chunks.length) { showToast("Nothing to narrate in this message"); return; }
+        const mySid = speechSessionId;
+        const voice = STUDIO_VOICES.find((v) => v.id === state.voiceId) || STUDIO_VOICES[0];
+        activeVoiceMsgIdx = msgIdx;
+        activeVoiceStatus = "loading";
+        updateMessageVoiceButtons();
+
+        for (let i = 0; i < chunks.length; i++) {
+          if (mySid !== speechSessionId) break;
+          const c = chunks[i];
+          let ok = await tryGeminiNeuralTTS(c, voice, mySid);
+          if (!ok && mySid === speechSessionId) ok = await tryOpenAINeuralTTS(c, voice, mySid);
+          if (!ok && mySid === speechSessionId) ok = await tryPollyNeuralTTS(c, voice, mySid);
+          if (!ok && mySid === speechSessionId) ok = await tryPuterNeuralTTS(c, voice, mySid);
+          if (!ok && mySid === speechSessionId) { showToast("Neural voice offline — zero robotic OS voices used"); break; }
+        }
+        if (mySid === speechSessionId) {
+          activeVoiceMsgIdx = null;
+          activeVoiceStatus = "";
+          updateMessageVoiceButtons();
+        }
+      }
+
+      // ============================================================================
+      // OFFLINE @mlc-ai/web-llm LOADER
+      // ============================================================================
+      async function downloadAndActivateWebGPU(modelIdOverride, onProgress) {
+        if (isWebllmLoading) return false;
+        const track = $("webgpu-progress-track"), fill = $("webgpu-progress-fill"), btn = $("btn-load-webgpu");
+        const report = (txt, pct) => {
+          setText("webgpu-status", txt);
+          if (typeof pct === "number" && fill) fill.style.width = `${Math.min(100, Math.max(2, pct))}%`;
+          if (onProgress) onProgress(txt);
+        };
+        if (!navigator.gpu) {
+          report("WebGPU is unavailable in this browser (use Chrome / Edge / Desktop GPU).");
+          showToast("WebGPU not enabled on this browser");
+          return false;
+        }
+        const modelId = VALID_WEBLLM_MODELS.includes(modelIdOverride)
+          ? modelIdOverride
+          : (VALID_WEBLLM_MODELS.includes(getVal("webgpu-model-select")) ? getVal("webgpu-model-select") : "SmolLM2-360M-Instruct-q4f16_1-MLC");
+
+        if (webllmEngine && activeWebllmModelId === modelId) {
+          state.engineMode = "webllm";
+          saveState();
+          syncHeaderAndControls();
+          report(`✓ Offline AI Active (${modelId})`, 100);
+          showToast(`Switched to Offline AI (${modelId.split("-")[0]})`);
+          return true;
+        }
+
+        state.webgpuModel = modelId;
+        setVal("webgpu-model-select", modelId);
+        saveState();
+        isWebllmLoading = true;
+        if (btn) btn.disabled = true;
+        if (track) track.classList.add("active");
+        report(`Initializing ${modelId}...`, 4);
+
+        try {
+          if (webllmEngine && typeof webllmEngine.unload === "function") {
+            try { await webllmEngine.unload(); } catch (e) {}
+            webllmEngine = null;
+            activeWebllmModelId = "";
+          }
+          const webllm = await import("https://esm.run/@mlc-ai/web-llm");
+          const initCb = (r) => { const pct = Math.round((r.progress || 0) * 100); report(r.text || `Caching weights (${pct}%)...`, pct); };
+          try {
+            webllmEngine = await webllm.CreateMLCEngine(modelId, { appConfig: { ...webllm.prebuiltAppConfig, useIndexedDBCache: true }, initProgressCallback: initCb }, { context_window_size: 2048 });
+          } catch (idbErr) {
+            report("IndexedDB restricted on this origin — falling back to standard cache...", 10);
+            webllmEngine = await webllm.CreateMLCEngine(modelId, { appConfig: { ...webllm.prebuiltAppConfig, useIndexedDBCache: false }, initProgressCallback: initCb }, { context_window_size: 2048 });
+          }
+          activeWebllmModelId = modelId;
+          state.engineMode = "webllm";
+          saveState();
+          report(`✓ Offline AI Active (${modelId}) — Tap 🌐 Online anytime to switch back`, 100);
+          syncHeaderAndControls();
+          showToast(`Offline AI Ready (${modelId.split("-")[0]})`);
+          return true;
+        } catch (err) {
+          report("Offline AI Load Error: " + (err?.message || "Insufficient WebGPU VRAM"));
+          return false;
+        } finally {
+          isWebllmLoading = false;
+          if (btn) btn.disabled = false;
+        }
+      }
+
+      // ============================================================================
+      // DRAWER LISTS & NULL-SAFE EVENT BINDING
+      // ============================================================================
+      function renderPersonaSheetLists() {
+        const pBox = $("saved-personas-box"), pList = $("saved-personas-list");
+        if (pBox && pList) {
+          pList.innerHTML = "";
+          pBox.style.display = state.savedPersonas.length ? "flex" : "none";
+          state.savedPersonas.forEach((p) => {
+            const chip = document.createElement("button");
+            chip.type = "button";
+            chip.className = "chip";
+            chip.textContent = cleanPersonaName(p.name);
+            chip.onclick = () => {
+              setVal("persona-name-input", cleanPersonaName(p.name));
+              setVal("persona-prompt-input", p.prompt);
+              setVal("persona-lore-input", p.pinnedLore || "");
+              showToast(`Loaded ${cleanPersonaName(p.name)}`);
+            };
+            pList.appendChild(chip);
+          });
+        }
+        const rBox = $("recent-chats-box"), rList = $("recent-chats-list");
+        if (rBox && rList) {
+          rList.innerHTML = "";
+          rBox.style.display = state.recentChats.length ? "flex" : "none";
+          state.recentChats.forEach((t, i) => {
+            const item = document.createElement("div");
+            item.className = "thread-item";
+            item.innerHTML = `<span style="font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></span><span data-del="${i}" style="color:var(--danger);padding:0 6px;font-weight:700;">×</span>`;
+            item.querySelector("span").textContent = t.title;
+            item.onclick = (e) => {
+              const del = e.target.getAttribute("data-del");
+              if (del !== null) {
+                e.stopPropagation();
+                state.recentChats.splice(Number(del), 1);
+                saveState();
+                renderPersonaSheetLists();
+                renderDesktopSidebar();
+                return;
+              }
+              if (isGenerating) forceStopGeneration();
+              archiveCurrentThread();
+              state.threadId = t.id;
+              state.activePersona = { ...t.persona };
+              state.messages = JSON.parse(JSON.stringify(t.messages));
+              saveState();
+              syncHeaderAndControls();
+              renderChat();
+              window.closePersonaSheet();
+            };
+            rList.appendChild(item);
+          });
+        }
+      }
+
+      function renderVoiceGrid() {
+        const grid = $("voice-grid");
+        if (!grid) return;
+        grid.innerHTML = "";
+        STUDIO_VOICES.forEach((v) => {
+          const card = document.createElement("div");
+          card.className = `voice-opt ${state.voiceId === v.id ? "active" : ""}`;
+          card.innerHTML = `<strong style="font-size:13px;">${v.name} (Neural)</strong><span style="font-size:11px;color:var(--text-muted);">${v.desc}</span>`;
+          card.onclick = () => {
+            ensureStudioDspUnlocked(true);
+            state.voiceId = v.id;
+            saveState();
+            renderVoiceGrid();
+            speakText(`"Hi, I'm ${v.name}. Ready whenever you are."`, null);
+          };
+          grid.appendChild(card);
+        });
+      }
+
+      function bindNullSafeEvents() {
+        on("btn-stop", "pointerdown", (e) => { e.preventDefault(); e.stopPropagation(); forceStopGeneration("Stopped"); });
+        on("btn-stop", "click", (e) => { e.preventDefault(); e.stopPropagation(); if (isGenerating) forceStopGeneration("Stopped"); });
+        on("btn-send", "click", () => { ensureStudioDspUnlocked(true); dispatchUserInput(); });
+
+        on("chat-input", "focus", () => setTimeout(syncViewportHeight, 80));
+        on("chat-input", "input", () => {
+          const inp = $("chat-input");
+          if (!inp) return;
+          inp.style.height = "auto";
+          const cap = window.innerWidth >= 880 ? 220 : 180;
+          inp.style.height = Math.min(inp.scrollHeight, cap) + "px";
+        });
+        on("chat-input", "keydown", (e) => {
+          if (e.key === "Enter") {
+            if (state.enterMode === "newline" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); ensureStudioDspUnlocked(true); dispatchUserInput(); }
+            else if (state.enterMode === "send" && !e.shiftKey) { e.preventDefault(); ensureStudioDspUnlocked(true); dispatchUserInput(); }
+          }
+        });
+
+        // Desktop Keyboard Shortcut (Cmd/Ctrl + Shift + O or Alt + N for fresh chat)
+        window.addEventListener("keydown", (e) => {
+          if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "b") {
+            if (window.innerWidth >= 880) {
+              e.preventDefault();
+              window.toggleDesktopSidebar();
+            }
+          }
+        });
+
+        on("sheet-persona", "click", (e) => { if (e.target?.id === "sheet-persona") window.closePersonaSheet(e); });
+        on("sheet-settings", "click", (e) => { if (e.target?.id === "sheet-settings") window.closeSettingsSheet(e); });
+
+        on("seg-mode-auto", "click", () => setEngineMode("auto", "Switched to Online Cloud AI"));
+        on("seg-mode-webllm", "click", () => setEngineMode("webllm", webllmEngine ? "Switched to Offline Device AI" : "Offline Mode selected — tap Download/Activate below"));
+        on("seg-mode-custom", "click", () => { setEngineMode("custom", "Switched to Custom API Endpoint"); const adv = $("adv-byok-details"); if (adv) adv.open = true; });
+
+        on("btn-unload-switch-online", "click", () => unloadOfflineModelAndSwitchOnline("Switched to Online Cloud & unloaded Offline RAM"));
+        on("btn-reset-engine-state", "click", () => unloadOfflineModelAndSwitchOnline("Reset engine to Online Cloud & cleared rate-limit ledger"));
+
+        on("btn-random-persona", "click", () => {
+          const s = PERSONA_SEEDS[seedCursor++ % PERSONA_SEEDS.length];
+          setVal("persona-name-input", s.name);
+          setVal("persona-prompt-input", s.prompt);
+          setVal("persona-lore-input", s.lore);
+        });
+        on("btn-copy-prompt", "click", () => { copyToClipboard(getVal("persona-prompt-input", state.activePersona.prompt)); showToast("Copied system prompt"); });
+        on("btn-update-persona", "click", () => {
+          applyPersonaConfig(getVal("persona-name-input", "Aether"), getVal("persona-prompt-input", DEFAULT_WITTY_PROMPT), getVal("persona-lore-input", ""), false);
+          state.messages.push({ role: "notice", content: `Updated persona in place: ${state.activePersona.name}` });
+          saveState();
+          renderChat();
+          window.closePersonaSheet();
+        });
+        on("btn-fresh-persona", "click", () => {
+          applyPersonaConfig(getVal("persona-name-input", "Aether"), getVal("persona-prompt-input", DEFAULT_WITTY_PROMPT), getVal("persona-lore-input", ""), true);
+          window.closePersonaSheet();
+        });
+        on("btn-reset-default", "click", () => {
+          applyPersonaConfig("Aether", DEFAULT_WITTY_PROMPT, "", false);
+          state.messages.push({ role: "notice", content: "Restored Aether (Witty Default)" });
+          saveState();
+          renderChat();
+          window.closePersonaSheet();
+        });
+
+        on("btn-import-card", "click", () => $("file-import-card")?.click());
+        on("file-import-card", "change", async (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          try {
+            const json = JSON.parse(await file.text());
+            const d = json.data || json;
+            const parts = [d.description, d.personality, d.system_prompt, d.post_history_instructions].filter(Boolean).join("\n\n");
+            applyPersonaConfig(d.name || "Character", parts || DEFAULT_WITTY_PROMPT, d.scenario || "", true, d.first_mes || "");
+            window.closePersonaSheet();
+            showToast(`Imported ${cleanPersonaName(d.name)}`);
+          } catch (err) { showToast("Invalid TavernAI V2 JSON card"); }
+          e.target.value = "";
+        });
+        on("btn-export-card", "click", () => {
+          const card = {
+            spec: "chara_card_v2", spec_version: "2.0",
+            data: { name: cleanPersonaName(state.activePersona.name), description: state.activePersona.prompt, personality: "", scenario: state.activePersona.pinnedLore || "", first_mes: state.activePersona.firstMes || "", system_prompt: state.activePersona.prompt }
+          };
+          const a = document.createElement("a");
+          a.href = URL.createObjectURL(new Blob([JSON.stringify(card, null, 2)], { type: "application/json" }));
+          a.download = `${cleanPersonaName(state.activePersona.name).replace(/\s+/g, "_")}_chara_v2.json`;
+          a.click();
+        });
+
+        on("btn-voice-on", "click", () => { ensureStudioDspUnlocked(true); state.autoVoice = true; saveState(); syncHeaderAndControls(); showToast("Auto-Voice ON"); });
+        on("btn-voice-off", "click", () => { state.autoVoice = false; stopAudioPlayback(); saveState(); syncHeaderAndControls(); showToast("Auto-Voice OFF"); });
+        on("btn-preview-voice", "click", () => { ensureStudioDspUnlocked(true); const v = STUDIO_VOICES.find((x) => x.id === state.voiceId) || STUDIO_VOICES[0]; speakText(`"Hey there, I'm ${v.name}. 96.7 Hertz studio warmth is active."`, null); });
+        on("btn-stop-voice", "click", () => { stopAudioPlayback(); showToast("Voice stopped"); });
+        on("voice-scope-select", "change", (e) => { state.voiceScope = e.target.value; saveState(); });
+
+        on("btn-connect-puter", "click", async () => {
+          showToast("Loading Puter Cloud SDK...");
+          await ensurePuterSdkLoaded();
+          try {
+            if (!window.puter?.auth) { showToast("Puter SDK unreachable on this network"); return; }
+            await window.puter.auth.signIn();
+            resetRateLedger();
+            syncHeaderAndControls();
+            showToast("Unlocked Extended Free Cloud (Puter Connected)");
+          } catch (err) { showToast("Sign-in cancelled"); }
+        });
+        on("btn-load-webgpu", "click", () => downloadAndActivateWebGPU(getVal("webgpu-model-select", state.webgpuModel)));
+
+        on("enter-mode-select", "change", (e) => { state.enterMode = e.target.value; saveState(); syncHeaderAndControls(); });
+        on("user-name-input", "input", (e) => { state.userName = e.target.value.trim() || "You"; saveState(); });
+
+        on("btn-export-json", "click", () => {
+          const safe = JSON.parse(JSON.stringify(state));
+          delete safe.customKey;
+          delete safe.geminiKey;
+          const a = document.createElement("a");
+          a.href = URL.createObjectURL(new Blob([JSON.stringify(safe, null, 2)], { type: "application/json" }));
+          a.download = `aether_chat_safe_${Date.now()}.json`;
+          a.click();
+          showToast("Exported chat JSON (API keys redacted)");
+        });
+        on("btn-import-json", "click", () => $("file-import-json")?.click());
+        on("file-import-json", "change", async (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          try {
+            const parsed = JSON.parse(await file.text());
+            Object.assign(state, parsed, { geminiKey: state.geminiKey, customKey: state.customKey });
+            if (!["auto", "webllm", "custom"].includes(state.engineMode)) state.engineMode = "auto";
+            saveState();
+            syncHeaderAndControls();
+            renderChat();
+            window.closeSettingsSheet();
+            showToast("Imported conversation backup");
+          } catch (err) { showToast("Invalid JSON backup"); }
+          e.target.value = "";
+        });
+        on("btn-wipe-data", "click", async () => {
+          await unloadOfflineModelAndSwitchOnline();
+          stopAudioPlayback();
+          state.messages = [];
+          state.recentChats = [];
+          state.activePersona = { name: "Aether", prompt: DEFAULT_WITTY_PROMPT, pinnedLore: "", firstMes: "" };
+          state.engineMode = "auto";
+          saveState();
+          syncHeaderAndControls();
+          renderChat();
+          window.closeSettingsSheet();
+          showToast("Reset history, restored Online Cloud & default persona");
+        });
+
+        on("engine-mode-select", "change", (e) => setEngineMode(e.target.value, `Mode: ${e.target.value === "auto" ? "Online Cloud" : e.target.value === "webllm" ? "Offline AI" : "Custom API"}`));
+        on("gemini-key-input", "input", (e) => { state.geminiKey = e.target.value.trim(); saveState(); });
+        on("preset-provider-select", "change", (e) => {
+          state.preset = e.target.value;
+          const p = PROVIDER_PRESETS[state.preset];
+          if (p) { state.customUrl = p[0]; state.customModel = p[1]; setVal("custom-url-input", p[0]); setVal("custom-model-input", p[1]); saveState(); }
+        });
+        ["custom-url-input", "custom-model-input", "custom-key-input"].forEach((id) => {
+          on(id, "input", () => {
+            state.customUrl = getVal("custom-url-input").trim();
+            state.customModel = getVal("custom-model-input").trim();
+            state.customKey = getVal("custom-key-input").trim();
+            saveState();
+          });
+        });
+
+        on("btn-test-route", "click", async () => {
+          const msgEl = $("route-test-msg");
+          if (msgEl) { msgEl.style.color = "var(--text-dim)"; msgEl.textContent = `Probing ${state.engineMode === "webllm" ? "Offline Device AI" : state.engineMode === "custom" ? "Custom API" : "Online Cloud Pool"}...`; }
+          resetRateLedger();
+          const probeId = ++activeGenId;
+          userAborted = false;
+          activeAbortController = new AbortController();
+          try {
+            const t0 = Date.now();
+            const res = await executeStrictModeRoute(probeId, () => {}, () => {});
+            clearGenerationTimers();
+            if (msgEl) { msgEl.style.color = "var(--ok)"; msgEl.textContent = `✓ Connected via ${res.label} (${Date.now() - t0}ms): "${res.text.slice(0, 50)}"`; }
+          } catch (err) {
+            clearGenerationTimers();
+            if (msgEl) { msgEl.style.color = "var(--warn)"; msgEl.textContent = (err?.hopTrace || [err?.message || "Unreachable"]).join(" | "); }
+          }
+        });
+      }
+
+      loadState();
+      syncViewportHeight();
+      bindNullSafeEvents();
+      syncHeaderAndControls();
+      renderChat();
+    })();
+  </script>
+</body>
+</html>

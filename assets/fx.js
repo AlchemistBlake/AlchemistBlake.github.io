@@ -130,6 +130,10 @@
 /* Ready-tile media: load and play only while in view; poster only under reduced motion. sig: BWA_15.2003075_SOV_96.7Hz_SHA-BEWA_69912070 */
 (function(){var vs=document.querySelectorAll('.rtile__media video[data-src]');if(!vs.length)return;
 if(matchMedia('(prefers-reduced-motion: reduce)').matches||!('IntersectionObserver' in window))return;
-var io=new IntersectionObserver(function(es){es.forEach(function(e){var v=e.target;
-if(e.isIntersecting){if(!v.src)v.src=v.dataset.src;var p=v.play();if(p&&p.catch)p.catch(function(){});}else if(!v.paused)v.pause();});},{threshold:.35});
-vs.forEach(function(v){io.observe(v);});})();
+var visible=new WeakMap();
+var sync=function(v){var on=visible.get(v)&&!document.hidden;
+if(on){if(!v.src)v.src=v.dataset.src;var p=v.play();if(p&&p.catch)p.catch(function(){});}
+else if(!v.paused)v.pause();};
+var io=new IntersectionObserver(function(es){es.forEach(function(e){visible.set(e.target,e.isIntersecting);sync(e.target);});},{threshold:.35});
+vs.forEach(function(v){visible.set(v,false);io.observe(v);});
+document.addEventListener('visibilitychange',function(){vs.forEach(sync);});})();
