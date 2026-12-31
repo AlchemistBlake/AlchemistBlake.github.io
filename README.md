@@ -30,6 +30,7 @@ Production repository for **[alchemistblake.github.io](https://alchemistblake.gi
 | **Vespera: Convergence of Alchemistia** | [/vespera/](https://alchemistblake.github.io/vespera/) | 3rd-person action RPG on a custom WebGL 2.0 engine with dual-quaternion skinning and PNG kbWa save cartridges |
 | **Alchemic Master 967** | [/AlchemicMaster967-MPC-Gen1/](https://alchemistblake.github.io/AlchemicMaster967-MPC-Gen1/) | Browser audition of the 96.70 Hz 8-stage mastering chain, with Akai MPC Gen 1 (armhf) and Gen 2 (aarch64) VST 2.4 downloads |
 | **The VIP Collective** | [/vip-collective/](https://alchemistblake.github.io/vip-collective/) | Client-requested single-file community workspace: channel chat, playbooks, growth rewards, collabs and a member directory |
+| **Aether // Sovereign V22** | [/aether/](https://alchemistblake.github.io/aether/) | Single-file multi-provider LLM chat and 96.7 Hz neural TTS workspace with a desktop sidebar and a mobile app shell |
 
 ---
 
@@ -59,7 +60,8 @@ AlchemistBlake.github.io/
 │   └── super-crab/             # Single-file HTML5 twin-stick co-op campaign
 ├── velvet-brokerage/           # The Velvet Brokerage: Deal Room v2.0.0 (single-file services page)
 ├── vespera/                    # Vespera: Convergence of Alchemistia (custom WebGL 2.0 action RPG, static bundle)
-└── vip-collective/             # The VIP Collective (client-requested single-file community workspace)
+├── vip-collective/             # The VIP Collective (client-requested single-file community workspace)
+└── aether/                     # Aether // Sovereign V22 (single-file multi-provider LLM chat and TTS workspace)
 ```
 
 ## Local Preview (Zero Build Step)
